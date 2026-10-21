@@ -9,6 +9,12 @@
 node_modules/
 dist/
 
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
 # Salidas de las corridas: logs y entorno.txt se regeneran en cada arranque y los logs pueden
 # tener teléfonos reales de las pruebas de WhatsApp. Los scripts crean la carpeta solos.
 tesis/experimento/

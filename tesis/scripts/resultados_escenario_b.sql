@@ -1,7 +1,7 @@
 -- Resultados del Escenario B (automatizado) listos para la planilla compartida.
 -- Uso: docker exec -i tesis_postgres psql -U $POSTGRES_USER -d $POSTGRES_DB -A -F',' --csv \
 --        -f - < scripts/resultados_escenario_b.sql > resultados_db_B.csv
--- Une con resultados_B.csv (script run_experiment.py) por nombre/teléfono/mensaje o por orden de fecha.
+-- Se une con resultados_B.csv (run_experiment.py) por lead_id en scripts/consolidar_planilla.py.
 --
 -- Atribución de errores (H4): workflow_errors no siempre sabe a qué lead corresponde un error
 -- (el Error Trigger de n8n no lo trae). Como los casos se envían de a uno (Cap. 3, 3.7), un error sin
@@ -29,6 +29,8 @@ SELECT l.id AS lead_id,
        l.telefono_cliente, l.email_cliente, l.nombre_cliente,
        l.canal, l.estado, l.intencion, l.urgencia, l.completitud, l.score, l.prioridad,
        l.zona_interes, l.tipo_operacion, l.tipo_propiedad, l.presupuesto,
+       -- Monto y moneda por separado: el presupuesto es correcto si coinciden los dos (Cap. 3, 3.4)
+       l.presupuesto_monto, l.presupuesto_moneda,
        l.resumen_ia,
        -- t1 = evento 'ia_procesado' de WF-2 (prioridad persistida). No se usa fecha_actualizacion:
        -- WF-3, WF-4 y WF-8 la vuelven a modificar después de clasificar.

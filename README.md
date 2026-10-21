@@ -67,6 +67,7 @@ El paso a paso completo, con las cuentas de Gmail y el WhatsApp real, está en [
 
 ```bash
 node tesis/tests/wf_logic.test.js     # código real de los nodos, sin Docker
+python tesis/tests/test_consolidar_planilla.py   # reglas de la planilla del experimento
 ```
 
 `EJECUTAR.cmd` y `PROBAR.cmd` corren además la prueba de punta a punta contra n8n y PostgreSQL.

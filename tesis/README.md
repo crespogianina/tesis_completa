@@ -76,7 +76,13 @@ La app de Google en modo prueba vence cada 7 días.
 ```bash
 node tests/wf_logic.test.js              # deduplicación, completitud, WhatsApp, errores de Gemini
 node tests/wf_logic.test.js corpus.csv   # hash de duplicados contra el corpus del experimento
+python tests/test_consolidar_planilla.py  # reglas de comparación con el ground truth
 ```
+
+**Experimento** (Cap. 3): `run_experiment.py` envía el corpus → `resultados_escenario_b.sql` extrae lo que
+quedó en la base → `consolidar_planilla.py revision` arma la evaluación ciega de los campos de texto libre →
+`consolidar_planilla.py planilla` arma la planilla consolidada → `analisis_estadistico.py` (requiere numpy y
+scipy). El uso de cada script está en su encabezado.
 
 ---
 
@@ -164,10 +170,12 @@ tesis/
 ├── scripts/
 │   ├── levantar.ps1         # levanta, configura y prueba todo
 │   ├── import-workflows.sh / export-workflows.sh
-│   ├── run_experiment.py    # envía el corpus del experimento al webhook
+│   ├── run_experiment.py    # envía el corpus del experimento al webhook, de a un caso
 │   ├── resultados_escenario_b.sql
+│   ├── consolidar_planilla.py   # compara A y B con el ground truth (revisión ciega + planilla)
 │   ├── analisis_estadistico.py, tamano_muestral.py
-└── tests/wf_logic.test.js   # pruebas del código de los nodos
+├── tests/wf_logic.test.js   # pruebas del código de los nodos
+└── tests/test_consolidar_planilla.py
 ```
 
 **Trabajo en equipo:**
