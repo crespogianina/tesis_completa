@@ -1,11 +1,11 @@
-# Rúbrica de anotación — borrador del Anexo B
+# Rúbrica de anotación — Anexo B
 
 Reglas con las que se construye el ground truth (`scripts/generar_corpus.py`), las que aplica el evaluador
 del Escenario A y las que usa el anotador externo (Cap. 3, secciones 3.4, 3.5 y 3.8). Las reglas de
 comparación entre lo extraído y el ground truth están en `scripts/consolidar_planilla.py`.
 
-**Pendiente:** el equipo tiene que ratificar esta rúbrica por consenso antes del congelamiento, y revisar
-los casos que tienen una nota en la columna `nota` de `corpus/ground_truth.csv`.
+Versión cerrada el 21/10/2026, después de revisar los casos con nota en la columna `nota` de
+`corpus/ground_truth.csv`. Cualquier cambio posterior se registra en la bitácora (Cap. 3, 3.7).
 
 ## Campos
 
@@ -38,6 +38,10 @@ no fija nivel. Si el mensaje tiene expresiones de más de un nivel, se aplica la
 | 0,7 | Indica tipo de propiedad **y** zona. |
 | 0,4 | Indica al menos uno de: tipo de propiedad, zona u operación. |
 | 0,1 | Ninguno de los anteriores. |
+
+«Preguntar el precio de una propiedad» incluye preguntar cuánto vale la propiedad propia (una tasación), pero
+no preguntar la comisión. «Consultando precios» es una expresión de urgencia (0,4) y no cuenta como pregunta
+de precio: una misma frase no suma en urgencia y en intención.
 
 ## Completitud, score y prioridad
 

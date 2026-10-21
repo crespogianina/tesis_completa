@@ -7,7 +7,7 @@ L005,Nicolás Herrera,Godoy Cruz,alquiler,ARS 860000,0.1,1.0,1.00,alta,departame
 L006,Facundo Díaz,,alquiler,ARS 950000,0.4,1.0,0.83,alta,local,
 L007,Hernán Castro,,,,0.1,0.1,0.50,baja,,
 L008,Juan Álvarez,,alquiler,,0.4,0.4,0.67,media,local,
-L009,Andrés Núñez,Quinta Sección|5ta Sección|Arístides,alquiler,,0.4,0.7,0.67,media,local,Calle Arístides Villanueva (Quinta Sección).
+L009,Andrés Núñez,Quinta Sección|5ta Sección|Arístides,alquiler,,0.4,0.7,0.67,media,local,"Calle Arístides Villanueva (Quinta Sección). ""Consultando precios"" es una expresión de urgencia, no una pregunta por el precio de una propiedad: intención 0,7."
 L010,Natalia Castro,,alquiler,,0.4,0.4,0.67,media,casa,
 L011,Ignacio Fernández,Quinta Sección|5ta Sección,compra,,0.1,0.7,0.83,media,casa,
 L012,Natalia Álvarez,Quinta Sección|5ta Sección,alquiler,ARS 680000,0.1,1.0,1.00,alta,departamento,

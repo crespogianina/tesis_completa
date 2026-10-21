@@ -172,7 +172,8 @@ AMBIGUOS = [
     dict(texto='buenas, tienen locales p alquilar sobre calle aristides? algo chico p una cafeteria. estamos viendo '
                'opciones, consultando precios mas q nada',
          op='alquiler', tipo='local', zona='quinta', urg=0.4, zona_extra=['Arístides'],
-         nota='Calle Arístides Villanueva (Quinta Sección).'),
+         nota='Calle Arístides Villanueva (Quinta Sección). "Consultando precios" es una expresión de urgencia, '
+              'no una pregunta por el precio de una propiedad: intención 0,7.'),
     dict(texto='ola kiero comprar dpto en lujan o chacras, entre 70 y 90 mil dolares, lo antes posible pq me caso en marzo',
          op='compra', tipo='departamento', zona=('lujan', 'chacras'), pres=('USD', 90000), urg=1.0,
          nota='Rango de presupuesto: se registra el tope (90.000). Dos zonas: vale cualquiera.'),
