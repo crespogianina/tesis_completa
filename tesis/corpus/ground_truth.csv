@@ -55,7 +55,7 @@ L055,Santiago Ruiz,Ciudad de Mendoza|Ciudad|Centro|Capital,compra,,0.1,0.4,0.83,
 L056,Camila Ríos,Godoy Cruz,alquiler,ARS 700000,1.0,1.0,1.00,alta,,"Consulta combinada: se registra el alquiler, que es lo que pide ahora. ""3 dormitorios"" no define el tipo."
 L057,Gonzalo Molina,Guaymallén,,,0.1,1.0,0.67,media,cochera,
 L058,Ezequiel Ortiz,Guaymallén,,,0.7,1.0,0.50,alta,casa,
-L059,,Maipú,venta,,1.0,0.7,0.50,alta,casa,"""Para este mes"" se asimila a 1,0. Preguntar la comisión no es pedir el precio de una propiedad."
+L059,,Maipú,venta,,1.0,0.7,0.50,alta,casa,"""Para este mes"" está en la rúbrica pero no en la guía del prompt de WF-2: 1,0. Preguntar la comisión no es pedir el precio de una propiedad."
 L060,Ignacio Álvarez,Quinta Sección|5ta Sección,alquiler,ARS 680000,0.4,1.0,1.00,alta,departamento,
 L061,,Quinta Sección|5ta Sección,,,1.0,1.0,0.33,alta,local,
 L062,Rocío Morales,Luján de Cuyo|Luján,compra,USD 180000,0.7,1.0,1.00,alta,casa,"""El año que viene"" y ""buscando activamente"": se aplica la frase de la guía (0,7)."
@@ -71,7 +71,7 @@ L071,,Chacras de Coria|Chacras,,,1.0,1.0,0.33,alta,casa,El cartel no dice si es 
 L072,Rocío,Chacras de Coria|Chacras,alquiler,ARS 110000,0.4,1.0,0.83,alta,cochera,
 L074,,Las Heras,alquiler,,0.1,0.4,0.50,baja,,Pregunta por requisitos; no indica tipo de propiedad.
 L075,Belén Morales,Dorrego,compra,USD 95000,0.7,1.0,1.00,alta,casa,
-L076,Rocío Fernández,Dorrego|Guaymallén,compra,USD 120000,0.7,1.0,1.00,alta,casa,"Estilo de audio transcripto, sin puntuación; monto escrito en palabras."
+L076,Rocío Fernández,Dorrego|Guaymallén,compra,USD 120000,1.0,1.0,1.00,alta,casa,"Estilo de audio transcripto, sin puntuación; monto escrito en palabras. ""En los próximos meses"" (0,7) y ""ya"" (1,0) figuran en la guía: gana la de mayor nivel."
 L077,Romina Videla,Chacras de Coria|Chacras,,,0.1,1.0,0.67,media,terreno,
 L078,Ignacio Ríos,Maipú,alquiler,ARS 120000,0.4,1.0,1.00,alta,cochera,
 L079,Laura Díaz,Maipú,alquiler,,1.0,0.4,0.83,alta,,

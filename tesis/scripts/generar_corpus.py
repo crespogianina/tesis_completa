@@ -153,11 +153,12 @@ AMBIGUOS = [
     dict(texto='hola si mira te comento estoy buscando una casa para comprar en la zona de dorrego guaymallen algo de '
                'tres dormitorios con cochera tengo un presupuesto de ciento veinte mil dolares y la idea es en los '
                'proximos meses ya mudarnos bueno espero respuesta gracias',
-         op='compra', tipo='casa', zona=('dorrego', 'guaymallen'), pres=('USD', 120000), urg=0.7,
-         nota='Estilo de audio transcripto, sin puntuación; monto escrito en palabras.'),
+         op='compra', tipo='casa', zona=('dorrego', 'guaymallen'), pres=('USD', 120000), urg=1.0,
+         nota='Estilo de audio transcripto, sin puntuación; monto escrito en palabras. "En los próximos meses" (0,7) '
+              'y "ya" (1,0) figuran en la guía: gana la de mayor nivel.'),
     dict(texto='Hola. Quiero vender mi casa en Maipú. Cuánto cobran de comisión? Es para este mes porque me voy del país.',
          op='venta', tipo='casa', zona='maipu', urg=1.0,
-         nota='"Para este mes" se asimila a 1,0. Preguntar la comisión no es pedir el precio de una propiedad.'),
+         nota='"Para este mes" está en la rúbrica pero no en la guía del prompt de WF-2: 1,0. Preguntar la comisión no es pedir el precio de una propiedad.'),
     dict(texto='soy de mza. Busco 2amb x el parque, max u$s 95k, compra. Cuando se puede ver?',
          op='compra', tipo='departamento', zona='ciudad', pres=('USD', 95000), urg=0.1, visita=True,
          zona_extra=['Parque'],

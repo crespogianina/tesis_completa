@@ -18,6 +18,8 @@ los casos que tienen una nota en la columna `nota` de `corpus/ground_truth.csv`.
 
 ## Urgencia (cuatro niveles, los mismos de la guía del prompt de WF-2)
 
+La rúbrica agrega a esa guía la expresión «para este mes» y la regla de desempate del final de esta sección.
+
 | Nivel | Expresiones |
 |---|---|
 | 1,0 | «urgente», «para esta semana», «ya», «lo antes posible», «para este mes» |
@@ -25,7 +27,8 @@ los casos que tienen una nota en la columna `nota` de `corpus/ground_truth.csv`.
 | 0,4 | «estoy viendo opciones», «consultando precios» |
 | 0,1 | «solo por curiosidad», «solo quería saber», o **sin ninguna referencia temporal** |
 
-Si el mensaje tiene más de una expresión, se aplica la que coincide con la guía de forma literal.
+Solo cuentan las expresiones que coinciden con la guía de forma literal; una paráfrasis («el año que viene»)
+no fija nivel. Si el mensaje tiene expresiones de más de un nivel, se aplica la de mayor nivel.
 
 ## Intención (se aplica la primera condición que se cumple)
 
