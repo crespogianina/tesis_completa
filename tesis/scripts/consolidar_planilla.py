@@ -61,6 +61,11 @@ def vacio(s):
     return str(s or '').strip() in ('-', '') or norm(s) in VACIOS
 
 
+def decimal(s):
+    """Número de una planilla: acepta coma decimal (0,7), como la escribe el evaluador."""
+    return float(str(s).strip().replace(',', '.'))
+
+
 def presupuesto(texto, monto='', moneda=''):
     """(moneda, monto) o None. Usa monto/moneda de la base si están; si no, lee el texto."""
     if monto not in (None, '') and moneda:
@@ -83,7 +88,7 @@ def correcto(campo, ref, valor, monto='', moneda=''):
         if vacio(valor):
             return 0
         try:
-            return int(abs(float(valor) - float(ref)) < 1e-6)
+            return int(abs(decimal(valor) - decimal(ref)) < 1e-6)
         except ValueError:
             return 0
     if campo == 'presupuesto':
@@ -184,7 +189,7 @@ def planilla(a):
         vb = valores_B(dbf)
         if not clasificado:
             fallidos.append(f'{i} ({resB})')
-        tA = float(va['t_A_seg'])
+        tA = decimal(va['t_A_seg'])
         f.update({'t_A_seg': tA, 't_B_seg': dbf.get('seg_hasta_clasificar') if clasificado and dbf.get('seg_hasta_clasificar') else tA,
                   'prio_gt': g['prioridad'], 'prio_A': va['prioridad'].strip().lower(),
                   'prio_B': dbf.get('prioridad', '') if clasificado else '',

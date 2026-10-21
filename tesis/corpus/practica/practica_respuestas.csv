@@ -1,0 +1,6 @@
+id,nombre,zona,tipo_operacion,presupuesto,urgencia,intencion,completitud,score,prioridad,duplicado,explicacion
+P1,Valeria Quiroga,Godoy Cruz,alquiler,ARS 350000,"0,7","1,0","1,00","0,91",alta,0,"Rango de presupuesto: se registra el tope. ""Lucas"" = miles de pesos. Intención 1,0 por mencionar presupuesto. Tiene los 6 datos."
+P2,Esteban,Maipú,,,"0,1","1,0","0,50","0,58",media,0,"El nombre sale del mensaje. No dice si quiere comprar o alquilar: operación vacía. ""Solo quería saber"" = 0,1. Preguntar el precio da intención 1,0. Datos: nombre, teléfono y zona (3 de 6)."
+P3,Marina Ojeda,Las Heras,alquiler,,"1,0","0,7","0,83","0,83",alta,0,"""Estoy viendo opciones"" (0,4) y ""para este mes"" (1,0): gana el mayor nivel. Tipo y zona sin presupuesto: intención 0,7. Falta el presupuesto (5 de 6)."
+P4,Ramiro Arce,,,,"0,1","0,4","0,33","0,29",baja,0,"""El año que viene"" no es una expresión de la guía: sin referencia temporal, 0,1. Solo indica tipo (terreno): intención 0,4. No dice si quiere comprar. Datos: nombre y teléfono (2 de 6)."
+P5,Valeria Quiroga,Godoy Cruz,alquiler,ARS 350000,"0,1","1,0","0,83","0,68",media,1,"Duplicado de P1: mismo contacto (el teléfono cambia de formato) y misma consulta, por otro canal. Se clasifica igual con lo que trae este mensaje: ""sigo buscando"" no es literal (0,1) y no trae email (5 de 6)."

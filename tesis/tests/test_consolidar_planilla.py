@@ -42,6 +42,7 @@ class Reglas(unittest.TestCase):
 
     def test_niveles(self):
         self.assertEqual(cp.correcto('urgencia', '0.7', '0.70'), 1)
+        self.assertEqual(cp.correcto('urgencia', '0.7', '0,7'), 1)  # coma decimal de la planilla del evaluador
         self.assertEqual(cp.correcto('intencion', '1.0', '0.7'), 0)
         self.assertEqual(cp.correcto('urgencia', '0.4', ''), 0)
         self.assertEqual(cp.correcto('tipo_operacion', '', 'consulta_general'), 1)

@@ -1,0 +1,6 @@
+id,nombre_formulario,email_formulario,telefono_formulario,canal,mensaje,t0,t1,t_A_seg,nombre,zona,tipo_operacion,presupuesto,urgencia,intencion,completitud,score,prioridad,duplicado,observaciones
+P1,Valeria Quiroga,valeria.quiroga@example.com,2615590011,web,"Hola, soy Valeria. Quiero alquilar un departamento de 2 dormitorios en Godoy Cruz. Puedo pagar entre 300 y 350 lucas por mes. Estoy buscando activamente. Gracias.",,,,,,,,,,,,,,
+P2,,,2615590022,whatsapp,"Buenas, soy Esteban. Vi la casa que publicaron en Maipú, cuánto sale? Solo quería saber.",,,,,,,,,,,,,,
+P3,Marina Ojeda,marina.ojeda@example.com,2615590033,web,"Hola! Estoy viendo opciones para alquilar un departamento en Las Heras, pero lo necesito para este mes porque se me vence el contrato.",,,,,,,,,,,,,,
+P4,Ramiro Arce,,2615590044,web,"Hola, info de terrenos. Pensamos construir el año que viene.",,,,,,,,,,,,,,
+P5,Valeria Quiroga,,0261 559-0011,whatsapp,"Hola, les escribí por la web. Sigo buscando depto de 2 dormitorios para alquilar en Godoy Cruz, hasta 350 lucas.",,,,,,,,,,,,,,
