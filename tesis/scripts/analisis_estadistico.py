@@ -233,14 +233,20 @@ def main():
     print(f'  Tabla pareada: ambos {n11}, solo B {n10}, solo A {n01}, ninguno {n00}')
     print(f'  Diferencia B − A: {d*100:+.1f} pp  IC95% Newcombe {ic(dlo, dhi)};  McNemar mid-p p = {p3:.2g}')
     for nombre, pr in (('A', 'prio_A'), ('B', 'prio_B')):
-        m = np.zeros((3, 3), int)
+        # Cuarta columna: casos sin prioridad (fallidos: revisión manual, error o sin terminar; Cap. 3, 3.7).
+        m = np.zeros((3, 4), int)
         for f in orig:
-            m[NIVELES.index(f['prio_gt']), NIVELES.index(f[pr])] += 1
-        print(f'  Matriz de confusión {nombre} (filas = ground truth baja/media/alta; columnas = asignada):')
+            m[NIVELES.index(f['prio_gt']), NIVELES.index(f[pr]) if f[pr] in NIVELES else 3] += 1
+        print(f'  Matriz de confusión {nombre} (filas = ground truth baja/media/alta; '
+              f'columnas = asignada baja/media/alta/sin prioridad):')
         for fila, niv in zip(m, NIVELES):
             print(f'    {niv:6s} {fila}')
     if all(c in cols for c in ('int_gt', 'urg_gt', 'comp_gt', 'int_B', 'urg_B', 'comp_B')):
-        err = [f for f, c in zip(orig, cB) if not c]
+        # Los casos sin prioridad no tienen componentes que sustituir: se informan aparte.
+        sin_prio = sum(1 for f in orig if f['prio_B'] not in NIVELES)
+        if sin_prio:
+            print(f'  Casos de B sin prioridad (fallidos, fuera de la descomposición): {sin_prio}')
+        err = [f for f, c in zip(orig, cB) if not c and f['prio_B'] in NIVELES]
         atrib = {'intencion': 0, 'urgencia': 0, 'completitud': 0}
         for f in err:
             v = {k: num(f[f'{k[:3] if k != "completitud" else "comp"}_B']) for k in atrib}
