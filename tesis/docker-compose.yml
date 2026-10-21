@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: tesis_postgres
+    restart: always
+    command: postgres -c timezone=UTC
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      PGTZ: UTC
+    volumes:
+      - tesis_postgres_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  n8n:
+    # Fijar la versión en .env (N8N_VERSION) para que el experimento sea reproducible.
+    image: n8nio/n8n:${N8N_VERSION:-latest}
+    container_name: tesis_n8n
+    restart: always
+    ports:
+      - "5679:5678"
+    environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: postgres
+      DB_POSTGRESDB_PORT: 5432
+      DB_POSTGRESDB_DATABASE: ${POSTGRES_DB}
+      DB_POSTGRESDB_USER: ${POSTGRES_USER}
+      DB_POSTGRESDB_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: UTC
+      N8N_BLOCK_EXTERNAL_STORAGE: "false"
+      NODE_FUNCTION_ALLOW_BUILTIN: crypto
+      NODE_FUNCTION_ALLOW_EXTERNAL: "*"
+      N8N_USER_FOLDER: /home/node/.n8n
+      N8N_EDITOR_BASE_URL: http://localhost:5679
+      WEBHOOK_URL: ${NGROK_URL}
+      # WF-WA lee la configuración de Twilio con $env (n8n 2.x lo bloquea por defecto).
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      TWILIO_ACCOUNT_SID: ${TWILIO_ACCOUNT_SID:-}
+      TWILIO_AUTH_TOKEN: ${TWILIO_AUTH_TOKEN:-}
+      TWILIO_WHATSAPP_NUMBER: ${TWILIO_WHATSAPP_NUMBER:-+14155238886}
+      WA_SIMULACION: ${WA_SIMULACION:-false}
+      # true durante las corridas del experimento: WF-4 no manda el email al cliente (corpus con
+      # direcciones ficticias) y WF-5 no manda emails al equipo; el resto del flujo es igual.
+      EMAIL_SIMULACION: ${EMAIL_SIMULACION:-false}
+      # Destinatario de los avisos por email al equipo (WF-5) y clave de los webhooks del panel/admin.
+      EMAIL_EQUIPO_COMERCIAL: ${EMAIL_EQUIPO_COMERCIAL:-}
+      PANEL_API_KEY: ${PANEL_API_KEY:-}
+      N8N_CORS_ENABLE: "true"
+      N8N_CORS_ALLOW_ORIGIN: "http://localhost:8081"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/home/node/.n8n/workflows
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  tesis_postgres_data:
+  n8n_data:

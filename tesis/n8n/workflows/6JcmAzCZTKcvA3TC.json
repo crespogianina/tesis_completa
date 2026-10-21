@@ -1,0 +1,412 @@
+{
+  "updatedAt": "2026-10-21T15:49:12.236Z",
+  "createdAt": "2026-07-03T19:28:57.609Z",
+  "id": "6JcmAzCZTKcvA3TC",
+  "name": "WF-6 · Obtener Leads (Dashboard API)",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "WF-6 — Obtener Leads\n",
+        "height": 112,
+        "width": 1616
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        32
+      ],
+      "id": "d6a5c56b-b9c3-4cd9-9275-cc242ed246de",
+      "name": "st-header"
+    },
+    {
+      "parameters": {
+        "path": "obtener-leads",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        224
+      ],
+      "id": "3573e466-e155-4cf2-bbf0-1fb018690584",
+      "name": "WF6 · Webhook GET",
+      "webhookId": "a1b2c3d4-e5f6-4789-9012-3456789abcde"
+    },
+    {
+      "parameters": {
+        "jsCode": "const query = $input.first().json.query || {};\n\n// Límite y offset, con defaults y topes de seguridad\nlet limit = parseInt(query.limit, 10);\nif (isNaN(limit) || limit <= 0) limit = 20;\nif (limit > 500) limit = 500;\n\nlet offset = parseInt(query.offset, 10);\nif (isNaN(offset) || offset < 0) offset = 0;\n\n// Filtros opcionales, validados contra allowlist (evita inyección SQL)\nconst estadosValidos = ['nuevo', 'en_seguimiento', 'revision_manual', 'contactado', 'en_negociacion', 'cerrado', 'perdido'];\nconst prioridadesValidas = ['alta', 'media', 'baja'];\n\nconst estado = estadosValidos.includes(query.estado) ? query.estado : null;\nconst prioridad = prioridadesValidas.includes(query.prioridad) ? query.prioridad : null;\n\nreturn [{\n  json: { limit, offset, estado, prioridad }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        224
+      ],
+      "id": "99a5ecc2-54cb-4bce-a718-2cb7283f2009",
+      "name": "WF6 · Validar parámetros"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Filtros como parámetros (antes se interpolaban en el SQL). El nombre del agente se lee de la tabla\n-- agentes, así un cambio de nombre se ve en todos sus leads.\nSELECT\n  l.id, l.nombre_cliente, l.telefono_cliente, l.email_cliente,\n  l.canal, l.mensaje, l.estado,\n  l.zona_interes, l.tipo_operacion, l.tipo_propiedad, l.presupuesto,\n  l.urgencia, l.intencion, l.score, l.prioridad, l.resumen_ia,\n  l.fecha_creacion, l.fecha_actualizacion,\n  l.agente_id, COALESCE(a.nombre, l.agente_nombre) AS agente_nombre, l.fecha_asignacion,\n  COUNT(*) OVER() AS total_count\nFROM public.leads l\nLEFT JOIN agentes a ON a.id = l.agente_id\nWHERE ($1 = '' OR l.estado = $1)\n  AND ($2 = '' OR l.prioridad = $2)\nORDER BY l.fecha_creacion DESC\nLIMIT $3::int\nOFFSET $4::int;",
+        "options": {
+          "queryReplacement": "={{ [ $json.estado ?? '', $json.prioridad ?? '', $json.limit, $json.offset ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        720,
+        224
+      ],
+      "id": "d19afde8-ab80-4ba9-9fa1-e31e48fd50ec",
+      "name": "WF6 · Consultar leads",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst params = $('WF6 · Validar parámetros').first().json;\n\n// Si no hay filas, no hay total_count devuelto por la ventana -> 0\nconst total = items.length > 0 ? Number(items[0].json.total_count) : 0;\n\nconst leads = items.map(item => {\n  const { total_count, ...lead } = item.json;\n  return lead;\n});\n\nreturn [{\n  json: {\n    leads,\n    pagination: {\n      total,\n      limit: params.limit,\n      offset: params.offset\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        224
+      ],
+      "id": "6f1963cb-d450-4780-88ca-fa450f58e718",
+      "name": "WF6 · Formatear respuesta"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1200,
+        224
+      ],
+      "id": "b86c2426-4e90-4800-824c-9e1f3c1717aa",
+      "name": "WF6 · Responder 200"
+    },
+    {
+      "parameters": {
+        "content": "### Error handler",
+        "height": 192,
+        "width": 704,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        192,
+        560
+      ],
+      "id": "7a6e25c5-0c63-4584-90c7-a7527cad666c",
+      "name": "st-err"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        608
+      ],
+      "id": "5ac8fe51-76a1-4e10-b323-6b35109abb5c",
+      "name": "WF6 · Error Trigger",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first().json;\nreturn [{\n  json: {\n    workflow:   'WF-6 Obtener Leads',\n    timestamp:  new Date().toISOString(),\n    node:       err.execution?.lastNodeExecuted ?? 'desconocido',\n    mensaje:    err.execution?.error?.message   ?? 'Error sin mensaje',\n    stack:      err.execution?.error?.stack      ?? '',\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        608
+      ],
+      "id": "a4be46b5-8573-4c3e-9084-e7a73633f732",
+      "name": "WF6 · Preparar log error"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO workflow_errors (workflow_name, node_name, error_message, error_stack)\nVALUES ($1, $2, $3, $4);",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.node, String($json.mensaje ?? \"\").slice(0, 2000), String($json.stack ?? \"\").slice(0, 4000) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        720,
+        608
+      ],
+      "id": "b0fd4ad8-87f8-48f1-a151-c5e1505197f5",
+      "name": "WF6 · Guardar error en DB",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Acceso al panel. Acepta:\n//  - Authorization: Bearer <token>  (lo emite POST /webhook/auth/login; vence a las 12 h)\n//  - X-API-Key: <PANEL_API_KEY>     (scripts y pruebas automáticas; actúa como administrador)\n// El token es base64url(JSON) + \".\" + HMAC-SHA256(PANEL_API_KEY) en base64url.\nconst crypto = require('crypto');\nconst entrada = $input.first().json;\nconst h = entrada.headers ?? {};\nconst secreto = String($env.PANEL_API_KEY ?? '').trim();\nconst igual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b));\n  return x.length === y.length && crypto.timingSafeEqual(x, y); };\nlet usuario = null, motivo = 'Iniciá sesión para continuar';\nif (!secreto) {\n  motivo = 'El servidor no tiene PANEL_API_KEY configurada';\n} else if (h['x-api-key']) {\n  if (igual(h['x-api-key'], secreto)) usuario = { id: 0, nombre: 'Sistema', email: null, rol: 'admin' };\n  else motivo = 'Clave de API incorrecta';\n} else {\n  const m = String(h.authorization ?? '').match(/^Bearer\\s+([A-Za-z0-9_-]+)\\.([A-Za-z0-9_-]+)$/);\n  if (m) {\n    const firma = crypto.createHmac('sha256', secreto).update(m[1]).digest('base64url');\n    if (igual(firma, m[2])) {\n      try {\n        const p = JSON.parse(Buffer.from(m[1], 'base64url').toString('utf8'));\n        if (Number(p.exp) > Date.now() / 1000) usuario = { id: Number(p.sub), nombre: p.nombre, email: p.email, rol: p.rol };\n        else motivo = 'La sesión venció: volvé a iniciar sesión';\n      } catch (e) { motivo = 'Sesión inválida'; }\n    } else motivo = 'Sesión inválida';\n  }\n}\nreturn [{ json: { ...entrada, acceso_ok: !!usuario, usuario, motivo } }];"
+      },
+      "id": "9edbc7fc-b8d4-4955-8d78-67a72a2b1e5a",
+      "name": "WF6 · Verificar acceso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        350,
+        404
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e392cdf8-fe46-4970-895e-8d4b673e5824",
+              "leftValue": "={{ $json.acceso_ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1d23329f-5e2a-42e5-ab57-149a2ef4646c",
+      "name": "WF6 · ¿Autorizado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        570,
+        404
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"ok\": false, \"error\": $json.motivo } }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "0894ea64-3131-460f-a401-70725b415ece",
+      "name": "WF6 · Responder 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        790,
+        564
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT activo, rol, nombre FROM agentes WHERE id = $1::bigint;",
+        "options": {
+          "queryReplacement": "={{ [ $json.usuario?.id ?? -1 ] }}"
+        }
+      },
+      "id": "cc7e524e-d683-4ba3-a488-2f4a7022c956",
+      "name": "WF6 · Agente vigente",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        410,
+        584
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// El token vale 12 h: en cada pedido se confirma que el agente siga activo y con el mismo rol.\n// X-API-Key (usuario 0, scripts y pruebas) y los pedidos sin sesión pasan sin cambios.\nconst acc = $('WF6 · Verificar acceso').first().json;\nconst db = $input.first().json;\nif (!acc.acceso_ok || acc.usuario.id === 0) return [{ json: acc }];\nif (db.activo !== true) return [{ json: { ...acc, acceso_ok: false, usuario: null,\n  motivo: 'Tu usuario fue desactivado: pedile acceso a un administrador' } }];\nreturn [{ json: { ...acc, usuario: { ...acc.usuario, rol: db.rol, nombre: db.nombre } } }];"
+      },
+      "id": "c494ca29-d7ee-4932-b976-65d288c22561",
+      "name": "WF6 · Confirmar acceso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        470,
+        764
+      ]
+    }
+  ],
+  "connections": {
+    "WF6 · Webhook GET": {
+      "main": [
+        [
+          {
+            "node": "WF6 · Verificar acceso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF6 · Validar parámetros": {
+      "main": [
+        [
+          {
+            "node": "WF6 · Consultar leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF6 · Consultar leads": {
+      "main": [
+        [
+          {
+            "node": "WF6 · Formatear respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF6 · Formatear respuesta": {
+      "main": [
+        [
+          {
+            "node": "WF6 · Responder 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF6 · Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "WF6 · Preparar log error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF6 · Preparar log error": {
+      "main": [
+        [
+          {
+            "node": "WF6 · Guardar error en DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF6 · Verificar acceso": {
+      "main": [
+        [
+          {
+            "node": "WF6 · Agente vigente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF6 · ¿Autorizado?": {
+      "main": [
+        [
+          {
+            "node": "WF6 · Validar parámetros",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF6 · Responder 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF6 · Agente vigente": {
+      "main": [
+        [
+          {
+            "node": "WF6 · Confirmar acceso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF6 · Confirmar acceso": {
+      "main": [
+        [
+          {
+            "node": "WF6 · ¿Autorizado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "2ac96c05-c87a-46e2-8095-c378a800db88",
+  "activeVersionId": "2ac96c05-c87a-46e2-8095-c378a800db88",
+  "versionCounter": 13,
+  "triggerCount": 1,
+  "tags": [],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

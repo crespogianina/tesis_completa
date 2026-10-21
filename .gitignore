@@ -1,0 +1,27 @@
+# Variables de entorno con claves (Gemini, Twilio, Discord, panel): NUNCA subir.
+# Los .env.example sí se suben.
+.env
+.env.*
+*.env.bak*
+!.env.example
+
+# Dependencias y builds de los frontends (cada uno tiene además su propio .gitignore)
+node_modules/
+dist/
+
+# Salidas de las corridas: logs y entorno.txt se regeneran en cada arranque y los logs pueden
+# tener teléfonos reales de las pruebas de WhatsApp. Los scripts crean la carpeta solos.
+tesis/experimento/
+*.log
+
+# Documentos de la tesis en Word/PDF: quedan fuera del repo (la guía en Markdown sí se sube)
+documentos/*.docx
+documentos/*.pdf
+~$*
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

@@ -1,0 +1,1327 @@
+{
+  "updatedAt": "2026-10-21T15:49:24.409Z",
+  "createdAt": "2026-06-03T20:34:26.740Z",
+  "id": "KJSZT9uJXsaMIXos",
+  "name": "WF-5 Notificación",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## [MARKETFLOW] WF-5 — Notificación\n### Dos modos: (A) trigger puntual desde WF-4 para notificación inmediata al agente  (B) schedule diario para resumen consolidado de leads del día.",
+        "height": 80,
+        "width": 3200,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d4c1d686-4c6f-4d73-9881-8087dad24e4d",
+      "name": "st-hdr"
+    },
+    {
+      "parameters": {
+        "content": "### Modo A — Trigger puntual (WF-4)",
+        "height": 280,
+        "width": 560,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        112
+      ],
+      "id": "2015c7be-b607-4f5a-bc8b-83867476b92d",
+      "name": "st-zA"
+    },
+    {
+      "parameters": {
+        "content": "### Modo B — Schedule resumen diario",
+        "height": 280,
+        "width": 560,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        432
+      ],
+      "id": "ecc839db-1256-4f26-8ec6-8358afb391a3",
+      "name": "st-zB"
+    },
+    {
+      "parameters": {
+        "content": "### 2. Enriquecer contexto + armar mensaje",
+        "height": 600,
+        "width": 640,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        592,
+        112
+      ],
+      "id": "432b2dd8-86c3-4ce5-b55f-e70dfa25bd00",
+      "name": "st-z2"
+    },
+    {
+      "parameters": {
+        "content": "### 3a. Notif. agente (Discord + Email)",
+        "height": 280,
+        "width": 560,
+        "color": "#cc3300"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        112
+      ],
+      "id": "cdf569d8-ceaf-4c6c-ac06-c64b57e76ea0",
+      "name": "st-z3a"
+    },
+    {
+      "parameters": {
+        "content": "### 3b. Resumen diario (Discord + Email)",
+        "height": 280,
+        "width": 560,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        400
+      ],
+      "id": "b0aef8bc-e60d-4af3-b6f1-de73adf69960",
+      "name": "st-z3b"
+    },
+    {
+      "parameters": {
+        "content": "### 4. Registro y cierre",
+        "height": 600,
+        "width": 560,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1824,
+        112
+      ],
+      "id": "f6b66181-7907-437f-baa0-0beaa8fafddc",
+      "name": "st-z4"
+    },
+    {
+      "parameters": {
+        "content": "### Error handler",
+        "height": 220,
+        "width": 560,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        768
+      ],
+      "id": "e85bc71d-e8d1-4bf6-825c-fd5156ddd4bb",
+      "name": "st-err"
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        48,
+        192
+      ],
+      "id": "16dcf0d2-21c3-4a32-be37-9987f97ed28d",
+      "name": "WF5 · Trigger desde WF-4"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "lead_id",
+              "value": "={{ $json.lead_id }}",
+              "type": "number"
+            },
+            {
+              "id": "a2",
+              "name": "seguimiento_id",
+              "value": "={{ $json.seguimiento_id }}",
+              "type": "number"
+            },
+            {
+              "id": "a3",
+              "name": "nombre",
+              "value": "={{ $json.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "telefono",
+              "value": "={{ $json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "a6",
+              "name": "prioridad",
+              "value": "={{ $json.prioridad }}",
+              "type": "string"
+            },
+            {
+              "id": "a7",
+              "name": "score",
+              "value": "={{ $json.score }}",
+              "type": "number"
+            },
+            {
+              "id": "a8",
+              "name": "accion_agente",
+              "value": "={{ $json.accion_agente }}",
+              "type": "string"
+            },
+            {
+              "id": "a9",
+              "name": "tipo_operacion",
+              "value": "={{ $json.tipo_operacion }}",
+              "type": "string"
+            },
+            {
+              "id": "a10",
+              "name": "zona_interes",
+              "value": "={{ $json.zona_interes }}",
+              "type": "string"
+            },
+            {
+              "id": "a11",
+              "name": "resumen",
+              "value": "={{ $json.resumen }}",
+              "type": "string"
+            },
+            {
+              "id": "a12",
+              "name": "canal",
+              "value": "={{ $json.canal }}",
+              "type": "string"
+            },
+            {
+              "id": "a13",
+              "name": "intento_actual",
+              "value": "={{ $json.intento_actual }}",
+              "type": "number"
+            },
+            {
+              "id": "a14",
+              "name": "intentos_max",
+              "value": "={{ $json.intentos_max }}",
+              "type": "number"
+            },
+            {
+              "id": "a15",
+              "name": "modo",
+              "value": "=puntual",
+              "type": "string"
+            },
+            {
+              "id": "a16",
+              "name": "es_resumen",
+              "value": "=false",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        288,
+        192
+      ],
+      "id": "f93934f8-b02a-4826-9bc1-60e5ac590c98",
+      "name": "WF5 · Normalizar entrada Modo A"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        48,
+        512
+      ],
+      "id": "522beec3-3448-42ac-a9ce-48beefc35977",
+      "name": "WF5 · Schedule resumen diario"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  COUNT(*) FILTER (WHERE fecha_creacion >= NOW() - INTERVAL '24 hours')\n    AS leads_nuevos,\n  COUNT(*) FILTER (WHERE estado = 'contactado'\n    AND fecha_actualizacion >= NOW() - INTERVAL '24 hours')\n    AS leads_contactados,\n  COUNT(*) FILTER (WHERE prioridad = 'alta'\n    AND fecha_creacion >= NOW() - INTERVAL '24 hours')\n    AS leads_alta,\n  COUNT(*) FILTER (WHERE prioridad = 'media'\n    AND fecha_creacion >= NOW() - INTERVAL '24 hours')\n    AS leads_media,\n  COUNT(*) FILTER (WHERE prioridad = 'baja'\n    AND fecha_creacion >= NOW() - INTERVAL '24 hours')\n    AS leads_baja,\n  COUNT(*) FILTER (WHERE estado = 'revision_manual')\n    AS pendientes_revision,\n  ROUND(AVG(score) FILTER\n    (WHERE fecha_creacion >= NOW() - INTERVAL '24 hours'), 2)\n    AS score_promedio,\n  COUNT(*) FILTER (WHERE estado IN ('nuevo','en_seguimiento'))\n    AS leads_activos_total\nFROM leads;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        288,
+        512
+      ],
+      "id": "de41ea40-2c4b-4c28-a2a8-cb69f65c001a",
+      "name": "WF5 · Consultar métricas del día",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1",
+              "name": "modo",
+              "value": "=schedule",
+              "type": "string"
+            },
+            {
+              "id": "b2",
+              "name": "es_resumen",
+              "value": "=true",
+              "type": "boolean"
+            },
+            {
+              "id": "b3",
+              "name": "leads_nuevos",
+              "value": "={{ $json.leads_nuevos }}",
+              "type": "number"
+            },
+            {
+              "id": "b4",
+              "name": "leads_contactados",
+              "value": "={{ $json.leads_contactados }}",
+              "type": "number"
+            },
+            {
+              "id": "b5",
+              "name": "leads_alta",
+              "value": "={{ $json.leads_alta }}",
+              "type": "number"
+            },
+            {
+              "id": "b6",
+              "name": "leads_media",
+              "value": "={{ $json.leads_media }}",
+              "type": "number"
+            },
+            {
+              "id": "b7",
+              "name": "leads_baja",
+              "value": "={{ $json.leads_baja }}",
+              "type": "number"
+            },
+            {
+              "id": "b8",
+              "name": "pendientes_revision",
+              "value": "={{ $json.pendientes_revision }}",
+              "type": "number"
+            },
+            {
+              "id": "b9",
+              "name": "score_promedio",
+              "value": "={{ $json.score_promedio }}",
+              "type": "number"
+            },
+            {
+              "id": "b10",
+              "name": "leads_activos_total",
+              "value": "={{ $json.leads_activos_total }}",
+              "type": "number"
+            },
+            {
+              "id": "b11",
+              "name": "lead_id",
+              "value": "=0",
+              "type": "number"
+            },
+            {
+              "id": "b12",
+              "name": "seguimiento_id",
+              "value": "=0",
+              "type": "number"
+            },
+            {
+              "id": "b13",
+              "name": "nombre",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "b14",
+              "name": "email",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "b15",
+              "name": "telefono",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "b16",
+              "name": "prioridad",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "b17",
+              "name": "score",
+              "value": "=0",
+              "type": "number"
+            },
+            {
+              "id": "b18",
+              "name": "accion_agente",
+              "value": "=resumen",
+              "type": "string"
+            },
+            {
+              "id": "b19",
+              "name": "tipo_operacion",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "b20",
+              "name": "zona_interes",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "b21",
+              "name": "resumen",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "b22",
+              "name": "canal",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "b23",
+              "name": "intento_actual",
+              "value": "=1",
+              "type": "number"
+            },
+            {
+              "id": "b24",
+              "name": "intentos_max",
+              "value": "=1",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        528,
+        512
+      ],
+      "id": "58141584-5058-4a60-b5d7-5a5254a0d76b",
+      "name": "WF5 · Normalizar entrada Modo B"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        768,
+        192
+      ],
+      "id": "b271360a-c1fd-4f3e-885c-7557f1be523e",
+      "name": "WF5 · Merge modos A y B"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT le.tipo_evento, le.descripcion,\n       TO_CHAR(le.created_at AT TIME ZONE 'America/Argentina/Buenos_Aires', 'DD/MM HH24:MI') AS fecha\nFROM lead_events le\nWHERE le.lead_id = $1\nORDER BY le.created_at DESC\nLIMIT 5;",
+        "options": {
+          "queryReplacement": "={{ [ parseInt($json.lead_id) || 0 ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1008,
+        192
+      ],
+      "id": "cd99f111-974b-4233-8a55-427f25036dc1",
+      "name": "WF5 · Recuperar historial lead",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const d   = $('WF5 · Merge modos A y B').item.json;\nconst rows = $input.all().filter(r => r.json && r.json.tipo_evento);           // historial del lead (puede ser vacío en Modo B)\n\nconst ts = new Date().toLocaleString('es-AR', {\n  timeZone: 'America/Argentina/Mendoza',\n  day:'2-digit', month:'2-digit', year:'numeric',\n  hour:'2-digit', minute:'2-digit'\n});\n\n// ── Prioridad a emoji ─────────────────────────────────────────\nconst emoji = { alta: '🔴', media: '🟡', baja: '🟢' };\nconst pEmoji = emoji[d.prioridad] ?? '⚪';\n\n// ── Historial formateado ──────────────────────────────────────\nconst historial = rows.length > 0\n  ? rows.map(r => `  • [${r.json.fecha}] ${r.json.tipo_evento}: ${r.json.descripcion}`).join('\\n')\n  : '  Sin eventos previos';\n\n// ══════════════════════════════════════════════════════════════\n// MODO A — Notificación puntual al agente\n// ══════════════════════════════════════════════════════════════\nlet discord_msg_agente = '';\nlet email_agente_asunto = '';\nlet email_agente_cuerpo = '';\n\nif (!d.es_resumen) {\n  const prioridad_label = (d.prioridad ?? '').toUpperCase();\n  const accion_label    = (d.accion_agente ?? '').replace(/_/g,' ').toUpperCase();\n\n  discord_msg_agente = [\n    `${pEmoji} **LEAD ${prioridad_label} — ${accion_label}**`,\n    `**Lead ID:** ${d.lead_id}   |   **Score:** ${d.score}   |   **Intento:** ${d.intento_actual}/${d.intentos_max}`,\n    `**Cliente:** ${d.nombre || 'Sin nombre'}`,\n    `**Tel:** ${d.telefono || 'No disponible'}   |   **Email:** ${d.email || 'No disponible'}`,\n    `**Busca:** ${d.tipo_operacion || '—'} en ${d.zona_interes || 'zona no especificada'}`,\n    `**Resumen:** ${d.resumen || 'Ver lead en DB'}`,\n    `**Canal:** ${d.canal || '—'}   |   **Hora:** ${ts}`,\n    `──────────────────────────────`,\n    `**Últimos eventos:**`,\n    historial,\n  ].join('\\n');\n\n  email_agente_asunto = `[MarketFlow] ${pEmoji} Lead ${prioridad_label} — ${d.nombre || 'Nuevo cliente'} | Score ${d.score}`;\n\n  email_agente_cuerpo = `\nHola equipo,\n\nSe registró un nuevo lead con prioridad ${prioridad_label} que requiere tu atención.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nDATOS DEL LEAD\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nLead ID:       ${d.lead_id}\nScore:         ${d.score}  (Prioridad: ${prioridad_label})\nCliente:       ${d.nombre || 'Sin nombre'}\nTeléfono:      ${d.telefono || 'No disponible'}\nEmail:         ${d.email || 'No disponible'}\nCanal origen:  ${d.canal || '—'}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nCONSULTA\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nOperación:     ${d.tipo_operacion || '—'}\nZona:          ${d.zona_interes || 'No especificada'}\nResumen:       ${d.resumen || 'Sin resumen disponible'}\nAcción sugerida: ${(d.accion_agente || '').replace(/_/g,' ')}\nIntento:       ${d.intento_actual}/${d.intentos_max}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nHISTORIAL RECIENTE\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n${historial.replace(/  •/g, '•')}\n\nHora de notificación: ${ts}\n\n─────────────────────────────────────\nSistema MarketFlow — UTN FRM 2026\n`.trim();\n}\n\n// ══════════════════════════════════════════════════════════════\n// MODO B — Resumen diario\n// ══════════════════════════════════════════════════════════════\nlet discord_msg_resumen = '';\nlet email_resumen_asunto = '';\nlet email_resumen_cuerpo = '';\n\nif (d.es_resumen) {\n  const tasa = d.leads_nuevos > 0\n    ? Math.round((d.leads_contactados / d.leads_nuevos) * 100)\n    : 0;\n\n  discord_msg_resumen = [\n    `📊 **RESUMEN DIARIO MARKETFLOW — ${ts}**`,\n    `──────────────────────────────`,\n    `**Leads últimas 24h:** ${d.leads_nuevos}`,\n    `  ${emoji.alta} Alta: ${d.leads_alta}  |  ${emoji.media} Media: ${d.leads_media}  |  ${emoji.baja} Baja: ${d.leads_baja}`,\n    `**Contactados:** ${d.leads_contactados}  (${tasa}% tasa de contacto)`,\n    `**Score promedio:** ${d.score_promedio ?? 'N/A'}`,\n    `**Pendientes revisión manual:** ${d.pendientes_revision}`,\n    `**Leads activos totales:** ${d.leads_activos_total}`,\n  ].join('\\n');\n\n  email_resumen_asunto = `[MarketFlow] Resumen diario — ${ts.split(',')[0]} | ${d.leads_nuevos} leads nuevos`;\n\n  email_resumen_cuerpo = `\nHola equipo,\n\nA continuación el resumen de actividad del sistema MarketFlow.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nMÉTRICAS ÚLTIMAS 24 HORAS\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nLeads nuevos:         ${d.leads_nuevos}\n  Alta prioridad:     ${d.leads_alta}\n  Media prioridad:    ${d.leads_media}\n  Baja prioridad:     ${d.leads_baja}\nLeads contactados:    ${d.leads_contactados}  (${tasa}% tasa)\nScore promedio:       ${d.score_promedio ?? 'N/A'}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nESTADO GENERAL\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nPendientes revisión manual: ${d.pendientes_revision}\nLeads activos totales:      ${d.leads_activos_total}\n\nFecha: ${ts}\n\n─────────────────────────────────────\nSistema MarketFlow — UTN FRM 2026\n`.trim();\n}\n\nreturn [{\n  json: {\n    ...d,\n    // Modo A\n    discord_msg_agente,\n    email_agente_asunto,\n    email_agente_cuerpo,\n    // Modo B\n    discord_msg_resumen,\n    email_resumen_asunto,\n    email_resumen_cuerpo,\n    // Meta\n    timestamp: ts,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1248,
+        192
+      ],
+      "id": "431332d6-e74d-4d28-bd6e-3b3f67a3483a",
+      "name": "WF5 · Construir mensajes"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "er1",
+              "leftValue": "={{ $json.es_resumen }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1488,
+        192
+      ],
+      "id": "33650747-8c77-4166-b110-86da5a0393a0",
+      "name": "WF5 · ¿Es resumen diario?"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $env.EMAIL_EQUIPO_COMERCIAL }}",
+        "subject": "={{ $json.email_agente_asunto }}",
+        "emailType": "text",
+        "message": "={{ $json.email_agente_cuerpo }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1968,
+        112
+      ],
+      "id": "05cdb023-d20d-46f7-a106-e58b4e5ba723",
+      "name": "WF5 · Email notif agente",
+      "webhookId": "7bfcb8f5-3f0a-4cc6-9a16-170165418630",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "OM5jzWvjxOWsP1jd",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "={{ $json.discord_msg_resumen }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        1728,
+        448
+      ],
+      "id": "705ee6d5-e045-472a-ab75-3384a5b1593a",
+      "name": "WF5 · Discord resumen diario",
+      "webhookId": "8d8b9177-976f-4b56-b2c0-8022dcb5562a",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "T0C0zIDeUUhvPHTI",
+          "name": "Discord (T0C0zIDeUUhvPHTI)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $env.EMAIL_EQUIPO_COMERCIAL }}",
+        "subject": "={{ $json.email_resumen_asunto }}",
+        "emailType": "text",
+        "message": "={{ $json.email_resumen_cuerpo }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1968,
+        448
+      ],
+      "id": "8c13ef98-b93e-47d7-a624-4954cb64d7ca",
+      "name": "WF5 · Email resumen diario",
+      "webhookId": "e1ed4f3c-94a4-4d97-9425-17a6286d7e1a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "OM5jzWvjxOWsP1jd",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2208,
+        192
+      ],
+      "id": "af34d7f9-a2f4-4046-97c6-a64c525fd9b1",
+      "name": "WF5 · Merge post-envío"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('WF5 · Construir mensajes').first().json;\n\nconst tipo  = d.es_resumen ? 'resumen_diario_enviado' : 'notificacion_agente_enviada';\nconst desc  = d.es_resumen\n  ? `Resumen: ${d.leads_nuevos} leads nuevos, ${d.leads_contactados} contactados, score_prom=${d.score_promedio}`\n  : `Lead ${d.lead_id} | Prioridad=${d.prioridad} | Score=${d.score} | Accion=${d.accion_agente}`;\n\nreturn [{\n  json: {\n    ...d,\n    evento_tipo: tipo,\n    evento_desc: desc,\n    notif_timestamp: new Date().toISOString(),\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2448,
+        192
+      ],
+      "id": "36e1bf3a-5253-4b71-820f-1a30588c6951",
+      "name": "WF5 · Preparar registro auditoría"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO lead_events (lead_id, tipo_evento, descripcion, created_at)\nSELECT $1, $2, $3, NOW() WHERE $1 > 0;\nSELECT 1 AS ok;",
+        "options": {
+          "queryReplacement": "={{ [ parseInt($json.lead_id) || 0, $json.evento_tipo, $json.evento_desc ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2688,
+        192
+      ],
+      "id": "6ba2cb91-8394-42e6-b6e2-9cec98edd15a",
+      "name": "WF5 · Registrar evento notificación",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO notificaciones (lead_id, seguimiento_id, tipo, canal_notif, destinatario, asunto, estado, created_at)\nVALUES (NULLIF($1, 0), NULLIF($2, 0), $3, $4, NULLIF($5, ''), $6, $7, NOW())\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [ parseInt($('WF5 · Preparar registro auditoría').first().json.lead_id) || 0, parseInt($('WF5 · Preparar registro auditoría').first().json.seguimiento_id) || 0, $('WF5 · Preparar registro auditoría').first().json.evento_tipo, $('WF5 · Preparar registro auditoría').first().json.es_resumen ? 'discord+email' : 'email', String($env.EMAIL_EQUIPO_COMERCIAL ?? ''), $('WF5 · Preparar registro auditoría').first().json.es_resumen ? $('WF5 · Preparar registro auditoría').first().json.email_resumen_asunto : $('WF5 · Preparar registro auditoría').first().json.email_agente_asunto, String($env.EMAIL_EQUIPO_COMERCIAL ?? '').trim() ? 'enviado' : 'sin_destinatario' ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2928,
+        192
+      ],
+      "id": "f86f3f10-25cd-4946-be7b-1d521c862d0d",
+      "name": "WF5 · Log tabla notificaciones",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "us1",
+              "leftValue": "={{ $('WF5 · Construir mensajes').first().json.es_resumen }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "us2",
+              "leftValue": "={{ parseInt($('WF5 · Construir mensajes').first().json.seguimiento_id) || 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        3168,
+        192
+      ],
+      "id": "722ec6b1-6f80-4f56-821f-7bed5ba1647d",
+      "name": "WF5 · ¿Actualizar seguimiento?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE seguimientos SET estado = 'notificado_agente', updated_at = NOW()\nWHERE id = $1 AND estado = 'enviado'\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [ parseInt($('WF5 · Construir mensajes').first().json.seguimiento_id) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3408,
+        112
+      ],
+      "id": "02743555-455a-4bd9-9023-1da70d13aa6c",
+      "name": "WF5 · Marcar notif agente en seguimiento",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3408,
+        288
+      ],
+      "id": "a5c12e0d-dd58-46b8-965e-e91033c91b37",
+      "name": "WF5 · No-op (resumen sin seguimiento)"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        832
+      ],
+      "id": "5b33432a-f410-4f62-a1f1-8a4c338573c4",
+      "name": "WF5 · Error Trigger",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json;\nreturn [{ json: {\n  workflow:  'WF-5 Notificacion',\n  timestamp: new Date().toISOString(),\n  node:      e.execution?.lastNodeExecuted ?? 'desconocido',\n  mensaje:   e.execution?.error?.message   ?? 'Error sin mensaje',\n  stack:     e.execution?.error?.stack      ?? '',\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        832
+      ],
+      "id": "d83177d9-727c-46d5-964f-4e3c5d616d0e",
+      "name": "WF5 · Preparar log error"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO workflow_errors (workflow_name, node_name, error_message, error_stack)\nVALUES ($1, $2, $3, $4);",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.node, String($json.mensaje ?? \"\").slice(0, 2000), String($json.stack ?? \"\").slice(0, 4000) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        528,
+        832
+      ],
+      "id": "bb2a8789-5b9e-4383-b94b-d2f776222395",
+      "name": "WF5 · Guardar error en DB",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ece806e9-e216-4eb1-a45f-edcec836cd90",
+              "leftValue": "={{ !!String($env.EMAIL_EQUIPO_COMERCIAL ?? \"\").trim() && !(String($env.EMAIL_SIMULACION ?? '').trim().toLowerCase() === 'true') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0d4023e5-a652-481d-998b-a6d763e57427",
+      "name": "WF5 · ¿Hay email del equipo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1748,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1e10b63c-96ac-4756-a410-bee481ac9a58",
+              "leftValue": "={{ !!String($env.EMAIL_EQUIPO_COMERCIAL ?? \"\").trim() && !(String($env.EMAIL_SIMULACION ?? '').trim().toLowerCase() === 'true') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fbfd5f28-bf91-488e-aecf-1c853156c4a9",
+      "name": "WF5 · ¿Hay email del equipo? (resumen)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1748,
+        448
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "reportes/resumen-diario",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "d08a10bc-87aa-4d1c-be55-f19d658e9b6a",
+      "name": "WF5 · Webhook ejecutar ahora",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -652,
+        832
+      ],
+      "webhookId": "cef25a8e-25e4-40b1-8fa6-a2f209c25dbe"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ebe3cb84-0416-4715-a74d-6a3a2aa0e379",
+              "leftValue": "={{ !!String($env.PANEL_API_KEY ?? '').trim() && String($json.headers['x-api-key'] ?? '') === String($env.PANEL_API_KEY).trim() }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "16879f61-de32-4f8f-a23a-98c65b36918a",
+      "name": "WF5 · ¿Clave válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -432,
+        832
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"ok\": true, \"mensaje\": \"Enviando resumen diario\" } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "51b42899-963b-497f-a678-f334339d8276",
+      "name": "WF5 · Responder 202",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -212,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"ok\": false, \"error\": \"Falta o es incorrecta la cabecera X-API-Key\" } }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "e015c0e6-d047-4874-ab5a-3f5b7a213875",
+      "name": "WF5 · Responder 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -212,
+        932
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Ejecutar ahora (protegido)\nPOST /webhook/reportes/resumen-diario con cabecera X-API-Key = PANEL_API_KEY.\nHace lo mismo que el disparador programado.",
+        "width": 700,
+        "height": 300
+      },
+      "id": "73d11c2e-363b-49d9-9e30-3b1b56ec17a2",
+      "name": "st-WF5-manual",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -692,
+        672
+      ]
+    }
+  ],
+  "connections": {
+    "WF5 · Trigger desde WF-4": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Normalizar entrada Modo A",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Normalizar entrada Modo A": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Merge modos A y B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Schedule resumen diario": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Consultar métricas del día",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Consultar métricas del día": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Normalizar entrada Modo B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Normalizar entrada Modo B": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Merge modos A y B",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Merge modos A y B": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Recuperar historial lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Recuperar historial lead": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Construir mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Construir mensajes": {
+      "main": [
+        [
+          {
+            "node": "WF5 · ¿Es resumen diario?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · ¿Es resumen diario?": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Discord resumen diario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF5 · ¿Hay email del equipo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Email notif agente": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Merge post-envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Discord resumen diario": {
+      "main": [
+        [
+          {
+            "node": "WF5 · ¿Hay email del equipo? (resumen)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Email resumen diario": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Merge post-envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Merge post-envío": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Preparar registro auditoría",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Preparar registro auditoría": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Registrar evento notificación",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Registrar evento notificación": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Log tabla notificaciones",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Log tabla notificaciones": {
+      "main": [
+        [
+          {
+            "node": "WF5 · ¿Actualizar seguimiento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · ¿Actualizar seguimiento?": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Marcar notif agente en seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF5 · No-op (resumen sin seguimiento)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Preparar log error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Preparar log error": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Guardar error en DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · ¿Hay email del equipo?": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Email notif agente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF5 · Merge post-envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · ¿Hay email del equipo? (resumen)": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Email resumen diario",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF5 · Merge post-envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Webhook ejecutar ahora": {
+      "main": [
+        [
+          {
+            "node": "WF5 · ¿Clave válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · ¿Clave válida?": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Responder 202",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF5 · Responder 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF5 · Responder 202": {
+      "main": [
+        [
+          {
+            "node": "WF5 · Consultar métricas del día",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "staticData": {
+    "node:WF5 · Schedule resumen diario": {
+      "recurrenceRules": []
+    }
+  },
+  "meta": null,
+  "pinData": {},
+  "versionId": "a1ee9c7a-c236-4f7a-a9f1-b5fabacd460f",
+  "activeVersionId": "a1ee9c7a-c236-4f7a-a9f1-b5fabacd460f",
+  "versionCounter": 6,
+  "triggerCount": 2,
+  "tags": [
+    {
+      "updatedAt": "2026-06-03T20:34:24.985Z",
+      "createdAt": "2026-06-03T20:34:24.985Z",
+      "id": "xTK9cA9ucx0s96Po",
+      "name": "notificacion"
+    },
+    {
+      "updatedAt": "2026-06-03T20:17:17.197Z",
+      "createdAt": "2026-06-03T20:17:17.197Z",
+      "id": "hO2tmb4bQezst2Uz",
+      "name": "marketflow"
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

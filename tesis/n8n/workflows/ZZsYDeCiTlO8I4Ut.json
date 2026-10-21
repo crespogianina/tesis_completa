@@ -1,0 +1,1213 @@
+{
+  "updatedAt": "2026-10-21T15:49:31.690Z",
+  "createdAt": "2026-06-03T20:17:19.588Z",
+  "id": "ZZsYDeCiTlO8I4Ut",
+  "name": "WF-1 Ingesta",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "options": {},
+        "embeds": {
+          "values": [
+            {
+              "description": "=[\n  {\n    \"title\": \"={{ $json.titulo }}\",\n    \"description\": \"={{ $json.cuerpo }}\",\n    \"color\": 16776960,\n    \"footer\": {\n      \"text\": \"={{ 'Lead ID: ' + $json.lead_id + ' · Canal: ' + $json.canal }}\"\n    }\n  }\n]"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        7632,
+        1952
+      ],
+      "id": "08953b4e-79c4-4dd4-98be-f165fba96ae8",
+      "name": "Discord",
+      "webhookId": "06797b65-0c72-4da0-84bc-ebf39756809d",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "T0C0zIDeUUhvPHTI",
+          "name": "Discord (T0C0zIDeUUhvPHTI)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead  = $input.first().json;\nconst datos = $('Normalizar_datos').item.json;\n\nconst estadoEmoji = {\n  contactado:     '📞',\n  en_negociacion: '🤝',\n  cerrado:        '🔒',\n  perdido:        '❌'\n}[lead.estado] ?? '❓';\n\nreturn [{\n  json: {\n    titulo: '🔁 Lead duplicado — cliente recontactó',\n    cuerpo:\n      `${estadoEmoji} Estado anterior: **${lead.estado}**\\n` +\n      `👤 Nombre: ${lead.nombre_cliente ?? datos.nombre ?? 'Desconocido'}\\n` +\n      `📞 Teléfono: ${lead.telefono_cliente ?? datos.telefono ?? '-'}\\n` +\n      `📧 Email: ${lead.email_cliente ?? datos.email ?? '-'}\\n` +\n      `💬 Canal actual: ${datos.canal}\\n` +\n      `🕐 Primer contacto: ${lead.fecha_creacion}\\n` +\n      `⚠️ El cliente volvió a consultar — puede requerir seguimiento.`,\n    lead_id:         lead.id,\n    estado_anterior: lead.estado,\n    canal:           datos.canal\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        7488,
+        1952
+      ],
+      "id": "e1deff32-4aac-462e-a131-05a6c3040d56",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, estado, nombre_cliente, telefono_cliente, \n       email_cliente, canal, fecha_creacion\nFROM leads\nWHERE lead_hash = $1\nORDER BY fecha_creacion DESC\nLIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [ $('WF1 · Generar hash SHA-256').item.json.lead_hash ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        7088,
+        2080
+      ],
+      "id": "f7910bc7-70ba-4617-9816-62447b1715d4",
+      "name": "Obtener estado original lead",
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "206bc297-b213-4069-b4a7-edef172c03a0",
+              "leftValue": "={{ $json.estado }}",
+              "rightValue": "contactado",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "271eda07-b87f-4a49-90f1-0cad158360ee",
+              "leftValue": "={{ $json.estado }}",
+              "rightValue": "en_negociacion",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "128c0dfd-e5bb-4d95-bbca-00832a6189d8",
+              "leftValue": "={{ $json.estado }}",
+              "rightValue": "cerrado",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "0c655937-812f-42b5-9c53-7aa0e9a6b585",
+              "leftValue": "={{ $json.estado }}",
+              "rightValue": "perdido",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        7296,
+        2080
+      ],
+      "id": "e0ab37db-0f6d-4ea1-8bea-c2bacd18254b",
+      "name": "Requiere notificacion?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "7zbUYYpe0woZtTr4",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/7zbUYYpe0woZtTr4",
+          "cachedResultName": "WF-2 Procesamiento IA"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ String($json.lead_id) }}",
+            "mensaje": "={{ $json.mensaje }}",
+            "canal": "={{ $json.canal }}",
+            "nombre": "={{ $json.nombre }}",
+            "email": "={{ $json.email }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            },
+            {
+              "id": "mensaje",
+              "displayName": "mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        7920,
+        1680
+      ],
+      "id": "3a385701-1f70-4927-841e-aca12120fd0b",
+      "name": "Call 'WF-2 Procesamiento IA'"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "nombre",
+              "value": "={{ $json.datos.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "email",
+              "value": "={{ $json.datos.email }}",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "telefono",
+              "value": "={{ $json.datos.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "mensaje",
+              "value": "={{ $json.datos.mensaje }}",
+              "type": "string"
+            },
+            {
+              "id": "a7",
+              "name": "created_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "a8",
+              "name": "canal",
+              "value": "={{ $json.datos.canal ?? 'web' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5840,
+        1696
+      ],
+      "id": "4c8985dc-2b48-4070-b75d-a128242779fc",
+      "name": "Normalizar_datos",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond-valid",
+              "leftValue": "={{ $json.valido }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5600,
+        1712
+      ],
+      "id": "c49318fb-940f-4de3-b4f0-2c1b71f4be7e",
+      "name": "Es_valido"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Acepta payload desde tres orígenes:\n// 1. Webhook (web): datos en $input.first().json.body\n// 2. Execute Workflow Trigger (WF-WA): datos directamente en $input.first().json\n\nconst raw  = $input.first().json;\nconst body = (raw.body && typeof raw.body === 'object') ? raw.body : raw;\n\nconst errors = [];\nconst advertencias = [];\n\nconst emailRegex = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailOk    = body.email && emailRegex.test((body.email || '').trim());\nconst telLimpio  = (body.telefono || '').replace(/[\\s\\-\\+\\(\\)]/g, '');\nconst telOk      = telLimpio && /^\\d{7,15}$/.test(telLimpio);\n\n// Para WhatsApp: el teléfono siempre viene, email puede ser null — eso está bien\nif (!emailOk && !telOk) {\n  errors.push('Se requiere al menos un email válido o teléfono (7-15 dígitos)');\n}\n\n// Un email mal escrito no invalida el lead si hay teléfono: se descarta y queda como advertencia.\nif (body.email && !emailOk) {\n  advertencias.push('email: formato inválido — se ignoró');\n}\n\n// Mensaje mínimo: para WhatsApp puede ser la consulta acumulada\nconst mensajeValor = (body.mensaje || '').trim();\nif (mensajeValor.length < 3) {\n  errors.push('mensaje: es requerido (mínimo 3 caracteres)');\n}\n\nif (errors.length > 0) {\n  return [{ json: { valido: false, errores: [...errors, ...advertencias], datos: null } }];\n}\n\nreturn [{\n  json: {\n    valido: true,\n    errores: [],\n    advertencias,\n    datos: {\n      nombre:   (body.nombre || '').trim()  || null,\n      email:    emailOk ? body.email.trim().toLowerCase() : null,\n      telefono: telOk   ? telLimpio : null,\n      mensaje:  mensajeValor,\n      canal:    String(body.canal ?? '').trim() || (raw.body ? 'web' : 'whatsapp'),\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5456,
+        1680
+      ],
+      "id": "026bb475-ca21-40ec-ab60-ef55fc801513",
+      "name": "Validar_payload"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leads/ingest",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": false,
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        5152,
+        1696
+      ],
+      "id": "15fd23f6-843c-4328-b854-2dc325447fd6",
+      "name": "Webhook trigger",
+      "webhookId": "3e7a9270-5b1b-4b61-ad2f-89a235d729c3"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"recibido\",\n  \"mensaje\": \"Hola! Tu consulta fue recibida y está siendo procesada\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        7728,
+        1680
+      ],
+      "id": "5a95f1bf-f888-4038-8c53-ab3b5d3d32ba",
+      "name": "WF1 · Responder 200"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eedc165e-5d4d-409f-83fa-5d460cc5953d",
+              "name": "lead_id",
+              "value": "={{ $('WF1 · Insertar lead nuevo').item.json.lead_id }}",
+              "type": "string"
+            },
+            {
+              "id": "c3258430-c14e-4ad0-b17e-1c277239ceed",
+              "name": "mensaje",
+              "value": "={{ $('Normalizar_datos').item.json.mensaje }}",
+              "type": "string"
+            },
+            {
+              "id": "e8fadd13-7fe8-42c9-a61d-464a0aeabf6c",
+              "name": "canal",
+              "value": "={{ $('Normalizar_datos').item.json.canal }}",
+              "type": "string"
+            },
+            {
+              "id": "ca28b95f-6186-46c2-9418-2d6372189a42",
+              "name": "nombre",
+              "value": "={{ $('Normalizar_datos').item.json.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "365d33e4-f128-4dee-9fb6-e46943b30fbb",
+              "name": "email",
+              "value": "={{ $('Normalizar_datos').item.json.email }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        7504,
+        1680
+      ],
+      "id": "d4b516e3-928a-4851-ab88-f5edf28e8430",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO workflow_errors (workflow_name, node_name, error_message, error_stack)\nVALUES ($1, $2, $3, $4);",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.node, String($json.mensaje ?? \"\").slice(0, 2000), String($json.stack ?? \"\").slice(0, 4000) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5680,
+        2384
+      ],
+      "id": "7eb5a67a-132f-47fb-ab57-17532eb70ea9",
+      "name": "WF1 · Guardar error en DB",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first().json;\nreturn [{\n  json: {\n    workflow:   'WF-1 Ingesta',\n    timestamp:  new Date().toISOString(),\n    node:       err.execution?.lastNodeExecuted ?? 'desconocido',\n    mensaje:    err.execution?.error?.message   ?? 'Error sin mensaje',\n    stack:      err.execution?.error?.stack      ?? '',\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5440,
+        2384
+      ],
+      "id": "dd1b4ec2-ab56-407e-9b49-9a602b66f836",
+      "name": "WF1 · Preparar log error"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        5200,
+        2384
+      ],
+      "id": "3cea42a0-f74d-4553-b911-b3d8bd8038df",
+      "name": "WF1 · Error Trigger",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO lead_events (lead_id, tipo_evento, descripcion, created_at)\nVALUES ($1, 'lead_recibido', 'Lead ingresado desde canal: ' || $2, NOW());",
+        "options": {
+          "queryReplacement": "={{ [ $json.lead_id, $('Normalizar_datos').item.json.canal ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        7312,
+        1680
+      ],
+      "id": "484c812e-9990-4548-a1f6-bb64cafdb7ea",
+      "name": "WF1 · Registrar evento nuevo",
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- El cliente se identifica por el teléfono normalizado (normalizar_telefono: misma regla que el hash de\n-- duplicados, así +54 9 261... y 261... son la misma persona) o, si no dejó teléfono, por el email.\n-- leads.telefono_cliente guarda el número tal como llegó (WhatsApp lo necesita completo).\nWITH por_email AS (\n  SELECT id FROM customers\n  WHERE normalizar_telefono($1) IS NULL AND NULLIF($2, '') IS NOT NULL AND lower(email) = lower($2)\n  ORDER BY id LIMIT 1\n),\nupsert_customer AS (\n  INSERT INTO customers (telefono, email, nombre, created_at, updated_at)\n  SELECT normalizar_telefono($1), NULLIF($2, ''), NULLIF($3, ''), $4::timestamptz, NOW()\n  WHERE NOT EXISTS (SELECT 1 FROM por_email)\n  ON CONFLICT (telefono) WHERE telefono IS NOT NULL\n  DO UPDATE SET\n    email  = COALESCE(EXCLUDED.email, customers.email),\n    nombre = COALESCE(EXCLUDED.nombre, customers.nombre),\n    updated_at = NOW()\n  RETURNING id\n),\ncliente AS (\n  SELECT id FROM por_email UNION ALL SELECT id FROM upsert_customer\n),\nnuevo_lead AS (\n  INSERT INTO leads (\n    customer_id, lead_hash, mensaje,\n    nombre_cliente, telefono_cliente, email_cliente,\n    canal, estado, fecha_creacion, fecha_actualizacion\n  )\n  VALUES (\n    (SELECT id FROM cliente LIMIT 1),\n    $5, $6,\n    NULLIF($3, ''),\n    NULLIF($1, ''),\n    NULLIF($2, ''),\n    $7,\n    'nuevo',\n    $4::timestamptz,\n    NOW()\n  )\n  RETURNING id\n)\nINSERT INTO lead_interactions (lead_id, mensaje_raw, created_at)\nVALUES (\n  (SELECT id FROM nuevo_lead),\n  $6,\n  $4::timestamptz\n)\nRETURNING (SELECT id FROM nuevo_lead) AS lead_id;",
+        "options": {
+          "queryReplacement": "={{\n[\n  $('Normalizar_datos').item.json.telefono,\n  $('Normalizar_datos').item.json.email,\n  $('Normalizar_datos').item.json.nombre,\n  $('Normalizar_datos').item.json.created_at,\n  $('WF1 · Generar hash SHA-256').item.json.lead_hash,\n  $('Normalizar_datos').item.json.mensaje,\n  $('Normalizar_datos').item.json.canal\n]\n}}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        7088,
+        1680
+      ],
+      "id": "a8dac715-6241-4946-a137-4fec3634ff62",
+      "name": "WF1 · Insertar lead nuevo",
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\n  \"status\": \"recibido\",\n  \"mensaje\": \"Tu consulta fue recibida\"\n}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        7888,
+        2096
+      ],
+      "id": "9aa65c23-b4d7-46cb-897f-018c52414bb6",
+      "name": "WF1 · Responder 200 (duplicado)",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Registra el reenvío en lead_events (evento que usa la medición de H5).\nINSERT INTO lead_events (lead_id, tipo_evento, descripcion, created_at)\nSELECT id, 'duplicado_detectado',\n       'Mensaje duplicado desde canal: ' || $1,\n       NOW()\nFROM leads\nWHERE lead_hash = $2\nORDER BY fecha_creacion DESC\nLIMIT 1\nRETURNING lead_id AS id;",
+        "options": {
+          "queryReplacement": "={{ [   $('Normalizar_datos').item.json.canal,   $('WF1 · Generar hash SHA-256').item.json.lead_hash ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        6896,
+        2080
+      ],
+      "id": "3eed9927-bb22-40fe-88fd-5920aec748ce",
+      "name": "WF1 · Registrar duplicado",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cond-new",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        6768,
+        1696
+      ],
+      "id": "e90a730d-f4bd-4dda-92bd-ed484e4d6b8e",
+      "name": "WF1 · ¿Es nuevo?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, estado, nombre_cliente, email_cliente FROM public.leads\nWHERE lead_hash = $1\nAND fecha_creacion > NOW() - INTERVAL '24 hours'\nLIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [ $json.lead_hash ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        6544,
+        1696
+      ],
+      "id": "8419c881-cc0a-42c0-b550-e683d593a0af",
+      "name": "WF1 · Buscar lead en DB",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// WF-1 · Hash de deduplicación (v2)\n// Definición de \"duplicado\": misma identidad (teléfono normalizado; si no hay, email)\n// + mismo mensaje normalizado (minúsculas, sin tildes ni puntuación, espacios colapsados).\n// Cambios vs v1: (1) el email ya NO entra al hash si hay teléfono (agregar un email\n// no debe crear otro lead), (2) el teléfono se normaliza (+54 9 261..., 0261..., 261...),\n// (3) el mensaje se usa completo, sin cortar a 100 caracteres (evitaba falsos positivos).\nconst crypto = require(\"crypto\");\nconst data = $input.first().json;\n\nconst normTel = (t) => {\n  let d = String(t ?? '').replace(/\\D/g, '');\n  if (d.startsWith('00')) d = d.slice(2);\n  if (d.startsWith('54')) d = d.slice(2);\n  if (d.length === 11 && d.startsWith('9')) d = d.slice(1);\n  if (d.startsWith('0')) d = d.slice(1);\n  return d;\n};\nconst normTexto = (s) => String(s ?? '')\n  .toLowerCase()\n  .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^a-z0-9\\s]/g, ' ')\n  .replace(/\\s+/g, ' ')\n  .trim();\n\nconst tel   = normTel(data.telefono);\nconst email = String(data.email ?? '').toLowerCase().trim();\nconst identidad = tel ? `tel:${tel}` : (email ? `email:${email}` : '');\n\nconst partes = [];\nif (identidad) {\n  partes.push(identidad);\n} else {\n  // Sin identidad: ventana de 5 min por nombre+canal (misma lógica que v1)\n  const nombreLimpio = normTexto(data.nombre ?? 'anonimo') || 'anonimo';\n  const ventana = Math.floor(Date.now() / 300000);\n  partes.push(`anon:${nombreLimpio}|${data.canal ?? 'web'}|${ventana}`);\n}\npartes.push(normTexto(data.mensaje));\n\nconst leadHash = crypto.createHash(\"sha256\").update(partes.join(\"::\")).digest(\"hex\");\n\nreturn [{ json: { ...data, lead_hash: leadHash } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6112,
+        1696
+      ],
+      "id": "d4bbc8b4-8907-4019-bc72-6ea176e4d7a0",
+      "name": "WF1 · Generar hash SHA-256"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"error\",\n  \"errores\": \"{{ $json.mensaje_error }}\"\n}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        5856,
+        2112
+      ],
+      "id": "257c9091-69bd-418b-961a-53ed13953f0c",
+      "name": "WF1 · Responder 400",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const errores = $input.first().json.errores || [];\n// Validar_payload devuelve los errores como texto; se aceptan también objetos {campo, error}.\nconst detalle = errores\n  .map(e => (e && typeof e === 'object') ? `${e.campo}: ${e.error}` : String(e))\n  .join(' | ');\nreturn [{ json: { mensaje_error: detalle || 'Payload inválido' } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5664,
+        2112
+      ],
+      "id": "70a78962-725c-4bac-9d39-95163ae4dde7",
+      "name": "WF1 · Preparar mensaje error",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "content": "### Lead duplicado",
+        "height": 312,
+        "width": 1368,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6736,
+        1936
+      ],
+      "id": "3ba7df6e-db5b-48a2-b6b7-ff994f0dacd6",
+      "name": "Zona Dup"
+    },
+    {
+      "parameters": {
+        "content": "### Error 400",
+        "height": 232,
+        "width": 408,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5616,
+        2048
+      ],
+      "id": "2a270311-7fe8-46a1-a943-3f1ec4c0e725",
+      "name": "Zona Err"
+    },
+    {
+      "parameters": {
+        "content": "### 3. Deduplicación, persistencia y disparo WF-2",
+        "height": 360,
+        "width": 1584,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6480,
+        1568
+      ],
+      "id": "9ab0a144-bcaa-4017-94e2-ba1091cbeb10",
+      "name": "Zona 3"
+    },
+    {
+      "parameters": {
+        "content": "### 2. Normalización y hash",
+        "height": 360,
+        "width": 552,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5760,
+        1568
+      ],
+      "id": "4f71b0a9-a92c-4a62-8715-6078773c10d8",
+      "name": "Zona 2"
+    },
+    {
+      "parameters": {
+        "content": "### 1. Entrada y validación",
+        "height": 360,
+        "width": 608,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5136,
+        1568
+      ],
+      "id": "f7948d5b-50d7-4314-a2ac-ef2fb276509b",
+      "name": "Zona 1"
+    },
+    {
+      "parameters": {
+        "content": "## WF-1: INGESTA\n",
+        "height": 80,
+        "width": 1072,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5136,
+        1472
+      ],
+      "id": "8e90a15b-37f3-40fc-a5ca-784e801801ee",
+      "name": "Header"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "nombre"
+            },
+            {
+              "name": "email"
+            },
+            {
+              "name": "telefono"
+            },
+            {
+              "name": "mensaje"
+            },
+            {
+              "name": "canal"
+            }
+          ]
+        }
+      },
+      "id": "d8af2103-36c2-43ea-af36-65f7be4ff05e",
+      "name": "WF1 · Trigger desde WF-WA",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        5168,
+        2032
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "dcfe6431-a7ef-489f-8343-72a5f000b85f",
+              "name": "nombre",
+              "value": "={{ $json.nombre ?? null }}",
+              "type": "string"
+            },
+            {
+              "id": "1ca7877b-69bc-48a4-b6ce-8f3d743deaf2",
+              "name": "email",
+              "value": "={{ $json.email ?? null }}",
+              "type": "string"
+            },
+            {
+              "id": "9b2a325a-d7ce-46a1-a477-e915b77deb37",
+              "name": "telefono",
+              "value": "={{ $json.telefono ?? null }}",
+              "type": "string"
+            },
+            {
+              "id": "a29a82b8-9860-47a5-8ca9-649f83b3d865",
+              "name": "mensaje",
+              "value": "={{ $json.mensaje ?? null }}",
+              "type": "string"
+            },
+            {
+              "id": "b8b8c686-67c7-444f-be30-79eee65605e1",
+              "name": "canal",
+              "value": "={{ $json.canal ?? 'whatsapp' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d3a468a0-4820-4c4f-b5c6-4a3960189317",
+      "name": "WF1 · Normalizar entrada WA",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5360,
+        2032
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Entrada desde WF-WA (executeWorkflow)",
+        "height": 240,
+        "width": 440,
+        "color": 7
+      },
+      "id": "c385a176-e0da-49fd-993c-a9bf7ada8002",
+      "name": "st-wa-trigger",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        5120,
+        1952
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "64faefe3-b48d-485b-a5f0-05639a01b4b3",
+              "leftValue": "={{ !!String($env.EMAIL_EQUIPO_COMERCIAL ?? \"\").trim() && !(String($env.EMAIL_SIMULACION ?? '').trim().toLowerCase() === 'true') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a31f96f0-af21-48d4-9fc6-e66ef54342b0",
+      "name": "WF1 · ¿Email al equipo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        7632,
+        2152
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $env.EMAIL_EQUIPO_COMERCIAL }}",
+        "subject": "={{ 'Lead #' + $('Code in JavaScript').first().json.lead_id + ': el cliente volvió a consultar' }}",
+        "emailType": "text",
+        "message": "={{ $('Code in JavaScript').first().json.cuerpo.replace(/\\*\\*/g, '') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        7852,
+        2152
+      ],
+      "id": "a38880e9-b8eb-4c9d-82c1-2f529f8c5267",
+      "name": "WF1 · Email duplicado al equipo",
+      "webhookId": "eac6f5b6-8bfc-4ec6-810d-e29ca8727124",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "OM5jzWvjxOWsP1jd",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    }
+  ],
+  "connections": {
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Discord",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "WF1 · ¿Email al equipo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener estado original lead": {
+      "main": [
+        [
+          {
+            "node": "Requiere notificacion?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Requiere notificacion?": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF1 · Responder 200 (duplicado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar_datos": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Generar hash SHA-256",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Es_valido": {
+      "main": [
+        [
+          {
+            "node": "Normalizar_datos",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF1 · Preparar mensaje error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validar_payload": {
+      "main": [
+        [
+          {
+            "node": "Es_valido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook trigger": {
+      "main": [
+        [
+          {
+            "node": "Validar_payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Responder 200": {
+      "main": [
+        [
+          {
+            "node": "Call 'WF-2 Procesamiento IA'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Responder 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Preparar log error": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Guardar error en DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Preparar log error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Registrar evento nuevo": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Insertar lead nuevo": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Registrar evento nuevo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Discord": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Responder 200 (duplicado)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Registrar duplicado": {
+      "main": [
+        [
+          {
+            "node": "Obtener estado original lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · ¿Es nuevo?": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Insertar lead nuevo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF1 · Registrar duplicado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Buscar lead en DB": {
+      "main": [
+        [
+          {
+            "node": "WF1 · ¿Es nuevo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Generar hash SHA-256": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Buscar lead en DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Preparar mensaje error": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Responder 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Trigger desde WF-WA": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Normalizar entrada WA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Normalizar entrada WA": {
+      "main": [
+        [
+          {
+            "node": "Validar_payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · ¿Email al equipo?": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Email duplicado al equipo",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "f23a7d96-6d38-4924-8939-83c83225dec0",
+  "activeVersionId": "f23a7d96-6d38-4924-8939-83c83225dec0",
+  "versionCounter": 182,
+  "triggerCount": 1,
+  "tags": [
+    {
+      "updatedAt": "2026-06-03T20:17:17.347Z",
+      "createdAt": "2026-06-03T20:17:17.347Z",
+      "id": "fIjjy9AIqBN2oD4a",
+      "name": "ingesta"
+    },
+    {
+      "updatedAt": "2026-06-03T20:17:17.197Z",
+      "createdAt": "2026-06-03T20:17:17.197Z",
+      "id": "47NUQ0F43l1UVvd0",
+      "name": "ia"
+    },
+    {
+      "updatedAt": "2026-06-03T20:17:17.197Z",
+      "createdAt": "2026-06-03T20:17:17.197Z",
+      "id": "hO2tmb4bQezst2Uz",
+      "name": "marketflow"
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

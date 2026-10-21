@@ -1,0 +1,94 @@
+MARKETFLOW — VERSIÓN DE PRUEBA COMPLETA (13/10/2026)
+=====================================================
+
+Qué hay
+-------
+  tesis\                  Núcleo: PostgreSQL + n8n (9 workflows) + scripts.
+  lead-flow-pro\          Landing con el formulario de contacto.
+  marketflow-admin-hub\   Panel de gestión (con login).
+  documentos\             Capítulo 3 y guía para crear Twilio/ngrok.
+
+  EJECUTAR.cmd            Borra todo, levanta el sistema de cero y lo prueba.
+  PROBAR.cmd              Actualiza y prueba sin borrar nada.
+  PANEL.cmd               Abre el panel en http://localhost:8080
+  LANDING.cmd             Abre la landing en http://localhost:8081
+  WHATSAPP_SIMULADO.cmd   Chatear con el bot de WhatsApp desde la compu.
+  NGROK.cmd               Abre el túnel para el WhatsApp real (Twilio). Ver más abajo.
+  LIMPIAR_DATOS.cmd       Vacía leads y eventos (antes de cada corrida del experimento).
+
+Para probar NO hace falta Twilio ni ngrok: WhatsApp viene en modo simulación.
+
+
+QUÉ HAY QUE TENER INSTALADO
+---------------------------
+- Docker Desktop: https://www.docker.com/products/docker-desktop/
+- Node.js LTS: https://nodejs.org   (lo usan el panel y la landing)
+
+
+PRIMERA VEZ
+-----------
+1. Abrir Docker Desktop y esperar a que diga "Engine running".
+2. Crear el .env:
+   a. En la carpeta tesis, copiar .env.example y renombrar la copia a .env.
+   b. Abrirlo con el Bloc de notas y completar:
+        GEMINI_API_KEY=...            (pedírsela por privado a quien administra el proyecto)
+        DISCORD_WEBHOOK_URL=...       (opcional, también por privado)
+        EMAIL_EQUIPO_COMERCIAL=tu@gmail.com
+   c. Dejar WA_SIMULACION=true y los TWILIO_* vacíos.
+   El .env NUNCA se sube a GitHub ni se pasa por el grupo.
+3. Doble clic en EJECUTAR.cmd.
+   - La primera vez descarga n8n y Postgres, puede tardar varios minutos.
+   - Al final aparece un RESUMEN con OK / AVISO / FALLA.
+   Fallas esperables:
+   - Gmail: falla hasta hacer el paso 5.
+   - Gemini con "too many requests" o "quota": la key gratis permite solo 20 pedidos por día.
+     El sistema no se traba: manda el lead a revisión manual. Se resuelve activando la
+     facturación de la key.
+4. Al final de tesis\.env se agregaron solas dos líneas: PANEL_API_KEY y PANEL_ADMIN_PASSWORD.
+   Con PANEL_ADMIN_PASSWORD y tu EMAIL_EQUIPO_COMERCIAL entrás al panel como administrador.
+5. Opcional, para que salgan los emails:
+   a. Quien administra el proyecto en Google Cloud agrega tu Gmail como usuario de prueba.
+   b. Abrí http://localhost:5679 y creá tu usuario de n8n (queda solo en tu compu).
+   c. Andá a Credentials > "Gmail account" > "Sign in with Google" y aceptá.
+      Si dice "app no verificada": Avanzado > Ir a MarketFlow.
+   La autorización vence cada 7 días: repetir este paso.
+
+
+RECORRIDO DE PRUEBA (lo que se muestra en el video)
+---------------------------------------------------
+Con Docker andando:
+1. LANDING.cmd: la primera vez instala dependencias (unos minutos). Abrí http://localhost:8081,
+   completá el formulario como si fueras un cliente y enviá.
+2. WHATSAPP_SIMULADO.cmd: conversá con el bot, por ejemplo:
+     Hola, quería consultar por una propiedad
+     Soy Laura. Busco un depto de 2 ambientes para alquilar en Godoy Cruz, hasta 400 mil, lo necesito ya
+     por acá está bien
+   Cuando el bot tiene los datos, crea el lead y muestra cómo lo clasificó la IA.
+3. PANEL.cmd: abrí http://localhost:8080 e iniciá sesión (paso 4). Ahí podés:
+   - ver los dos leads clasificados (zona, operación, presupuesto, prioridad);
+   - abrir un lead con "Ver" para ver el detalle y el historial;
+   - asignarlo a un agente, cambiarle el estado (Contactado, En negociación, Cerrado...)
+     y agregarle una nota;
+   - en "Agentes", crear un usuario de agente e ingresar con él para ver qué puede hacer
+     un agente y qué no.
+   Los leads nuevos aparecen solos cada 30 segundos, o con el botón Actualizar.
+
+Las ventanas negras del panel y de la landing tienen que quedar abiertas mientras se usan.
+
+
+WHATSAPP CON UN CELULAR DE VERDAD
+---------------------------------
+Hacen falta cuentas gratis de Twilio y ngrok: ver documentos\Guia_Twilio_ngrok.md.
+Con esos datos se termina la configuración en la compu donde corre el sistema.
+
+En la compu donde corre el sistema:
+1. Instalar ngrok una vez:  winget install ngrok.ngrok
+2. En tesis\.env completar:
+     NGROK_URL=https://<dominio fijo de ngrok>/     (con la barra final)
+     NGROK_AUTHTOKEN=...
+     TWILIO_ACCOUNT_SID=...   TWILIO_AUTH_TOKEN=...
+     WA_SIMULACION=false
+3. Correr PROBAR.cmd (n8n tiene que arrancar con la URL nueva; si no, Twilio recibe 403).
+4. Abrir NGROK.cmd: revisa que todo coincida, abre el túnel y muestra la URL que va en el
+   sandbox de Twilio ("When a message comes in", método POST). Dejar esa ventana abierta.
+5. Cada celular manda una vez al +1 415 523 8886 el "join ..." del sandbox y después escribe.

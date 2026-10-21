@@ -1,0 +1,11 @@
+# Política del túnel de ngrok: desde internet solo se puede llegar al webhook de WhatsApp
+# (POST /webhook/leads/whatsapp, el que usa Twilio). El editor de n8n, su API y los demás
+# webhooks (ingesta, panel) quedan bloqueados: la landing y el panel los usan por localhost.
+# Lo usa scripts/ngrok.ps1 (NGROK.cmd).
+on_http_request:
+  - expressions:
+      - "req.url.path != '/webhook/leads/whatsapp' || req.method != 'POST'"
+    actions:
+      - type: deny
+        config:
+          status_code: 404

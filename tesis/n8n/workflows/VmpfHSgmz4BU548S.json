@@ -1,0 +1,1716 @@
+{
+  "updatedAt": "2026-10-21T15:49:26.863Z",
+  "createdAt": "2026-06-25T23:03:16.176Z",
+  "id": "VmpfHSgmz4BU548S",
+  "name": "WF-WA Chatbot WhatsApp IA",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## WF-WA · Chatbot de WhatsApp (Twilio + Gemini)\nConversa con el cliente por WhatsApp hasta tener nombre, consulta y un medio de contacto; después crea el lead llamando a WF-1 (canal \"whatsapp\").\n\n**Seguridad:** solo acepta pedidos firmados por Twilio (X-Twilio-Signature con TWILIO_AUTH_TOKEN). Sin token, solo responde si WA_SIMULACION=true (pruebas locales, no envía mensajes reales).\n**Sesión:** una fila por teléfono en wa_sessions; vence a las 24 h sin mensajes. Se borra solo cuando el lead quedó registrado en la base; si WF-1 lo rechaza, se conserva y queda en workflow_errors.\n**Resiliencia:** Twilio recibe el 200 al instante. Si Gemini falla, el cliente recibe una sola vez \"dame unos minutos\", sus mensajes vuelven a la cola y el barrido los reintenta; a la tercera falla seguida se crea el lead igual (revisión manual). Un \"gracias\" después de crear el lead se responde sin Gemini.\n**Mensajes seguidos:** cada mensaje se guarda en wa_mensajes (el MessageSid repetido se descarta), se esperan 3 s y un solo turno por teléfono atiende todo lo que haya en cola junto. Lo que llega mientras tanto se atiende al terminar (WF-WA se llama a sí mismo). Si una ejecución se corta a mitad de camino, el barrido devuelve sus mensajes a la cola. \"listo\" lo confirma el código: si falta un dato, el bot lo pide.",
+        "width": 1500,
+        "height": 220
+      },
+      "id": "9f0c1536-37ee-43db-a94e-5b56b569dd6f",
+      "name": "st-header",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Registro de errores\nCualquier fallo del workflow queda en workflow_errors.",
+        "width": 620,
+        "height": 220,
+        "color": 3
+      },
+      "id": "e2fcf2dd-a77b-4ef4-b540-386f84d795e5",
+      "name": "st-err",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        760
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "leads/whatsapp",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1f84cb1d-6c4f-4cb9-be9e-4319c1b2b733",
+      "name": "WA · Webhook Twilio",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        400
+      ],
+      "webhookId": "279247db-aeab-4628-a550-d561ce465338"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Verifica que el pedido venga de Twilio (https://www.twilio.com/docs/usage/security#validating-requests).\n// Firma = Base64(HMAC-SHA1(TWILIO_AUTH_TOKEN, URL pública + parámetros ordenados clave+valor)).\nconst crypto = require('crypto');\nconst item    = $input.first().json;\nconst body    = item.body ?? {};\nconst headers = item.headers ?? {};\nconst token      = String($env.TWILIO_AUTH_TOKEN ?? '').trim();\nconst simulacion = String($env.WA_SIMULACION ?? '').trim().toLowerCase() === 'true';\n\nlet valido = false, modo = 'rechazado', motivo = '';\nif (token) {\n  const base = String($env.WEBHOOK_URL ?? '').replace(/\\/+$/, '');\n  const url  = `${base}/webhook/leads/whatsapp`;\n  const claves = Object.keys(body).sort();          // orden por código de caracter, como Twilio\n  const datos  = url + claves.map(k => k + String(body[k] ?? '')).join('');\n  const esperada = crypto.createHmac('sha1', token).update(Buffer.from(datos, 'utf-8')).digest('base64');\n  const recibida = String(headers['x-twilio-signature'] ?? '');\n  valido = recibida.length === esperada.length &&\n           crypto.timingSafeEqual(Buffer.from(recibida), Buffer.from(esperada));\n  // Con WA_SIMULACION=true se sigue exigiendo la firma, pero la respuesta no se envía por Twilio.\n  modo   = valido ? (simulacion ? 'simulacion' : 'twilio') : 'rechazado';\n  motivo = valido ? '' : 'Firma de Twilio inválida o ausente';\n} else if (simulacion) {\n  valido = true; modo = 'simulacion';\n} else {\n  motivo = 'WhatsApp no configurado: falta TWILIO_AUTH_TOKEN (o WA_SIMULACION=true para pruebas)';\n}\nreturn [{ json: { ...item, origen_valido: valido, modo, motivo } }];"
+      },
+      "id": "ff066ece-afd4-41c4-ae0b-9eadb99f0990",
+      "name": "WA · Verificar origen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "aba87676-238d-4eca-aa2b-9cdd7e48c017",
+              "leftValue": "={{ $json.origen_valido }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "544ba2fd-5fa0-4522-a649-866d69b413a4",
+      "name": "WA · ¿Origen válido?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        400,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Response></Response>",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "text/xml"
+              }
+            ]
+          }
+        }
+      },
+      "id": "39ea2275-5e27-4bed-830d-22c8d5622c4d",
+      "name": "WA · ACK inmediato",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        620,
+        380
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"error\": $json.motivo } }}",
+        "options": {
+          "responseCode": 403
+        }
+      },
+      "id": "1f37e9f7-ad28-4c98-acdb-1fbff28e387d",
+      "name": "WA · Rechazar pedido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        620,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Twilio manda application/x-www-form-urlencoded; n8n lo deja en .body\nconst raw = $input.first().json.body ?? {};\nconst telefono      = String(raw.From ?? '').replace(/^whatsapp:/, '').replace(/\\D/g, '');\nconst nombre_perfil = String(raw.ProfileName ?? '').trim() || null;\nlet   mensaje       = String(raw.Body ?? '').trim();\nconst adjuntos      = Number(raw.NumMedia ?? 0);\nif (!mensaje && adjuntos > 0) mensaje = '[El cliente envió un audio, imagen o archivo sin texto]';\nif (!telefono || !mensaje) return [];\nreturn [{ json: { telefono, nombre_perfil, mensaje: mensaje.slice(0, 2000), message_sid: raw.MessageSid ?? null,\n                  modo: $input.first().json.modo } }];"
+      },
+      "id": "821d14cd-8d25-44b3-8617-f6956a964bc9",
+      "name": "WA · Extraer mensaje",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        840,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Crea la sesión o la reinicia si pasaron más de 24 h sin mensajes (una sola sentencia).\nINSERT INTO wa_sessions (telefono, nombre_perfil)\nVALUES ($1, NULLIF($2, ''))\nON CONFLICT (telefono) DO UPDATE SET\n  nombre_perfil       = COALESCE(EXCLUDED.nombre_perfil, wa_sessions.nombre_perfil),\n  nombre              = CASE WHEN wa_sessions.updated_at < NOW() - INTERVAL '24 hours' THEN NULL  ELSE wa_sessions.nombre END,\n  consulta            = CASE WHEN wa_sessions.updated_at < NOW() - INTERVAL '24 hours' THEN NULL  ELSE wa_sessions.consulta END,\n  email               = CASE WHEN wa_sessions.updated_at < NOW() - INTERVAL '24 hours' THEN NULL  ELSE wa_sessions.email END,\n  contacto_confirmado = CASE WHEN wa_sessions.updated_at < NOW() - INTERVAL '24 hours' THEN false ELSE wa_sessions.contacto_confirmado END,\n  historial           = CASE WHEN wa_sessions.updated_at < NOW() - INTERVAL '24 hours' THEN '[]'::jsonb ELSE wa_sessions.historial END,\n  ia_fallos           = CASE WHEN wa_sessions.updated_at < NOW() - INTERVAL '24 hours' THEN 0     ELSE wa_sessions.ia_fallos END\nRETURNING telefono, nombre_perfil, nombre, consulta, email, contacto_confirmado, historial, ia_fallos,\n  -- Para reconocer el \"gracias\" que llega después de cerrar la conversación (ver Preparar contexto IA).\n  (SELECT MAX(l.fecha_creacion) FROM leads l\n   WHERE l.canal = 'whatsapp' AND normalizar_telefono(l.telefono_cliente) = normalizar_telefono($1)) AS ultimo_lead_at;",
+        "options": {
+          "queryReplacement": "={{ [ $('WA · Turno').first().json.telefono, $('WA · Turno').first().json.nombre_perfil ?? '' ] }}"
+        }
+      },
+      "id": "599c697c-8b8a-44bc-8a93-f002ed576ec0",
+      "name": "WA · Leer sesión",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2160,
+        380
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const m = $('WA · Turno').first().json;\nconst tomados = $('WA · Tomar mensajes pendientes').first().json;\nconst mensaje = tomados.mensaje;\nconst s = $input.first().json;\nlet historial = s.historial;\nif (typeof historial === 'string') { try { historial = JSON.parse(historial); } catch (e) { historial = []; } }\nif (!Array.isArray(historial)) historial = [];\nreturn [{ json: {\n  telefono: m.telefono, nombre_perfil: m.nombre_perfil ?? s.nombre_perfil ?? null, mensaje_user: mensaje, modo: m.modo,\n  nombre: s.nombre ?? null, consulta: s.consulta ?? null, email: s.email ?? null,\n  contacto_confirmado: s.contacto_confirmado === true, historial,\n  ia_fallos: Number(s.ia_fallos) || 0, ultimo_lead_at: s.ultimo_lead_at ?? null, mensaje_ids: String(tomados.ids ?? ''),\n} }];"
+      },
+      "id": "7a556c08-590a-4f3b-af59-0ba2882dc167",
+      "name": "WA · Merge contexto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2360,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nconst historial = Array.isArray(d.historial) ? d.historial : [];\nconst contexto = [\n  d.nombre    ? `nombre: ${d.nombre}`     : null,\n  d.consulta  ? `consulta: ${d.consulta}` : null,\n  d.email     ? `email: ${d.email}`       : null,\n  d.contacto_confirmado ? 'contacto_confirmado: true' : null,\n].filter(Boolean).join('\\n');\nconst perfil = d.nombre_perfil && !d.nombre ? `\\n(Nombre del perfil de WhatsApp, sin confirmar: ${d.nombre_perfil})` : '';\n\nconst prompt_ia =\n`=== Estado actual de la sesión ===\n${contexto || '(sin datos aún)'}${perfil}\n\n=== Historial de la conversación ===\n${historial.length > 0 ? historial.join('\\n') : '(primera interacción)'}\n\n=== Nuevo mensaje del cliente ===\n${d.mensaje_user}`;\n\n// \"Gracias\", \"dale\", \"👍\"... justo después de crear el lead (la sesión ya se cerró): respuesta fija, sin\n// gastar Gemini ni abrir otra conversación. Solo si el mensaje no trae nada más que cortesía.\nconst CORTESIA = new Set(['gracias', 'muchas', 'mil', 'muchisimas', 'genial', 'perfecto', 'perfecta', 'dale', 'ok', 'oka',\n  'okey', 'okay', 'buenisimo', 'buenisima', 'barbaro', 'listo', 'joya', 'excelente', 'bueno', 'buena', 'bien', 'si', 'chau',\n  'saludos', 'igualmente', 'quedo', 'atenta', 'atento', 'espero', 'su', 'tu', 'respuesta', 'llamado', 'mensaje', 'entonces',\n  'a', 'la', 'el', 'lo', 'de', 'nada', 'que', 'tengas', 'tengan', 'buen', 'dia', 'tarde', 'noche', 'buenas', 'buenos', 'dias',\n  'tardes', 'noches', 'abrazo', 'besos', 'beso', 'genia', 'genio', 'amable', 'muy', 'super', 're', 'ya', 'vale', 'jaja']);\nconst palabras = String(d.mensaje_user ?? '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^a-z0-9\\s]/g, ' ').trim().split(/\\s+/).filter(Boolean);\nconst leadReciente = !!d.ultimo_lead_at && Date.now() - new Date(d.ultimo_lead_at).getTime() < 12 * 3600 * 1000;\nconst cortesia = leadReciente && historial.length === 0 && !d.nombre && !d.consulta &&\n  palabras.length <= 8 && palabras.every(p => CORTESIA.has(p));\nconst respuesta_fija = cortesia\n  ? '¡Gracias a vos! 😊 Un asesor te va a escribir por este WhatsApp. Si querés agregar algo a tu consulta, escribímelo y se lo paso.'\n  : null;\n\nreturn [{ json: { ...d, prompt_ia, historial_array: historial, respuesta_fija } }];"
+      },
+      "id": "11965a8a-936f-43a4-abe6-a9e5fa879300",
+      "name": "WA · Preparar contexto IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2560,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {
+          "maxOutputTokens": 4096,
+          "temperature": 0.2
+        }
+      },
+      "id": "e429ed4a-8ff6-472b-8e6f-0ae4e01078c5",
+      "name": "WA · Gemini Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2800,
+        580
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "g7S7sfTCTQlOoPLK",
+          "name": "Gemini API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {
+          "maxOutputTokens": 4096,
+          "temperature": 0.2
+        }
+      },
+      "id": "f9c6c448-1f18-4b4c-b3fe-5c58ca96e489",
+      "name": "WA · Gemini Model (respaldo)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        2940,
+        580
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "g7S7sfTCTQlOoPLK",
+          "name": "Gemini API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('WA · Preparar contexto IA').first().json.prompt_ia }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Sos el asistente virtual de MarketFlow Inmobiliaria (Mendoza, Argentina).\nTu trabajo es recolectar la información necesaria para conectar al cliente con un asesor.\n\nDatos que necesitás recolectar:\n- nombre: nombre del cliente\n- consulta: qué propiedad busca (tipo, zona, ambientes, presupuesto, operación)\n- contacto: email o confirmación de que lo contactamos por WhatsApp\n\nREGLAS ESTRICTAS:\n- Respondé SOLO con un JSON válido. Sin markdown, sin backticks, sin texto extra.\n- El JSON debe empezar con { y terminar con }. Nada antes ni después.\n- Sé amable, breve y natural. Usá español rioplatense informal.\n- Si el cliente da varios datos en un mensaje, capturalos todos.\n- Hacé UNA SOLA pregunta por respuesta, nunca dos a la vez.\n- Si el cliente ya dio toda la información necesaria, marcá listo: true.\n\nREGLAS DE CONTENIDO:\n- En \"consulta\" acumulá con las palabras del cliente todo lo que dijo sobre operación (compra o alquiler), tipo de propiedad, zona, ambientes, presupuesto (con moneda) y plazo o urgencia. No inventes nada que no haya dicho.\n- No prometas precios, disponibilidad ni visitas: eso lo hace el asesor.\n- Si el cliente manda un audio o una imagen, pedile amablemente que lo escriba.\n- Si escribe algo fuera de tema, respondé breve y volvé a la pregunta pendiente.\n\nSchema de respuesta:\n{\n  \"respuesta\": \"string — tu mensaje al cliente (puede incluir emojis)\",\n  \"nombre\": \"string o null — nombre del cliente si lo mencionó\",\n  \"consulta\": \"string o null — descripción de lo que busca, acumulada\",\n  \"email\": \"string o null — email si lo dio, o null si prefiere WhatsApp\",\n  \"contacto_confirmado\": false,\n  \"listo\": false\n}\n\nReglas para marcar listo=true:\n- Tenés nombre Y consulta Y (email válido O contacto_confirmado=true)\n- contacto_confirmado=true cuando el cliente dijo explícitamente que lo contacten por WhatsApp (respuestas como \"no\", \"por acá\", \"por whatsapp\", \"sin email\")\n\nEjemplo de sesión:\n  historial: []\n  mensaje: \"hola quiero info\"\n  → { \"respuesta\": \"¡Hola! 👋 Soy el asistente de MarketFlow. ¿Con qué nombre te puedo llamar?\", \"nombre\": null, \"consulta\": null, \"email\": null, \"contacto_confirmado\": false, \"listo\": false }\n\n  historial: [...]\n  nombre: \"Carlos\", consulta: null\n  mensaje: \"carlos\"\n  → { \"respuesta\": \"Hola Carlos! 🏠 ¿Qué propiedad estás buscando? (zona, tipo, ambientes, presupuesto)\", \"nombre\": \"Carlos\", \"consulta\": null, \"email\": null, \"contacto_confirmado\": false, \"listo\": false }\n\n  historial: [...]\n  nombre: \"Carlos\", consulta: null\n  mensaje: \"busco depto 2 amb en Ciudad, hasta 150k\"\n  → { \"respuesta\": \"Perfecto, tomamos nota 📝 ¿Nos dejás tu email para que un asesor te contacte? (o decí \\\"por acá\\\" si preferís que te escribamos por WhatsApp)\", \"nombre\": \"Carlos\", \"consulta\": \"Departamento 2 ambientes en Ciudad de Mendoza, presupuesto hasta $150.000\", \"email\": null, \"contacto_confirmado\": false, \"listo\": false }\n\n  historial: [...]\n  nombre: \"Carlos\", consulta: \"Depto 2 amb...\"\n  mensaje: \"carlos@gmail.com\"\n  → { \"respuesta\": \"¡Listo, Carlos! ✅ Un asesor te va a contactar pronto. ¡Gracias por escribirnos! 🏡\", \"nombre\": \"Carlos\", \"consulta\": \"Departamento 2 ambientes en Ciudad de Mendoza, presupuesto hasta $150.000\", \"email\": \"carlos@gmail.com\", \"contacto_confirmado\": false, \"listo\": true }"
+            }
+          ]
+        },
+        "needsFallback": true
+      },
+      "id": "44291e4b-db9f-486b-8f4e-ed0d9844fbb8",
+      "name": "WA · Gemini chatbot",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2780,
+        380
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $input.first().json?.text ?? $input.first().json?.output ?? '';\n\n// Limpiar backticks y prefijos de markdown\nconst cleaned = raw\n  .replace(/^```json\\s*/i, '')\n  .replace(/^```\\s*/i, '')\n  .replace(/```\\s*$/i, '')\n  .replace(/^\\s*\\{?\\s*\"output\"\\s*:\\s*/, '')\n  .trim();\n\nconst jsonStr = cleaned.startsWith('{') ? cleaned : `{${cleaned}`;\nconst ctx = $('WA · Preparar contexto IA').first().json;\nconst EMAIL = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n// WhatsApp (Twilio) corta los mensajes de más de 1600 caracteres.\nconst corto = (t) => t.length > 1500 ? t.slice(0, 1497) + '...' : t;\nconst PREGUNTAS = {\n  nombre:       '¡Gracias! Antes de pasarle tu consulta a un asesor, ¿me decís tu nombre?',\n  consulta:     'Contame qué estás buscando: tipo de propiedad, zona, si es para comprar o alquilar y tu presupuesto.',\n  contacto:     '¿Nos dejás un email para que te contacte un asesor? Si preferís que te escribamos por este WhatsApp, decime \"por acá\".',\n  email_mal:    'Me parece que el email no quedó bien escrito. ¿Me lo pasás de nuevo? Si preferís, te contactamos por este WhatsApp.',\n};\n\ntry {\n  const parsed = JSON.parse(jsonStr);\n\n  // Validar campos mínimos\n  if (typeof parsed.respuesta !== 'string') throw new Error('respuesta ausente');\n\n  // Acumular datos: si la IA devuelve null pero ya había un valor, conservar el anterior\n  const nombre   = parsed.nombre   || ctx.nombre   || null;\n  const consulta = parsed.consulta || ctx.consulta || null;\n  const email_ia = parsed.email ? String(parsed.email).trim() : '';\n  const email_mal = !!email_ia && !EMAIL.test(email_ia);\n  const email    = (email_ia && !email_mal) ? email_ia.toLowerCase() : (ctx.email || null);\n  const contacto_confirmado = parsed.contacto_confirmado === true || ctx.contacto_confirmado === true;\n\n  // \"listo\" lo confirma el código: nombre + consulta + (email válido o contacto por WhatsApp).\n  const faltan = [];\n  if (!nombre) faltan.push('nombre');\n  if (!consulta) faltan.push('consulta');\n  if (!email && !contacto_confirmado) faltan.push(email_mal ? 'email_mal' : 'contacto');\n  const listo = parsed.listo === true && faltan.length === 0;\n  // El modelo se despidió pero falta un dato: se pregunta por él en vez de cerrar la conversación.\n  const respuesta = (parsed.listo === true && !listo) ? PREGUNTAS[faltan[0]] : parsed.respuesta;\n\n  return [{\n    json: {\n      respuesta:            corto(respuesta),\n      nombre,\n      consulta,\n      email,\n      contacto_confirmado,\n      listo,\n      listo_ia:             parsed.listo === true,\n      faltan,\n      telefono:             ctx.telefono,\n      mensaje_user:         ctx.mensaje_user,\n      historial_array:      ctx.historial_array ?? [],\n      ia_ok:                true,\n      accion:               'responder',\n      ia_fallos:            0,\n    }\n  }];\n} catch(e) {\n  // Gemini no respondió (cuota, saturación) o respondió algo ilegible. No se le pide al cliente que\n  // repita: sus mensajes vuelven a la cola y el barrido los reintenta. A la tercera falla seguida se\n  // crea el lead igual con lo que escribió (WF-2 lo manda a revisión manual) para no perder al cliente.\n  const MAX_FALLOS = 3;\n  const ia_fallos = (Number(ctx.ia_fallos) || 0) + 1;\n  const comun = {\n    email:                ctx.email || null,\n    telefono:             ctx.telefono,\n    mensaje_user:         ctx.mensaje_user,\n    historial_array:      ctx.historial_array ?? [],\n    ia_ok:                false,\n    ia_fallos,\n    parse_error:          String($input.first().json?.error?.message ?? $input.first().json?.error ?? e.message).slice(0, 200),\n    raw_ia:               raw.substring(0, 200),\n  };\n  if (ia_fallos < MAX_FALLOS) {\n    return [{ json: { ...comun, accion: 'reintentar', listo: false,\n      // El aviso sale una sola vez; los reintentos siguientes no mandan nada.\n      respuesta: ia_fallos === 1 ? '¡Gracias por escribirnos! 🙏 Dame unos minutos y te respondo.' : '',\n      nombre: ctx.nombre || null, consulta: ctx.consulta || null, contacto_confirmado: ctx.contacto_confirmado || false } }];\n  }\n  const escrito = [...(ctx.historial_array ?? []).filter(l => l.startsWith('Cliente: ')).map(l => l.slice(9)), ctx.mensaje_user]\n    .filter(Boolean).join(' / ');\n  const nombre = ctx.nombre || null;\n  return [{ json: { ...comun, accion: 'lead_sin_ia', listo: true, nombre, contacto_confirmado: true,\n    consulta: ctx.consulta || escrito.slice(0, 1000) || null,\n    respuesta: `¡Gracias${nombre ? ', ' + nombre : ''}! Ya le pasé tu consulta a un asesor, que te va a escribir por este WhatsApp. 🏡` } }];\n}"
+      },
+      "id": "5195a40f-4364-44fe-89a0-c9eb669fce12",
+      "name": "WA · Parsear respuesta IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3060,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Actualizar historial con el nuevo par de mensajes\nconst d = $input.first().json;\n\nconst historial = [...(d.historial_array ?? [])];\n// En un reintento el mensaje vuelve a la cola: se agrega al historial cuando Gemini lo conteste.\nif (d.accion !== 'reintentar') {\n  historial.push(`Cliente: ${d.mensaje_user}`);\n  historial.push(`Bot: ${d.respuesta}`);\n}\n\n// Mantener solo los últimos 20 turnos (10 intercambios) para no crecer indefinidamente\nconst historial_recortado = historial.slice(-20);\n\nreturn [{\n  json: {\n    ...d,\n    historial_json: JSON.stringify(historial_recortado),\n  }\n}];"
+      },
+      "id": "148d11d8-30a7-4111-a0ce-90f4e11bce91",
+      "name": "WA · Actualizar sesión",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3260,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Si Gemini falló (accion = reintentar), los mensajes tomados vuelven a la cola y no se reintentan\n-- antes de 1 minuto (el barrido de cada 2 min o un mensaje nuevo del cliente los atienden).\nWITH reencolar AS (\n  UPDATE wa_mensajes SET procesado_at = NULL\n  WHERE $7 = 'reintentar' AND id = ANY (string_to_array(NULLIF($9, ''), ',')::bigint[])\n)\nUPDATE wa_sessions\nSET\n  nombre               = COALESCE($1, nombre),\n  consulta             = COALESCE($2, consulta),\n  email                = COALESCE($3, email),\n  contacto_confirmado  = $4,\n  historial            = $5::jsonb,\n  ia_fallos            = $8::int,\n  ia_reintentar_desde  = CASE WHEN $7 = 'reintentar' THEN NOW() + INTERVAL '1 minute' END,\n  updated_at           = NOW()\nWHERE telefono = $6\nRETURNING telefono;   -- con WITH, n8n espera filas: sin RETURNING el flujo se corta acá",
+        "options": {
+          "queryReplacement": "={{ [ $json.nombre ?? null, $json.consulta ?? null, $json.email ?? null, $json.contacto_confirmado, $json.historial_json, $json.telefono, $json.accion ?? 'responder', $json.ia_fallos ?? 0, $('WA · Merge contexto').first().json.mensaje_ids ?? '' ] }}"
+        }
+      },
+      "id": "f9507250-554d-4b4b-bd4e-623c86b7b303",
+      "name": "WA · Guardar sesión DB",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        3460,
+        380
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "76c55d20-0a6d-4820-8f3a-c4c01dacc2cf",
+              "leftValue": "={{ $('WA · Merge contexto').first().json.modo === 'twilio' }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "3f0b7c1e-6a2d-4f7e-9b1a-5c8d2e4f6a04",
+              "leftValue": "={{ !!$('WA · Parsear respuesta IA').first().json.respuesta }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "dd6798a6-cb8f-4250-99cf-0e0abd668d50",
+      "name": "WA · ¿Enviar por Twilio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3660,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.twilio.com/2010-04-01/Accounts/{{ $env.TWILIO_ACCOUNT_SID }}/Messages.json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "From",
+              "value": "=whatsapp:{{ $env.TWILIO_WHATSAPP_NUMBER }}"
+            },
+            {
+              "name": "To",
+              "value": "=whatsapp:+{{ $('WA · Parsear respuesta IA').first().json.telefono }}"
+            },
+            {
+              "name": "Body",
+              "value": "={{ $('WA · Parsear respuesta IA').first().json.respuesta }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "52f805b5-6585-4d4c-bde6-0d802b8e2153",
+      "name": "WA · Enviar mensaje Twilio API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3900,
+        280
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "TwilioWaBasic001",
+          "name": "Twilio API"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO workflow_errors (workflow_name, node_name, error_message)\nVALUES ('WF-WA Chatbot WhatsApp IA', 'WA · Enviar mensaje Twilio API', $1)\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [ 'No se pudo enviar la respuesta a ' + $('WA · Parsear respuesta IA').first().json.telefono + ': ' + ($json.error?.message ?? JSON.stringify($json.error ?? $json)).slice(0, 500) ] }}"
+        }
+      },
+      "id": "3b0512c6-2345-4ec5-8580-c86de8dd844e",
+      "name": "WA · Registrar error de envío",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        4140,
+        380
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "464557bd-8bdb-4019-9345-f9248501727d",
+      "name": "WA · Sin envío (simulación o nada que decir)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        3900,
+        500
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9128e0be-9fa6-49d5-8b0d-66ec33b7cf60",
+              "leftValue": "={{ $('WA · Parsear respuesta IA').first().json.listo }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d3c6624e-470b-4102-a8ab-189adf705d28",
+      "name": "WA · ¿Lista?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4360,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $('WA · Parsear respuesta IA').first().json;\nconst perfil = $('WA · Merge contexto').first().json.nombre_perfil;\nreturn [{ json: {\n  nombre:   s.nombre || perfil || null,\n  email:    s.email || null,\n  telefono: s.telefono,\n  mensaje:  s.consulta || $('WA · Merge contexto').first().json.mensaje_user,\n  canal:    'whatsapp',\n  // Para verificar después de llamar a WF-1 que el lead quedó registrado.\n  inicio:   new Date().toISOString(),\n} }];"
+      },
+      "id": "3a45f943-f6a7-4165-ba07-2758f7be5558",
+      "name": "WA · Preparar payload WF-1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        4580,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ZZsYDeCiTlO8I4Ut",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ZZsYDeCiTlO8I4Ut",
+          "cachedResultName": "WF-1 Ingesta"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nombre": "={{ $('WA · Preparar payload WF-1').first().json.nombre }}",
+            "email": "={{ $('WA · Preparar payload WF-1').first().json.email }}",
+            "telefono": "={{ $('WA · Preparar payload WF-1').first().json.telefono }}",
+            "mensaje": "={{ $('WA · Preparar payload WF-1').first().json.mensaje }}",
+            "canal": "whatsapp"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "nombre",
+              "displayName": "nombre",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "mensaje",
+              "displayName": "mensaje",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "canal",
+              "displayName": "canal",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "638132b0-f9dd-4459-a9a5-cc08c3ca7cbb",
+      "name": "WA · Call WF-1 Ingesta",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        4800,
+        280
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Se cierra cuando el lead ya está en la base: si el cliente escribe de nuevo, arranca una sesión nueva.\nDELETE FROM wa_sessions WHERE telefono = $1 RETURNING telefono;",
+        "options": {
+          "queryReplacement": "={{ [ $('WA · Preparar payload WF-1').first().json.telefono ] }}"
+        }
+      },
+      "id": "9dc94153-988b-4ac2-8a97-7dd78ab65c7b",
+      "name": "WA · Limpiar sesión",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5480,
+        180
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "bf8324bc-2f6b-4f0d-ad37-0a39d10dd2d5",
+      "name": "WA · Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        860
+      ],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first().json;\nreturn [{\n  json: {\n    workflow:  'WF-WA Chatbot WhatsApp IA',\n    timestamp: new Date().toISOString(),\n    node:      err.execution?.lastNodeExecuted ?? 'desconocido',\n    mensaje:   err.execution?.error?.message   ?? 'Error sin mensaje',\n    stack:     err.execution?.error?.stack      ?? '',\n  }\n}];"
+      },
+      "id": "90507bb2-fabe-481a-9742-9564273dd739",
+      "name": "WA · Preparar log error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        860
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO workflow_errors (workflow_name, node_name, error_message, error_stack)\nVALUES ($1, $2, $3, $4);",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.node, String($json.mensaje ?? \"\").slice(0, 2000), String($json.stack ?? \"\").slice(0, 4000) ] }}"
+        }
+      },
+      "id": "2e5d37d3-8cc9-4c6a-a070-fc21fe86a2cb",
+      "name": "WA · Guardar error en DB",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        400,
+        860
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO workflow_errors (workflow_name, node_name, error_message)\nVALUES ('WF-WA Chatbot WhatsApp IA', 'WA · Call WF-1 Ingesta', $1)\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [ 'WF-1 no registró el lead de WhatsApp (la sesión se conserva). Datos: ' + JSON.stringify($('WA · Preparar payload WF-1').first().json) + ' | Respuesta de WF-1: ' + JSON.stringify($('WA · Call WF-1 Ingesta').first().json).slice(0, 500) ] }}"
+        }
+      },
+      "id": "07bbf458-807d-4e96-b834-07a672393a03",
+      "name": "WA · Registrar lead no ingresado",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5480,
+        380
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "eb470448-f13a-4ba5-8745-faf63bb2be1b",
+              "leftValue": "={{ !!$json.sid && !$json.error }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "86a67d6b-fb74-441c-be9f-119237ad0d10",
+      "name": "WA · ¿Twilio aceptó?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4020,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "50d806da-80d1-44cf-bf40-c9bba3682d14",
+              "leftValue": "={{ $json.registrado === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "cba2a8f1-bd0c-4bf9-9b64-48eb1b638c9b",
+      "name": "WA · ¿Lead registrado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5220,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- WF-1 puede rechazar el payload sin error (responde 400) o fallar más adelante:\n-- se confirma en la base que el lead se creó o que se registró como duplicado.\n-- Se compara también con customers.telefono porque WF-2 puede reemplazar telefono_cliente.\nWITH mios AS (\n  SELECT l.id, l.fecha_creacion FROM leads l LEFT JOIN customers c ON c.id = l.customer_id\n  WHERE l.telefono_cliente = $1 OR c.telefono = $1\n)\nSELECT EXISTS (\n  SELECT 1 FROM mios WHERE fecha_creacion >= $2::timestamptz\n) OR EXISTS (\n  SELECT 1 FROM lead_events e JOIN mios m ON m.id = e.lead_id\n  WHERE e.tipo_evento = 'duplicado_detectado' AND e.created_at >= $2::timestamptz\n) AS registrado;",
+        "options": {
+          "queryReplacement": "={{ [ $('WA · Preparar payload WF-1').first().json.telefono, $('WA · Preparar payload WF-1').first().json.inicio ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5020,
+        280
+      ],
+      "id": "f70b512a-d3e0-437c-93d4-2b3fb530f520",
+      "name": "WA · Verificar lead en DB",
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Guarda el mensaje en la cola del teléfono. Un MessageSid repetido (reintento de Twilio) no devuelve\n-- filas y la ejecución termina acá: el mensaje no se procesa dos veces.\nWITH ses AS (\n  INSERT INTO wa_sessions (telefono, nombre_perfil) VALUES ($1, NULLIF($2, ''))\n  ON CONFLICT (telefono) DO NOTHING\n)\nINSERT INTO wa_mensajes (telefono, message_sid, texto)\nVALUES ($1, NULLIF($3, ''), $4)\nON CONFLICT (message_sid) DO NOTHING\nRETURNING telefono, $2::text AS nombre_perfil, $5::text AS modo;",
+        "options": {
+          "queryReplacement": "={{ [ $json.telefono, $json.nombre_perfil ?? '', $json.message_sid ?? '', $json.mensaje, $json.modo ] }}"
+        }
+      },
+      "id": "b19bb345-7830-4452-b12b-106642463b51",
+      "name": "WA · Encolar mensaje",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1060,
+        380
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 3,
+        "unit": "seconds"
+      },
+      "id": "0c086cc9-615e-494e-b6d0-ad037f50f89f",
+      "name": "WA · Esperar 3 s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        380
+      ],
+      "webhookId": "7d3f7d85-1fb2-458b-805d-ec624ed3a1d7"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "telefono"
+            },
+            {
+              "name": "nombre_perfil"
+            },
+            {
+              "name": "modo"
+            }
+          ]
+        }
+      },
+      "id": "416e2938-ac4e-40e9-aaf0-97b7b239323c",
+      "name": "WA · Trigger (mensajes pendientes)",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        1280,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Punto común de las dos entradas: el webhook de Twilio (después de encolar y esperar 3 s) y la\n// llamada que WF-WA se hace a sí mismo cuando quedaron mensajes sin atender.\n// token = id de esta ejecución: solo quien tomó el turno puede liberarlo.\nconst j = $input.first().json;\nreturn [{ json: { telefono: String(j.telefono), nombre_perfil: j.nombre_perfil || null, modo: j.modo,\n                  token: String($execution.id) } }];"
+      },
+      "id": "acac2dbd-0937-4e90-aa00-bfb986f6686f",
+      "name": "WA · Turno",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Un solo turno por teléfono. Si otra ejecución lo tiene (y no venció) o no hay mensajes en cola, no\n-- devuelve filas y esta ejecución termina: la que tiene el turno atiende los mensajes al terminar.\n-- El turno vence a los 3 minutos por si una ejecución se corta sin liberarlo.\nINSERT INTO wa_sessions (telefono, procesando_hasta, procesando_por)\nSELECT $1, NOW() + INTERVAL '3 minutes', $2\nWHERE EXISTS (SELECT 1 FROM wa_mensajes WHERE telefono = $1 AND procesado_at IS NULL)\nON CONFLICT (telefono) DO UPDATE SET\n  procesando_hasta = EXCLUDED.procesando_hasta,\n  procesando_por   = EXCLUDED.procesando_por\nWHERE wa_sessions.procesando_hasta IS NULL OR wa_sessions.procesando_hasta < NOW()\nRETURNING telefono;",
+        "options": {
+          "queryReplacement": "={{ [ $json.telefono, $json.token ] }}"
+        }
+      },
+      "id": "1c39fcf8-da24-4215-b223-99b2a95b5ea3",
+      "name": "WA · Tomar turno",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1720,
+        380
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Todos los mensajes en cola se atienden juntos, como un solo mensaje del cliente. tomado_por = esta\n-- ejecución: si se corta antes de \"Liberar turno\" (reinicio de n8n, caída), el barrido los devuelve a la cola.\nWITH tomados AS (\n  UPDATE wa_mensajes SET procesado_at = NOW(), tomado_por = $2\n  WHERE telefono = $1 AND procesado_at IS NULL\n  RETURNING id, texto, recibido_at\n)\nSELECT string_agg(texto, E'\\n' ORDER BY recibido_at, id) AS mensaje, COUNT(*) AS cantidad,\n       COALESCE(string_agg(id::text, ',' ORDER BY id), '') AS ids FROM tomados;",
+        "options": {
+          "queryReplacement": "={{ [ $('WA · Turno').first().json.telefono, $('WA · Turno').first().json.token ] }}"
+        }
+      },
+      "id": "45ba92e4-22fa-4955-a970-e266bce09d74",
+      "name": "WA · Tomar mensajes pendientes",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1940,
+        380
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Libera el turno (solo si sigue siendo de esta ejecución), confirma los mensajes que atendió (ya no\n-- hay que rescatarlos) y avisa si quedaron mensajes en cola.\nWITH lib AS (\n  UPDATE wa_sessions SET procesando_hasta = NULL, procesando_por = NULL\n  WHERE telefono = $1 AND procesando_por = $2\n  RETURNING 1\n), confirmados AS (\n  UPDATE wa_mensajes SET tomado_por = NULL\n  WHERE telefono = $1 AND tomado_por = $2\n)\nSELECT EXISTS (SELECT 1 FROM wa_mensajes WHERE telefono = $1 AND procesado_at IS NULL)\n   AND NOT EXISTS (SELECT 1 FROM wa_sessions WHERE telefono = $1 AND ia_reintentar_desde > NOW()) AS hay_pendientes,\n       (SELECT COUNT(*) FROM lib) AS liberado;",
+        "options": {
+          "queryReplacement": "={{ [ $('WA · Turno').first().json.telefono, $('WA · Turno').first().json.token ] }}"
+        }
+      },
+      "id": "11769d5a-fbff-4904-a7ff-7f99ebb262fb",
+      "name": "WA · Liberar turno",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5740,
+        380
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b5e52bf7-dbaa-4cd3-b7e2-eec8ee4a68aa",
+              "leftValue": "={{ $json.hay_pendientes === true }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f86f9975-9f7f-41ad-8a1c-e6994d209f31",
+      "name": "WA · ¿Quedan mensajes?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        5960,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "VmpfHSgmz4BU548S",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/VmpfHSgmz4BU548S",
+          "cachedResultName": "WF-WA Chatbot WhatsApp IA"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telefono": "={{ $('WA · Turno').first().json.telefono }}",
+            "nombre_perfil": "={{ $('WA · Turno').first().json.nombre_perfil }}",
+            "modo": "={{ $('WA · Turno').first().json.modo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nombre_perfil",
+              "displayName": "nombre_perfil",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "cd182ca1-e130-484e-80e2-a855449c06a8",
+      "name": "WA · Atender mensajes pendientes",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        6180,
+        300
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "1de4679a-2d90-4296-8e5f-3ee7fa423cc9",
+      "name": "WA · Barrido cada 2 min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        620,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Barrido de colas trabadas:\n-- 1. Rescate: mensajes que una ejecución tomó y nunca confirmó (se cortó: reinicio de n8n, caída)\n--    vuelven a la cola. Una ejecución tarda mucho menos de 4 minutos y su turno vence a los 3.\n-- 2. Teléfonos con mensajes sin atender hace más de 1 minuto y sin turno vigente (rescatados, o\n--    Gemini falló y volvieron a la cola). Sin esto esperarían a que el cliente vuelva a escribir.\n--    Si justo entra un mensaje nuevo, \"Tomar turno\" es atómico: una sola ejecución los atiende.\nWITH rescatados AS (\n  UPDATE wa_mensajes m SET procesado_at = NULL, tomado_por = NULL\n  WHERE m.tomado_por IS NOT NULL\n    AND m.procesado_at < NOW() - INTERVAL '4 minutes'\n    AND NOT EXISTS (SELECT 1 FROM wa_sessions s WHERE s.telefono = m.telefono\n                    AND s.procesando_por = m.tomado_por AND s.procesando_hasta > NOW())\n  RETURNING m.telefono\n)\nSELECT t.telefono, MAX(s.nombre_perfil) AS nombre_perfil\nFROM (\n  SELECT m.telefono FROM wa_mensajes m LEFT JOIN wa_sessions s ON s.telefono = m.telefono\n  WHERE m.procesado_at IS NULL\n    AND m.recibido_at < NOW() - INTERVAL '1 minute'\n    AND (s.procesando_hasta IS NULL OR s.procesando_hasta < NOW())\n    AND (s.ia_reintentar_desde IS NULL OR s.ia_reintentar_desde < NOW())   -- Gemini falló: esperar antes de reintentar\n  UNION\n  SELECT telefono FROM rescatados\n) t LEFT JOIN wa_sessions s ON s.telefono = t.telefono\nGROUP BY t.telefono\nLIMIT 20;",
+        "options": {}
+      },
+      "id": "1ba32916-98f3-4c21-ace0-eda7b43d618e",
+      "name": "WA · Buscar colas trabadas",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        840,
+        -100
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// El modo sale de la configuración, igual que en \"Verificar origen\" para un pedido con firma válida.\nconst modo = String($env.WA_SIMULACION ?? '').trim().toLowerCase() === 'true' ? 'simulacion' : 'twilio';\nreturn $input.all().map(i => ({ json: { telefono: String(i.json.telefono), nombre_perfil: i.json.nombre_perfil || null, modo } }));"
+      },
+      "id": "78d27c3e-8146-4588-96be-371849b2ae02",
+      "name": "WA · Preparar barrido",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1060,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "VmpfHSgmz4BU548S",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/VmpfHSgmz4BU548S",
+          "cachedResultName": "WF-WA Chatbot WhatsApp IA"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telefono": "={{ $json.telefono }}",
+            "nombre_perfil": "={{ $json.nombre_perfil }}",
+            "modo": "={{ $json.modo }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telefono",
+              "displayName": "telefono",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "nombre_perfil",
+              "displayName": "nombre_perfil",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "modo",
+              "displayName": "modo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        },
+        "mode": "each"
+      },
+      "id": "f5ea78d7-7424-49ac-9dcc-e71d181657f2",
+      "name": "WA · Atender cola trabada",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        1280,
+        -100
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3f0b7c1e-6a2d-4f7e-9b1a-5c8d2e4f6a01",
+              "leftValue": "={{ !$json.respuesta_fija }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "3f0b7c1e-6a2d-4f7e-9b1a-5c8d2e4f6a02",
+      "name": "WA · ¿Responder con IA?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2670,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Respuesta fija (cortesía después de crear el lead) con el mismo formato que devuelve Gemini,\n// para que \"Parsear respuesta IA\" la trate igual.\nconst d = $input.first().json;\nreturn [{ json: { text: JSON.stringify({ respuesta: d.respuesta_fija, nombre: null, consulta: null, email: null,\n                                         contacto_confirmado: false, listo: false }) } }];"
+      },
+      "id": "3f0b7c1e-6a2d-4f7e-9b1a-5c8d2e4f6a03",
+      "name": "WA · Respuesta sin IA",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2840,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "WA · Webhook Twilio": {
+      "main": [
+        [
+          {
+            "node": "WA · Verificar origen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Verificar origen": {
+      "main": [
+        [
+          {
+            "node": "WA · ¿Origen válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · ¿Origen válido?": {
+      "main": [
+        [
+          {
+            "node": "WA · ACK inmediato",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WA · Rechazar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · ACK inmediato": {
+      "main": [
+        [
+          {
+            "node": "WA · Extraer mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Extraer mensaje": {
+      "main": [
+        [
+          {
+            "node": "WA · Encolar mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Leer sesión": {
+      "main": [
+        [
+          {
+            "node": "WA · Merge contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Merge contexto": {
+      "main": [
+        [
+          {
+            "node": "WA · Preparar contexto IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Preparar contexto IA": {
+      "main": [
+        [
+          {
+            "node": "WA · ¿Responder con IA?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Gemini Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "WA · Gemini chatbot",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Gemini chatbot": {
+      "main": [
+        [
+          {
+            "node": "WA · Parsear respuesta IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Parsear respuesta IA": {
+      "main": [
+        [
+          {
+            "node": "WA · Actualizar sesión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Actualizar sesión": {
+      "main": [
+        [
+          {
+            "node": "WA · Guardar sesión DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Guardar sesión DB": {
+      "main": [
+        [
+          {
+            "node": "WA · ¿Enviar por Twilio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · ¿Enviar por Twilio?": {
+      "main": [
+        [
+          {
+            "node": "WA · Enviar mensaje Twilio API",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WA · Sin envío (simulación o nada que decir)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Enviar mensaje Twilio API": {
+      "main": [
+        [
+          {
+            "node": "WA · ¿Twilio aceptó?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Registrar error de envío": {
+      "main": [
+        [
+          {
+            "node": "WA · ¿Lista?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · ¿Lista?": {
+      "main": [
+        [
+          {
+            "node": "WA · Preparar payload WF-1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WA · Liberar turno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Preparar payload WF-1": {
+      "main": [
+        [
+          {
+            "node": "WA · Call WF-1 Ingesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Call WF-1 Ingesta": {
+      "main": [
+        [
+          {
+            "node": "WA · Verificar lead en DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "WA · Preparar log error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Preparar log error": {
+      "main": [
+        [
+          {
+            "node": "WA · Guardar error en DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Gemini Model (respaldo)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "WA · Gemini chatbot",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "WA · ¿Twilio aceptó?": {
+      "main": [
+        [
+          {
+            "node": "WA · ¿Lista?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WA · Registrar error de envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Verificar lead en DB": {
+      "main": [
+        [
+          {
+            "node": "WA · ¿Lead registrado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · ¿Lead registrado?": {
+      "main": [
+        [
+          {
+            "node": "WA · Limpiar sesión",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WA · Registrar lead no ingresado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Encolar mensaje": {
+      "main": [
+        [
+          {
+            "node": "WA · Esperar 3 s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Esperar 3 s": {
+      "main": [
+        [
+          {
+            "node": "WA · Turno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Trigger (mensajes pendientes)": {
+      "main": [
+        [
+          {
+            "node": "WA · Turno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Turno": {
+      "main": [
+        [
+          {
+            "node": "WA · Tomar turno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Tomar turno": {
+      "main": [
+        [
+          {
+            "node": "WA · Tomar mensajes pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Tomar mensajes pendientes": {
+      "main": [
+        [
+          {
+            "node": "WA · Leer sesión",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Limpiar sesión": {
+      "main": [
+        [
+          {
+            "node": "WA · Liberar turno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Registrar lead no ingresado": {
+      "main": [
+        [
+          {
+            "node": "WA · Liberar turno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Liberar turno": {
+      "main": [
+        [
+          {
+            "node": "WA · ¿Quedan mensajes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · ¿Quedan mensajes?": {
+      "main": [
+        [
+          {
+            "node": "WA · Atender mensajes pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "WA · Barrido cada 2 min": {
+      "main": [
+        [
+          {
+            "node": "WA · Buscar colas trabadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Buscar colas trabadas": {
+      "main": [
+        [
+          {
+            "node": "WA · Preparar barrido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Preparar barrido": {
+      "main": [
+        [
+          {
+            "node": "WA · Atender cola trabada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · ¿Responder con IA?": {
+      "main": [
+        [
+          {
+            "node": "WA · Gemini chatbot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WA · Respuesta sin IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Respuesta sin IA": {
+      "main": [
+        [
+          {
+            "node": "WA · Parsear respuesta IA",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WA · Sin envío (simulación o nada que decir)": {
+      "main": [
+        [
+          {
+            "node": "WA · ¿Lista?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "afa80a49-ebce-4734-ad27-2742e9139387",
+  "activeVersionId": "afa80a49-ebce-4734-ad27-2742e9139387",
+  "versionCounter": 102,
+  "triggerCount": 1,
+  "tags": [
+    {
+      "updatedAt": "2026-06-03T20:17:17.347Z",
+      "createdAt": "2026-06-03T20:17:17.347Z",
+      "id": "fIjjy9AIqBN2oD4a",
+      "name": "ingesta"
+    },
+    {
+      "updatedAt": "2026-06-03T20:17:17.197Z",
+      "createdAt": "2026-06-03T20:17:17.197Z",
+      "id": "hO2tmb4bQezst2Uz",
+      "name": "marketflow"
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

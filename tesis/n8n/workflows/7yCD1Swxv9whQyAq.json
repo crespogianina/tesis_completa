@@ -1,0 +1,804 @@
+{
+  "updatedAt": "2026-10-21T15:49:14.556Z",
+  "createdAt": "2026-06-03T20:33:58.899Z",
+  "id": "7yCD1Swxv9whQyAq",
+  "name": "WF-3 Scoring y Seguimiento",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## [MARKETFLOW] WF-3 — Scoring & Seguimiento\n### Recibe lead_id de WF-2, audita el scoring, decide la cadencia de seguimiento y dispara WF-4.",
+        "height": 80,
+        "width": 3200,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        12416,
+        4048
+      ],
+      "id": "f03fd77f-2ae9-42e5-8649-3eaf77530876",
+      "name": "st-hdr1"
+    },
+    {
+      "parameters": {
+        "content": "### 1. Entrada y auditoría de score",
+        "height": 340,
+        "width": 640,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        12416,
+        4160
+      ],
+      "id": "604cb87c-179e-49d1-9dc5-882562b1ac77",
+      "name": "st-z1"
+    },
+    {
+      "parameters": {
+        "content": "### 2. Re-validación del score",
+        "height": 340,
+        "width": 768,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        13088,
+        4160
+      ],
+      "id": "622194a4-cf21-4494-be55-709eb959576d",
+      "name": "st-z2"
+    },
+    {
+      "parameters": {
+        "content": "### 4. Restaurar contexto + Persistencia + Disparo WF-4",
+        "height": 340,
+        "width": 1332,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        14496,
+        4160
+      ],
+      "id": "518c91b1-fb58-4757-8a5a-69a09b212d93",
+      "name": "st-z4"
+    },
+    {
+      "parameters": {
+        "content": "### Error handler",
+        "height": 220,
+        "width": 640,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        12416,
+        5248
+      ],
+      "id": "ff96ac76-0fd5-43ff-a22d-d8bef89c08ca",
+      "name": "st-err1"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "lead_id"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        12448,
+        4272
+      ],
+      "id": "197fb70b-34ea-48a0-a644-261fd4a438b6",
+      "name": "WF3 · Trigger (desde WF-2)"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT l.id, l.nombre_cliente, l.telefono_cliente, l.email_cliente,\n       l.canal, l.mensaje, l.estado, l.score, l.prioridad,\n       l.urgencia, l.intencion, l.zona_interes,\n       l.tipo_operacion, l.tipo_propiedad, l.presupuesto,\n       l.resumen_ia, l.lead_hash, l.fecha_creacion, l.completitud,\n       c.id AS customer_id\nFROM leads l\nLEFT JOIN customers c ON c.id = l.customer_id\nWHERE l.id = $1\nLIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [ parseInt($json.lead_id) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        12656,
+        4272
+      ],
+      "id": "34139e70-4a74-4ec6-8f44-431a70fcab50",
+      "name": "WF3 · Recuperar lead completo1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const db = $input.first().json;\nconst intencion  = parseFloat(db.intencion) || 0;\nconst urgencia   = parseFloat(db.urgencia)  || 0;\n\n// La completitud la calcula WF-2 (una sola definición, la del Cap. 3) y queda en leads.completitud.\n// Solo los leads anteriores a esa columna la recalculan con los datos guardados.\nlet completitud = parseFloat(db.completitud);\nif (isNaN(completitud)) {\n  const campos_clave = [\n    db.nombre_cliente,\n    db.telefono_cliente,\n    db.email_cliente,\n    db.zona_interes,\n    db.tipo_operacion !== 'consulta_general' ? db.tipo_operacion : null,\n    db.presupuesto,\n  ];\n  completitud = campos_clave.filter(v => v !== null && v !== undefined && v !== '').length / campos_clave.length;\n}\n\nconst score_recalc = Math.round(\n  ((0.40 * intencion) + (0.30 * urgencia) + (0.30 * completitud)) * 100\n) / 100;\n\nconst score_wf2        = parseFloat(db.score) || 0;\nconst discrepancia     = Math.abs(score_recalc - score_wf2);\nconst hay_discrepancia = discrepancia > 0.05;\n\nlet prioridad;\nif      (score_wf2 >= 0.70) prioridad = 'alta';\nelse if (score_wf2 >= 0.40) prioridad = 'media';\nelse                       prioridad = 'baja';\n\nreturn [{\n  json: {\n    lead_id:        db.id,\n    customer_id:    db.customer_id,\n    nombre:         db.nombre_cliente   ?? '',\n    email:          db.email_cliente    ?? '',\n    telefono:       db.telefono_cliente ?? '',\n    canal:          db.canal            ?? 'desconocido',\n    mensaje:        db.mensaje          ?? '',\n    score:          db.score,\n    prioridad,\n    urgencia:       parseFloat(db.urgencia)  || 0,\n    intencion:      parseFloat(db.intencion) || 0,\n    completitud:    Math.round(completitud * 100) / 100,\n    score_recalc,\n    tipo_operacion: db.tipo_operacion  ?? 'consulta_general',\n    tipo_propiedad: db.tipo_propiedad  ?? 'otro',\n    zona_interes:   db.zona_interes    ?? '',\n    presupuesto:    db.presupuesto     ?? '',\n    resumen:        db.resumen_ia      ?? '',\n    fecha_creacion: db.fecha_creacion,\n    hay_discrepancia,\n    discrepancia,\n    estado_actual:  db.estado,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        12848,
+        4272
+      ],
+      "id": "b5f3456b-e145-457e-a5e0-3dcdf1bbe0ad",
+      "name": "WF3 · Auditar score1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cs1",
+              "leftValue": "={{ ![\"contactado\", \"en_negociacion\", \"cerrado\", \"perdido\", \"revision_manual\"].includes($json.estado_actual) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        13104,
+        4272
+      ],
+      "id": "ad8b5dd6-16e9-4b4b-9249-19ba5c9089d1",
+      "name": "WF3 · ¿Estado permite seguimiento?1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO lead_events (lead_id, tipo_evento, descripcion, created_at)\nVALUES ($1, 'seguimiento_omitido', $2, NOW());",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.lead_id,\n  'Estado actual ' + $json.estado_actual + ' no requiere nuevo seguimiento'\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        13104,
+        4528
+      ],
+      "id": "fed54b1b-c530-4a67-83f0-1d2da941b550",
+      "name": "WF3 · Log lead ya procesado1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $input.first().json;\nif (d.hay_discrepancia) {\n  return [{ json: { ...d, _log: `Discrepancia score: diff=${d.discrepancia.toFixed(3)}. Score DB usado: ${d.score}` } }];\n}\nreturn [{ json: d }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        13312,
+        4272
+      ],
+      "id": "cc8174bd-ee67-4d90-9e1d-3661c87d29a5",
+      "name": "WF3 · Registrar discrepancia score1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cd1",
+              "leftValue": "={{ $json.hay_discrepancia }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        13456,
+        4272
+      ],
+      "id": "f313b2e6-6747-4d12-9616-f97bc1e8f3cb",
+      "name": "WF3 · ¿Hay discrepancia?1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO lead_events (lead_id, tipo_evento, descripcion, created_at)\nVALUES ($1, 'score_discrepancia', $2, NOW());",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.lead_id,\n  'Score WF-2 vs recalc: diff=' + $json.discrepancia.toFixed(4) + '. Usando score DB=' + $json.score\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        13600,
+        4160
+      ],
+      "id": "87bb0213-f9a0-4a5f-badc-5e043d3d6e35",
+      "name": "WF3 · Evento auditoría discrepancia1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ps1",
+              "name": "lead_id",
+              "value": "={{ $('WF3 · Auditar score1').first().json.lead_id }}",
+              "type": "number"
+            },
+            {
+              "id": "ps2",
+              "name": "nombre",
+              "value": "={{ $('WF3 · Auditar score1').first().json.nombre }}",
+              "type": "string"
+            },
+            {
+              "id": "ps3",
+              "name": "email",
+              "value": "={{ $('WF3 · Auditar score1').first().json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "ps4",
+              "name": "telefono",
+              "value": "={{ $('WF3 · Auditar score1').first().json.telefono }}",
+              "type": "string"
+            },
+            {
+              "id": "ps5",
+              "name": "canal",
+              "value": "={{ $('WF3 · Auditar score1').first().json.canal }}",
+              "type": "string"
+            },
+            {
+              "id": "ps6",
+              "name": "score",
+              "value": "={{ $('WF3 · Auditar score1').first().json.score }}",
+              "type": "number"
+            },
+            {
+              "id": "ps7",
+              "name": "prioridad",
+              "value": "={{ $('WF3 · Auditar score1').first().json.prioridad }}",
+              "type": "string"
+            },
+            {
+              "id": "ps8",
+              "name": "urgencia",
+              "value": "={{ $('WF3 · Auditar score1').first().json.urgencia }}",
+              "type": "number"
+            },
+            {
+              "id": "ps9",
+              "name": "intencion",
+              "value": "={{ $('WF3 · Auditar score1').first().json.intencion }}",
+              "type": "number"
+            },
+            {
+              "id": "ps10",
+              "name": "completitud",
+              "value": "={{ $('WF3 · Auditar score1').first().json.completitud }}",
+              "type": "number"
+            },
+            {
+              "id": "ps11",
+              "name": "tipo_operacion",
+              "value": "={{ $('WF3 · Auditar score1').first().json.tipo_operacion }}",
+              "type": "string"
+            },
+            {
+              "id": "ps12",
+              "name": "tipo_propiedad",
+              "value": "={{ $('WF3 · Auditar score1').first().json.tipo_propiedad }}",
+              "type": "string"
+            },
+            {
+              "id": "ps13",
+              "name": "zona_interes",
+              "value": "={{ $('WF3 · Auditar score1').first().json.zona_interes }}",
+              "type": "string"
+            },
+            {
+              "id": "ps14",
+              "name": "presupuesto",
+              "value": "={{ $('WF3 · Auditar score1').first().json.presupuesto }}",
+              "type": "string"
+            },
+            {
+              "id": "ps15",
+              "name": "resumen",
+              "value": "={{ $('WF3 · Auditar score1').first().json.resumen }}",
+              "type": "string"
+            },
+            {
+              "id": "ps16",
+              "name": "customer_id",
+              "value": "={{ $('WF3 · Auditar score1').first().json.customer_id }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        13744,
+        4288
+      ],
+      "id": "8ce72e2d-a1f4-4242-940e-51d873ca9a31",
+      "name": "WF3 · Preparar seguimiento"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE leads SET\n  estado = 'en_seguimiento',\n  fecha_actualizacion = NOW()\nWHERE id = $1\n  AND estado NOT IN ('contactado','en_negociacion','cerrado','perdido','revision_manual')\nRETURNING id AS lead_id, estado, score, prioridad;",
+        "options": {
+          "queryReplacement": "={{ [ $json.lead_id ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        14576,
+        4272
+      ],
+      "id": "a4f373ba-c727-41af-ba26-c8b404c2c9a4",
+      "name": "WF3 · Actualizar estado en_seguimiento1",
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE leads SET\n  estado = 'en_seguimiento',\n  fecha_actualizacion = NOW()\nWHERE id = $1\n  AND estado NOT IN ('contactado','en_negociacion','cerrado','perdido','revision_manual');\n\nINSERT INTO seguimientos\n  (lead_id, prioridad, delay_horas, accion_agente,\n   asunto_email, cuerpo_email, intentos_max,\n   intento_actual, estado, programado_para, created_at)\nVALUES (\n  $1, $2, $3, $4, $5, $6, $7,\n  1, 'pendiente',\n  NOW() + ($3 * INTERVAL '1 hour'),\n  NOW()\n)\nRETURNING id AS seguimiento_id;",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.lead_id,\n  $json.prioridad,\n  $json.delay_horas,\n  $json.accion_agente,\n  $json.asunto_email,\n  $json.cuerpo_email,\n  $json.intentos_max\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        15008,
+        4272
+      ],
+      "id": "4081e5aa-a37e-4060-94dc-9675f16b8667",
+      "name": "WF3 · Programar seguimiento1",
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('WF3 · Restaurar contexto post-UPDATE').first().json;\nconst seg_id = $input.first().json.seguimiento_id;\nreturn [{\n  json: {\n    ...ctx,\n    seguimiento_id: seg_id,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        15248,
+        4272
+      ],
+      "id": "85d8599d-47d7-47c4-910a-cb3196e8e061",
+      "name": "WF3 · Combinar seguimiento_id"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO lead_events (lead_id, tipo_evento, descripcion, created_at)\nVALUES ($1, 'seguimiento_programado', $2, NOW());",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.lead_id,\n  'Prioridad=' + $json.prioridad +\n  ' | Score=' + $json.score +\n  ' | Delay=' + $json.delay_horas + 'h' +\n  ' | Accion=' + $json.accion_agente\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        15456,
+        4272
+      ],
+      "id": "7a4c0270-08a8-4858-89e3-c5640881ab7d",
+      "name": "WF3 · Registrar evento seguimiento1",
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "J9Q7a8FzsKPi2Mj0",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/J9Q7a8FzsKPi2Mj0",
+          "cachedResultName": "WF-4 Seguimiento"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ parseInt($('WF3 · Combinar seguimiento_id').first().json.lead_id) }}",
+            "seguimiento_id": "={{ parseInt($('WF3 · Combinar seguimiento_id').first().json.seguimiento_id) }}",
+            "delay_horas": "={{ parseInt($('WF3 · Combinar seguimiento_id').first().json.delay_horas) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seguimiento_id",
+              "displayName": "seguimiento_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "delay_horas",
+              "displayName": "delay_horas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.3,
+      "position": [
+        15680,
+        4272
+      ],
+      "id": "956e1789-e7db-4d38-8fc0-58130efef42d",
+      "name": "Call 'WF-4 Seguimiento'"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        12416,
+        5328
+      ],
+      "id": "51bd0d5c-1496-4dc3-b50d-1ddc671a354a",
+      "name": "WF3 · Error Trigger",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json;\nreturn [{ json: {\n  workflow:  'WF-3 Scoring',\n  timestamp: new Date().toISOString(),\n  node:      e.execution?.lastNodeExecuted ?? 'desconocido',\n  mensaje:   e.execution?.error?.message   ?? 'Error sin mensaje',\n  stack:     e.execution?.error?.stack      ?? '',\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        12656,
+        5328
+      ],
+      "id": "26ae164c-debb-4c58-b293-b6d4d84c4c3c",
+      "name": "WF3 · Preparar log error1"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO workflow_errors\n  (workflow_name, node_name, error_message, error_stack, created_at)\nVALUES ($1, $2, $3, $4, NOW());",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.workflow,\n  $json.node,\n  $json.mensaje,\n  $json.stack\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        12896,
+        5328
+      ],
+      "id": "b644c97a-bc26-4535-ac56-f6bb7f9986d9",
+      "name": "WF3 · Guardar error en DB1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Cadencia de seguimiento según la prioridad (único lugar donde se define).\nconst update  = $input.first().json;\nconst auditor = $('WF3 · Auditar score1').first().json;\nconst prioridad = auditor.prioridad;\n\nlet delay_horas, accion_agente, asunto_email, cuerpo_email, intentos_max;\n\nif (prioridad === 'alta') {\n  delay_horas   = 0;\n  accion_agente = 'llamada_telefonica';\n  asunto_email  = 'Hola ' + (auditor.nombre || 'cliente') + ', tenemos lo que buscás';\n  cuerpo_email  = 'Hola ' + (auditor.nombre || 'cliente') + ',\\n\\nRecibimos tu consulta sobre ' + auditor.tipo_operacion + ' en ' + (auditor.zona_interes || 'la zona de tu interés') + '. Nuestro equipo está listo para atenderte. ¿Podemos coordinar una llamada hoy?\\n\\nMuchas gracias,\\nEquipo MarketFlow';\n  intentos_max  = 3;\n} else if (prioridad === 'media') {\n  delay_horas   = 2;\n  accion_agente = 'email_seguimiento';\n  asunto_email  = 'Tu consulta sobre ' + (auditor.tipo_operacion || 'propiedades') + ' — seguimiento';\n  cuerpo_email  = 'Hola ' + (auditor.nombre || 'cliente') + ',\\n\\nVimos tu consulta y queremos ayudarte. Contamos con opciones de ' + (auditor.tipo_propiedad || 'propiedades') + ' en ' + (auditor.zona_interes || 'la zona que buscás') + (auditor.presupuesto ? ' dentro de tu presupuesto de ' + auditor.presupuesto : '') + '. ¿Te gustaría que te enviemos algunas opciones?\\n\\nSaludos,\\nEquipo MarketFlow';\n  intentos_max  = 2;\n} else {\n  delay_horas   = 24;\n  accion_agente = 'email_informativo';\n  asunto_email  = 'Propiedades disponibles — ' + (auditor.zona_interes || 'tu zona');\n  cuerpo_email  = 'Hola ' + (auditor.nombre || 'cliente') + ',\\n\\nGracias por contactarnos. Te compartimos información sobre propiedades disponibles en ' + (auditor.zona_interes || 'la zona que nos consultaste') + '. Cuando estés listo, con gusto te asesoramos.\\n\\nSaludos,\\nEquipo MarketFlow';\n  intentos_max  = 1;\n}\n\nreturn [{\n  json: {\n    lead_id:        update.lead_id,\n    prioridad:      auditor.prioridad,\n    score:          auditor.score,\n    nombre:         auditor.nombre,\n    email:          auditor.email,\n    telefono:       auditor.telefono,\n    canal:          auditor.canal,\n    tipo_operacion: auditor.tipo_operacion,\n    tipo_propiedad: auditor.tipo_propiedad ?? 'otro',\n    zona_interes:   auditor.zona_interes,\n    presupuesto:    auditor.presupuesto    ?? '',\n    resumen:        auditor.resumen,\n    delay_horas,\n    accion_agente,\n    asunto_email,\n    cuerpo_email,\n    intentos_max,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        14768,
+        4272
+      ],
+      "id": "795ce9bb-b673-4d57-b1d2-087e2dc50d19",
+      "name": "WF3 · Restaurar contexto post-UPDATE"
+    }
+  ],
+  "connections": {
+    "WF3 · Trigger (desde WF-2)": {
+      "main": [
+        [
+          {
+            "node": "WF3 · Recuperar lead completo1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · Recuperar lead completo1": {
+      "main": [
+        [
+          {
+            "node": "WF3 · Auditar score1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · Auditar score1": {
+      "main": [
+        [
+          {
+            "node": "WF3 · ¿Estado permite seguimiento?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · ¿Estado permite seguimiento?1": {
+      "main": [
+        [
+          {
+            "node": "WF3 · Registrar discrepancia score1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF3 · Log lead ya procesado1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · Registrar discrepancia score1": {
+      "main": [
+        [
+          {
+            "node": "WF3 · ¿Hay discrepancia?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · ¿Hay discrepancia?1": {
+      "main": [
+        [
+          {
+            "node": "WF3 · Evento auditoría discrepancia1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF3 · Preparar seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · Evento auditoría discrepancia1": {
+      "main": [
+        [
+          {
+            "node": "WF3 · Preparar seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · Actualizar estado en_seguimiento1": {
+      "main": [
+        [
+          {
+            "node": "WF3 · Restaurar contexto post-UPDATE",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · Programar seguimiento1": {
+      "main": [
+        [
+          {
+            "node": "WF3 · Combinar seguimiento_id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · Combinar seguimiento_id": {
+      "main": [
+        [
+          {
+            "node": "WF3 · Registrar evento seguimiento1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · Registrar evento seguimiento1": {
+      "main": [
+        [
+          {
+            "node": "Call 'WF-4 Seguimiento'",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "WF3 · Preparar log error1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · Preparar log error1": {
+      "main": [
+        [
+          {
+            "node": "WF3 · Guardar error en DB1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · Restaurar contexto post-UPDATE": {
+      "main": [
+        [
+          {
+            "node": "WF3 · Programar seguimiento1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF3 · Preparar seguimiento": {
+      "main": [
+        [
+          {
+            "node": "WF3 · Actualizar estado en_seguimiento1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "1752622a-b12d-4833-afd8-add29bcb0eeb",
+  "activeVersionId": "1752622a-b12d-4833-afd8-add29bcb0eeb",
+  "versionCounter": 243,
+  "triggerCount": 0,
+  "tags": [
+    {
+      "updatedAt": "2026-06-03T20:33:57.141Z",
+      "createdAt": "2026-06-03T20:33:57.141Z",
+      "id": "wQ1in5hD1Rg3RelE",
+      "name": "scoring"
+    },
+    {
+      "updatedAt": "2026-06-03T20:17:17.197Z",
+      "createdAt": "2026-06-03T20:17:17.197Z",
+      "id": "hO2tmb4bQezst2Uz",
+      "name": "marketflow"
+    }
+  ],
+  "versionMetadata": {
+    "name": "Version eb03423b",
+    "description": ""
+  }
+}

@@ -1,0 +1,1727 @@
+{
+  "updatedAt": "2026-10-21T15:49:19.463Z",
+  "createdAt": "2026-06-03T20:34:10.066Z",
+  "id": "J9Q7a8FzsKPi2Mj0",
+  "name": "WF-4 Seguimiento",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## [MARKETFLOW] WF-4 — Seguimiento\n### Dos modos: (A) disparado por WF-3 con delay  (B) Schedule trigger para reintentos y leads pendientes.\n### ARQUITECTURA: solo se transportan lead_id + seguimiento_id + delay_horas. Todo lo demás se lee fresco desde DB.",
+        "height": 80,
+        "width": 4400,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        9296,
+        3424
+      ],
+      "id": "f0b3a249-38f6-4479-ac7e-07c1587a8cfb",
+      "name": "st-hdr"
+    },
+    {
+      "parameters": {
+        "content": "### Modo A — Trigger desde WF-3\nRecibe: lead_id, seguimiento_id, delay_horas",
+        "height": 260,
+        "width": 560,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        9280,
+        3552
+      ],
+      "id": "321f9a20-2b2d-4863-a551-6fb7f21edce4",
+      "name": "st-zA"
+    },
+    {
+      "parameters": {
+        "content": "### Modo B — Schedule (reintentos/barrer pendientes)",
+        "height": 260,
+        "width": 560,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        9280,
+        3840
+      ],
+      "id": "7948bf21-f9ee-4141-96d8-fab9a84c94da",
+      "name": "st-zB"
+    },
+    {
+      "parameters": {
+        "content": "### 2. Leer datos frescos de DB + Guardia pre-envío",
+        "height": 560,
+        "width": 920,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        9872,
+        3552
+      ],
+      "id": "f3bcd1d6-0e8f-4018-9cde-29029064ddde",
+      "name": "st-z2"
+    },
+    {
+      "parameters": {
+        "content": "### 3d. BLOQUEADO — Discord agente",
+        "height": 200,
+        "width": 400,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        11104,
+        4496
+      ],
+      "id": "b2a361c7-946d-4a27-a3b3-98167c7511ae",
+      "name": "st-z4d"
+    },
+    {
+      "parameters": {
+        "content": "### 4. Post-envío: registro y reintentos",
+        "height": 600,
+        "width": 1400,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        12464,
+        3568
+      ],
+      "id": "f7b92f58-7b65-4bfe-b24a-be2f327ff10f",
+      "name": "st-z5"
+    },
+    {
+      "parameters": {
+        "content": "### Error handler",
+        "height": 260,
+        "width": 720,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        9280,
+        4640
+      ],
+      "id": "fe9faeb0-a954-4081-bdaa-b6c8118567dc",
+      "name": "st-err"
+    },
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "lead_id",
+              "type": "number"
+            },
+            {
+              "name": "seguimiento_id",
+              "type": "number"
+            },
+            {
+              "name": "delay_horas",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        9328,
+        3632
+      ],
+      "id": "6b0b35d3-b1b5-4738-acc0-ab76c2a91c42",
+      "name": "WF4 · Trigger desde WF-3"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "lead_id",
+              "value": "={{ $json.lead_id }}",
+              "type": "number"
+            },
+            {
+              "id": "a2",
+              "name": "seguimiento_id",
+              "value": "={{ $json.seguimiento_id }}",
+              "type": "number"
+            },
+            {
+              "id": "a3",
+              "name": "modo",
+              "value": "=wf3",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        9584,
+        3632
+      ],
+      "id": "aca80e00-5885-4315-a451-65f556cac777",
+      "name": "WF4 · Normalizar entrada Modo A"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 30
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        9328,
+        3920
+      ],
+      "id": "804e2e41-818c-4a0a-8ebc-50cf3678745b",
+      "name": "WF4 · Schedule trigger (cada 30 min)"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT s.id AS seguimiento_id, s.lead_id, s.delay_horas\nFROM seguimientos s\nJOIN leads l ON l.id = s.lead_id\nWHERE (s.estado = 'pendiente'\n       OR (s.estado = 'procesando' AND s.updated_at < NOW() - INTERVAL '15 minutes'))\n  AND s.programado_para <= NOW()\n  AND s.intento_actual  <= s.intentos_max\n  AND l.estado NOT IN ('contactado','en_negociacion','cerrado','perdido','revision_manual')\nORDER BY s.prioridad = 'alta' DESC,\n         s.programado_para ASC\nLIMIT 50;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        9536,
+        3920
+      ],
+      "id": "5fe1621e-351e-497f-bf75-cd7c094c3ade",
+      "name": "WF4 · Buscar seguimientos pendientes",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "hp1",
+              "leftValue": "={{ $json.seguimiento_id }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        9744,
+        3920
+      ],
+      "id": "b60d0b35-cb53-457b-9ac8-5ff93e35fa9f",
+      "name": "WF4 · ¿Hay pendientes?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  l.estado,\n  l.email_cliente    AS email_final,\n  l.nombre_cliente   AS nombre,\n  l.telefono_cliente AS telefono,\n  l.score,\n  l.prioridad,\n  l.tipo_operacion,\n  l.zona_interes,\n  l.tipo_propiedad,\n  l.presupuesto,\n  l.presupuesto_monto,\n  l.presupuesto_moneda,\n  l.urgencia,\n  l.intencion,\n  l.resumen_ia       AS resumen,\n  l.canal,\n  s.estado           AS seg_estado,\n  s.intento_actual,\n  s.intentos_max,\n  s.accion_agente,\n  s.asunto_email,\n  s.cuerpo_email,\n  s.prioridad        AS seg_prioridad,\n  s.delay_horas,\n  s.programado_para\nFROM leads l\nJOIN seguimientos s ON s.id = $1\nWHERE l.id = $2\nLIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [ parseInt($json.seguimiento_id), parseInt($json.lead_id) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        10272,
+        3632
+      ],
+      "id": "d01dfce8-1612-4869-b1a3-4414001407eb",
+      "name": "WF4 · Leer datos frescos de DB",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const ctx = $('WF4 · Normalizar entrada Modo A').first().json;\nconst db  = $input.first().json;\n\n// Los estados que marca el agente desde el panel (y la revisión manual) detienen el seguimiento automático.\nconst estados_bloqueados = ['contactado',  'en_negociacion',  'cerrado',  'perdido',  'revision_manual'];\n// WF-3 llama a WF-4 apenas programa el seguimiento. Si todavía no es la hora (prioridad media o baja),\n// no se hace nada: el disparador de cada 30 min lo va a tomar cuando venza. Excepción: sin email no hay\n// nada que esperar (el sistema no puede escribirle) y el equipo tiene que saberlo ya (leads de WhatsApp).\nif (db.programado_para && new Date(db.programado_para) > new Date() && (db.email_final || '') !== '') return [];\nconst lead_bloqueado = estados_bloqueados.includes(db.estado);\n// 'procesando' = reclamado por una ejecución que se cortó hace más de 15 min (ver Reclamar seguimiento).\nconst seg_completado = !['pendiente', 'procesando'].includes(db.seg_estado);\nconst email_final    = db.email_final || '';\n\nconst puede_enviar = !lead_bloqueado && !seg_completado && email_final !== '';\n\nconst razon_bloqueo = lead_bloqueado\n  ? 'lead en estado ' + db.estado\n  : seg_completado\n    ? 'seguimiento ya en estado ' + db.seg_estado\n    : email_final === ''\n      ? 'sin email disponible'\n      : null;\n\nreturn [{\n  json: {\n    // IDs\n    lead_id:        ctx.lead_id,\n    seguimiento_id: ctx.seguimiento_id,\n    modo:           ctx.modo,\n    // Datos frescos de DB\n    nombre:         db.nombre        ?? '',\n    email_final:    db.email_final   ?? '',\n    telefono:       db.telefono      ?? '',\n    score:          db.score         ?? 0,\n    prioridad:      db.prioridad     ?? 'baja',\n    tipo_operacion: db.tipo_operacion ?? '',\n    zona_interes:   db.zona_interes   ?? '',\n    tipo_propiedad: db.tipo_propiedad ?? '',\n    presupuesto:    db.presupuesto    ?? '',\n    presupuesto_monto:  db.presupuesto_monto != null ? Number(db.presupuesto_monto) : null,\n    presupuesto_moneda: db.presupuesto_moneda ?? null,\n    urgencia:       parseFloat(db.urgencia)  || 0,\n    intencion:      parseFloat(db.intencion) || 0,\n    resumen:        db.resumen        ?? '',\n    accion_agente:  db.accion_agente  ?? 'email_informativo',\n    asunto_email:   db.asunto_email   ?? '',\n    cuerpo_email:   db.cuerpo_email   ?? '',\n    intento_actual: db.intento_actual ?? 1,\n    intentos_max:   db.intentos_max   ?? 1,\n    estado_lead:    db.estado,\n    seg_estado:     db.seg_estado,\n    // Guardia\n    puede_enviar,\n    razon_bloqueo,\n    requiere_contacto_manual: !lead_bloqueado && !seg_completado && email_final === '',\n    canal:          db.canal ?? '',\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        10480,
+        3632
+      ],
+      "id": "820d8fcb-9fa1-4c0a-a960-120fec173230",
+      "name": "WF4 · Evaluar guardia pre-envío"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "pe1",
+              "leftValue": "={{ $('WF4 · Evaluar guardia pre-envío').item.json.puede_enviar }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        10672,
+        3632
+      ],
+      "id": "d9cfd753-d8d5-4791-a389-c0aab6872203",
+      "name": "WF4 · ¿Puede enviar?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE seguimientos SET\n  estado = 'cancelado', updated_at = NOW()\nWHERE id = $1;\nINSERT INTO lead_events (lead_id, tipo_evento, descripcion, created_at)\nVALUES ($2, 'seguimiento_cancelado', 'Bloqueado: ' || $3, NOW());\nSELECT 1 AS ok;",
+        "options": {
+          "queryReplacement": "={{ [\n  $('WF4 · Evaluar guardia pre-envío').item.json.seguimiento_id,\n  $('WF4 · Evaluar guardia pre-envío').item.json.lead_id,\n  $('WF4 · Evaluar guardia pre-envío').item.json.razon_bloqueo ?? 'motivo desconocido'\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        11200,
+        4544
+      ],
+      "id": "50a1753d-77aa-4828-87b4-78b45a86dd5e",
+      "name": "WF4 · Log envío bloqueado",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=📞 **CONTACTAR A MANO — lead sin email**\n**Lead:** #{{ $('WF4 · Evaluar guardia pre-envío').first().json.lead_id }} · prioridad {{ $('WF4 · Evaluar guardia pre-envío').first().json.prioridad }} · score {{ $('WF4 · Evaluar guardia pre-envío').first().json.score }}\n**Cliente:** {{ $('WF4 · Evaluar guardia pre-envío').first().json.nombre || 'Sin nombre' }}\n**Teléfono / WhatsApp:** {{ $('WF4 · Evaluar guardia pre-envío').first().json.telefono || 'no informado' }}  (canal: {{ $('WF4 · Evaluar guardia pre-envío').first().json.canal || '—' }})\n**Busca:** {{ $('WF4 · Evaluar guardia pre-envío').first().json.tipo_operacion || '—' }} en {{ $('WF4 · Evaluar guardia pre-envío').first().json.zona_interes || 'zona no indicada' }}\n**Resumen:** {{ $('WF4 · Evaluar guardia pre-envío').first().json.resumen || '—' }}\n→ El cliente no dejó email, así que el sistema no puede escribirle. Asignalo en el panel y contactalo por teléfono o WhatsApp.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        11376,
+        4544
+      ],
+      "id": "04ba0800-3200-414b-9a4a-782a309294a8",
+      "name": "WF4 · Discord agente BLOQUEADO",
+      "webhookId": "d4be323c-fe1f-4940-a9de-8dd29133c1db",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "T0C0zIDeUUhvPHTI",
+          "name": "Discord (T0C0zIDeUUhvPHTI)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "authentication": "webhook",
+        "content": "={{ $('Preparar mensaje discord').item.json.discord_mensaje }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "position": [
+        12064,
+        3680
+      ],
+      "id": "e70bdf1b-1e43-4bd3-b2dd-15772a772177",
+      "name": "WF4 · Discord agente",
+      "webhookId": "d4be323c-fe1f-4940-a9de-8dd29133c1db",
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "T0C0zIDeUUhvPHTI",
+          "name": "Discord (T0C0zIDeUUhvPHTI)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Preparar formato correo').item.json.email_final }}",
+        "subject": "={{ $('Preparar formato correo').item.json.email_subject }}",
+        "message": "={{ $('Preparar formato correo').item.json.email_html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        12224,
+        3680
+      ],
+      "id": "81432709-102d-4dbc-82e5-5217b0ca4211",
+      "name": "WF4 · Gmail cliente",
+      "webhookId": "a978698c-7c82-4245-98d2-8a945404f1d5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "OM5jzWvjxOWsP1jd",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('WF4 · Evaluar guardia pre-envío').first().json;\n\nconst intento_actual    = parseInt(d.intento_actual) || 1;\nconst intentos_max      = parseInt(d.intentos_max)   || 1;\nconst hay_reintento     = intento_actual < intentos_max;\nconst delay_reintento_hs = d.prioridad === 'alta' ? 12 : d.prioridad === 'media' ? 24 : 48;\n\nreturn [{\n  json: {\n    ...d,\n    intento_actual,\n    intentos_max,\n    hay_reintento,\n    proximo_intento:  intento_actual + 1,\n    delay_reintento_hs,\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        12432,
+        3824
+      ],
+      "id": "e05d8d98-091b-4fc9-8ecd-a215d7362170",
+      "name": "WF4 · Evaluar reintentos"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE seguimientos SET\n  estado         = 'enviado',\n  intento_actual = $1,\n  enviado_at     = NOW(),\n  updated_at     = NOW()\nWHERE id = $2;",
+        "options": {
+          "queryReplacement": "={{ [\n  $('WF4 · Evaluar reintentos').item.json.intento_actual,\n  $('WF4 · Combinar contexto y propiedades').item.json.seguimiento_id\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        12608,
+        3824
+      ],
+      "id": "2e2fed65-24a0-4812-ae0d-e1af778b2baf",
+      "name": "WF4 · Marcar seguimiento enviado",
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO lead_events (lead_id, tipo_evento, descripcion, created_at)\nVALUES ($1, 'seguimiento_enviado', $2, NOW());",
+        "options": {
+          "queryReplacement": "={{ [\n  $('WF4 · Combinar contexto y propiedades').item.json.lead_id,\n  'Accion=' + ($('WF4 · Combinar contexto y propiedades').item.json.accion_agente ?? '') +\n  ' | Prioridad=' + ($('WF4 · Combinar contexto y propiedades').item.json.prioridad ?? '') +\n  ' | Intento=' + ($('WF4 · Evaluar reintentos').item.json.intento_actual ?? '') + '/' + ($('WF4 · Combinar contexto y propiedades').item.json.intentos_max ?? '') +\n  ' | Modo=' + ($('WF4 · Combinar contexto y propiedades').item.json.modo ?? '') +\n  (String($env.EMAIL_SIMULACION ?? '').trim().toLowerCase() === 'true' ? ' | Email simulado (EMAIL_SIMULACION)' : '')\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        12816,
+        3824
+      ],
+      "id": "a944cbf7-0a39-4572-b751-07d87edcc2da",
+      "name": "WF4 · Registrar evento envío",
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE leads SET\n  estado = 'en_seguimiento',\n  fecha_actualizacion = NOW()\nWHERE id = $2\n  AND estado NOT IN ('contactado','en_negociacion','cerrado','perdido','revision_manual')\n  AND $1 IS NOT NULL\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [\n  $('WF4 · Evaluar reintentos').item.json.hay_reintento,\n  $('WF4 · Combinar contexto y propiedades').item.json.lead_id\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        13024,
+        3824
+      ],
+      "id": "26f79031-a8ef-4267-91b5-9885e5445819",
+      "name": "WF4 · Actualizar lead en seguimiento",
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "pr1",
+              "leftValue": "={{ $('WF4 · Evaluar reintentos').first().json.hay_reintento }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        13232,
+        3824
+      ],
+      "id": "f3171c28-e2e1-48a6-9457-3c9ab2d989dd",
+      "name": "WF4 · ¿Programar reintento?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO seguimientos\n  (lead_id, prioridad, delay_horas, accion_agente,\n   asunto_email, cuerpo_email, intentos_max,\n   intento_actual, estado, programado_para, created_at)\nVALUES (\n  $1, $2, $3, $4, $5, $6, $7, $8,\n  'pendiente',\n  NOW() + ($3 * INTERVAL '1 hour'),\n  NOW()\n);\nINSERT INTO lead_events (lead_id, tipo_evento, descripcion, created_at)\nVALUES ($1, 'reintento_programado',\n  'Reintento ' || $8 || '/' || $7 || ' en ' || $3 || 'h', NOW());\nSELECT 1 AS ok;",
+        "options": {
+          "queryReplacement": "={{ [\n  $('WF4 · Combinar contexto y propiedades').item.json.lead_id,\n  $('WF4 · Combinar contexto y propiedades').item.json.prioridad,\n  $('WF4 · Evaluar reintentos').item.json.delay_reintento_hs,\n  $('WF4 · Combinar contexto y propiedades').item.json.accion_agente,\n  $('WF4 · Combinar contexto y propiedades').item.json.asunto_email,\n  $('WF4 · Combinar contexto y propiedades').item.json.cuerpo_email,\n  $('WF4 · Combinar contexto y propiedades').item.json.intentos_max,\n  $('WF4 · Evaluar reintentos').item.json.proximo_intento\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        13456,
+        3680
+      ],
+      "id": "50699840-8466-4e1f-9806-179e0f0c85fc",
+      "name": "WF4 · Programar próximo reintento",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE seguimientos SET\n  estado = 'completado', updated_at = NOW()\nWHERE id = $1;\nINSERT INTO lead_events (lead_id, tipo_evento, descripcion, created_at)\nVALUES ($2, 'ciclo_seguimiento_cerrado',\n  'Todos los intentos ejecutados: ' || $3, NOW());\nSELECT 1 AS ok;",
+        "options": {
+          "queryReplacement": "={{ [\n  $('WF4 · Combinar contexto y propiedades').item.json.seguimiento_id,\n  $('WF4 · Combinar contexto y propiedades').item.json.lead_id,\n  $('WF4 · Combinar contexto y propiedades').item.json.intentos_max\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        13456,
+        3968
+      ],
+      "id": "ea8d5eac-5a12-4f9c-adac-2fa85ad34af5",
+      "name": "WF4 · Cerrar ciclo seguimiento",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        9328,
+        4720
+      ],
+      "id": "a106eac9-9100-4590-8ad5-d3aacae13ccd",
+      "name": "WF4 · Error Trigger",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json;\nreturn [{ json: {\n  workflow:  'WF-4 Seguimiento',\n  timestamp: new Date().toISOString(),\n  node:      e.execution?.lastNodeExecuted ?? 'desconocido',\n  mensaje:   e.execution?.error?.message   ?? 'Error sin mensaje',\n  stack:     e.execution?.error?.stack      ?? '',\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        9568,
+        4720
+      ],
+      "id": "65455161-52b6-4e04-992a-971b89abf60a",
+      "name": "WF4 · Preparar log error"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO workflow_errors\n  (workflow_name, node_name, error_message, error_stack, created_at)\nVALUES ($1, $2, $3, $4, NOW());",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.workflow,\n  $json.node,\n  $json.mensaje,\n  $json.stack\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        9808,
+        4720
+      ],
+      "id": "faa671a3-d345-4047-a15e-90987cdf5827",
+      "name": "WF4 · Guardar error en DB",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('WF4 · Evaluar guardia pre-envío').item.json;\n\nconst nombre = d.nombre       || 'Cliente';\nconst zona   = d.zona_interes || 'la zona de tu interés';\n\nconst operacion = {\n  compra:'Compra', alquiler:'Alquiler', venta:'Venta', consulta_general:'Consulta general'\n}[d.tipo_operacion] ?? d.tipo_operacion ?? '—';\n\nconst config = {\n  alta: {\n    emoji:'⚡', banda_color:'#e94560',\n    banda_texto:'⚡ CONSULTA PRIORITARIA',\n    card_bg:'#fff8f0', card_border:'#ffe0cc', card_accent:'#e94560',\n    card_title_c:'#e94560', card_row_sep:'#f0e8e0',\n    saludo_extra:'Por lo que nos contaste, marcamos tu consulta como <strong>prioritaria</strong>: un asesor se va a comunicar con vos lo antes posible.',\n    aviso:'⏱ Si necesitás atención inmediata, <strong>respondé este email</strong> y lo vemos primero.',\n    aviso_bg:'#fff3cd', aviso_border:'#ffc107', aviso_color:'#856404',\n    subject:`⚡ Tu consulta en ${zona} — Ya estamos en eso, ${nombre}`,\n    discord_color:15158332, discord_emoji:'🔴',\n    discord_titulo:'LEAD ALTA PRIORIDAD — ACCIÓN INMEDIATA',\n    discord_accion:'📞 Llamar al cliente ahora. No esperar.',\n  },\n  media: {\n    emoji:'🔔', banda_color:'#f0a500',\n    banda_texto:'🔔 ESTAMOS PROCESANDO TU CONSULTA',\n    card_bg:'#fffbf0', card_border:'#ffe8a0', card_accent:'#f0a500',\n    card_title_c:'#c88000', card_row_sep:'#f5ecd0',\n    saludo_extra:'Estamos analizando tu consulta y en breve un asesor te contactará con opciones concretas para vos.',\n    aviso:'📅 Un asesor va a revisar tu consulta y te va a escribir con opciones.',\n    aviso_bg:'#f0f8ff', aviso_border:'#b8d4f0', aviso_color:'#1a4a7a',\n    subject:`🔔 Seguimiento de tu consulta en ${zona} — ${nombre}`,\n    discord_color:16753920, discord_emoji:'🟡',\n    discord_titulo:'LEAD MEDIA — EMAIL DE SEGUIMIENTO ENVIADO',\n    discord_accion:'👀 Monitorear respuesta. Contactar si no responde en 24hs.',\n  },\n  baja: {\n    emoji:'📬', banda_color:'#2d8a4e',\n    banda_texto:'📬 RECIBIMOS TU CONSULTA — TE MANTENDREMOS INFORMADO',\n    card_bg:'#f0fff4', card_border:'#b8e8c8', card_accent:'#2d8a4e',\n    card_title_c:'#1e6e3a', card_row_sep:'#d0ead8',\n    saludo_extra:'Registramos tu consulta en nuestro sistema. Te iremos enviando información relevante según tus preferencias.',\n    aviso:'💡 <strong>¿Querés acelerar la búsqueda?</strong> Respondé este email con más detalles sobre lo que buscás y priorizaremos tu caso.',\n    aviso_bg:'#f0fff4', aviso_border:'#2d8a4e', aviso_color:'#1e6e3a',\n    subject:`📬 Tu consulta en ${zona} fue registrada, ${nombre}`,\n    discord_color:5763719, discord_emoji:'🟢',\n    discord_titulo:'LEAD BAJA — EMAIL INFORMATIVO ENVIADO',\n    discord_accion:'📋 Sin acción inmediata. Revisar en próximo ciclo.',\n  },\n};\n\nconst c = config[d.prioridad] ?? config.baja;\n\nreturn [{ json: { ...d, nombre, zona, operacion, c } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        10880,
+        3536
+      ],
+      "id": "efab7ffa-2011-455e-b8ae-aec107df60b5",
+      "name": "Preparar Notificaciones"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('WF4 · Combinar contexto y propiedades').item.json;\nconst props = d.propiedades || [];\n// Todo dato que viene del cliente, de la IA o de la base se escapa antes de ir al HTML.\nconst esc = (v) => String(v ?? '').replace(/[&<>\"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[ch]);\nconst c = d.c;\nconst nombre = d.nombre;\nconst zona   = d.zona;\nconst operacion = d.operacion;\nconst esMensual = d.tipo_operacion === 'alquiler';\nconst esFiltrada = d.busqueda_tipo === 'filtrada';\n\nconst filas = [\n  { label:'Operación',         value:operacion,        show:true },\n  { label:'Zona de interés',   value:zona,             show:true },\n  { label:'Tipo de propiedad', value:d.tipo_propiedad, show:!!d.tipo_propiedad && d.tipo_propiedad !== 'otro' },\n  { label:'Presupuesto',       value:d.presupuesto,    show:!!d.presupuesto },\n].filter(f => f.show);\n\nconst filasHTML = filas.map(f => `\n  <div class=\"row\">\n    <span class=\"label\">${f.label}</span>\n    <span class=\"value\">${esc(f.value)}</span>\n  </div>`).join('');\n\n// Título de sección según si fue búsqueda filtrada o general\nconst propsTitulo = esFiltrada\n  ? `🏠 Propiedades disponibles en ${esc(zona || 'tu zona')}`\n  : `🏠 Opciones destacadas que podrían interesarte`;\n\nconst propsSubtitulo = esFiltrada\n  ? ''\n  : `<div style=\"color:#888;font-size:12px;margin-bottom:12px\">Seleccionamos estas opciones mientras nuestro equipo busca algo más personalizado para vos.</div>`;\n\nconst propiedadesHTML = props.length > 0\n  ? `\n  <div class=\"card\" style=\"border-left-color:${c.card_accent}\">\n    <div class=\"card-title\">${propsTitulo}</div>\n    ${propsSubtitulo}\n    ${props.map((p, idx) => `\n      ${idx > 0 ? `<hr style=\"border:none;border-top:1px solid ${c.card_row_sep};margin:14px 0\">` : ''}\n      <div>\n        <div style=\"font-weight:700;color:#1a1a2e;font-size:15px;margin-bottom:4px\">${esc(p.titulo)}</div>\n        <div style=\"color:#888;font-size:13px;margin-bottom:6px\">\n          📍 ${esc(p.zona||'—')}${p.ambientes?' &nbsp;·&nbsp; '+p.ambientes+' amb.':''}${p.superficie_m2?' &nbsp;·&nbsp; '+p.superficie_m2+' m²':''}\n        </div>\n        <div style=\"color:${c.card_accent};font-weight:700;font-size:16px;margin-bottom:4px\">\n          ${p.moneda} ${Number(p.precio).toLocaleString('es-AR')}${esMensual?'/mes':''}\n          ${p.expensas?`<span style=\"color:#aaa;font-weight:400;font-size:12px\"> + exp. ${Number(p.expensas).toLocaleString('es-AR')}</span>`:''}\n        </div>\n        ${p.descripcion_corta?`<div style=\"color:#666;font-size:13px;margin-bottom:8px\">${esc(p.descripcion_corta)}</div>`:''}\n        ${p.url_ficha?`<a href=\"${esc(p.url_ficha)}\" style=\"color:${c.card_accent};font-size:13px;font-weight:600;text-decoration:none\">Ver ficha completa →</a>`:''}\n      </div>`).join('')}\n  </div>`\n  : `<div style=\"background:#f5f5f5;border:1px solid #ddd;border-radius:8px;padding:14px 18px;font-size:13px;color:#888;margin-bottom:24px\">\n    📋 Estamos seleccionando las mejores opciones para tu perfil. Te contactaremos pronto.\n  </div>`;\n\nconst email_html = `<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n<meta charset=\"UTF-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1.0\">\n<style>\n  *{box-sizing:border-box;margin:0;padding:0}\n  body{background:#f0f0f0;font-family:'Helvetica Neue',Arial,sans-serif}\n  .wrap{max-width:600px;margin:32px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.10)}\n  .header{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 100%);padding:36px 40px;text-align:center}\n  .header .logo{font-size:28px;margin-bottom:8px}\n  .header h1{color:#fff;font-size:20px;font-weight:700;letter-spacing:.5px}\n  .header p{color:#8888aa;font-size:13px;margin-top:6px}\n  .banda{background:${c.banda_color};padding:12px 40px;text-align:center}\n  .banda p{color:#fff;font-weight:700;font-size:13px;letter-spacing:.5px}\n  .body{padding:36px 40px}\n  .saludo{font-size:18px;color:#1a1a2e;font-weight:600;margin-bottom:12px}\n  .texto{color:#555;font-size:15px;line-height:1.7;margin-bottom:24px}\n  .card{background:${c.card_bg};border:1px solid ${c.card_border};border-left:4px solid ${c.card_accent};border-radius:8px;padding:20px 24px;margin-bottom:24px}\n  .card-title{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:${c.card_title_c};font-weight:700;margin-bottom:14px}\n  .row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid ${c.card_row_sep};font-size:14px}\n  .row:last-child{border-bottom:none}\n  .label{color:#999;font-weight:500}\n  .value{color:#222;font-weight:600;text-align:right;max-width:60%}\n  .aviso{background:${c.aviso_bg};border:1px solid ${c.aviso_border};border-radius:8px;padding:14px 18px;font-size:13px;color:${c.aviso_color};margin-bottom:24px}\n  .cta{text-align:center;margin:28px 0}\n  .cta a{background:${c.card_accent};color:#fff;padding:14px 36px;border-radius:8px;text-decoration:none;font-weight:700;font-size:15px;display:inline-block}\n  .footer{background:#f8f8f8;padding:20px 40px;text-align:center;border-top:1px solid #eee}\n  .footer p{color:#bbb;font-size:12px;line-height:1.8}\n</style>\n</head>\n<body>\n<div class=\"wrap\">\n  <div class=\"header\">\n    <div class=\"logo\">🏠</div>\n    <h1>MarketFlow Inmobiliaria</h1>\n    <p>Sistema de atención de consultas</p>\n  </div>\n  <div class=\"banda\"><p>${c.banda_texto}</p></div>\n  <div class=\"body\">\n    <p class=\"saludo\">Hola, ${esc(nombre)} ${c.emoji}</p>\n    <p class=\"texto\">${c.saludo_extra}</p>\n    <div class=\"card\">\n      <div class=\"card-title\">📋 Detalle de tu consulta</div>\n      ${filasHTML}\n    </div>\n    ${propiedadesHTML}\n    <div class=\"aviso\">${c.aviso}</div>\n    <div class=\"cta\">\n      <p class=\"texto\" style=\"margin:0\">¿Tenés dudas? Respondé este email y un asesor te contesta.</p>\n    </div>\n  </div>\n  <div class=\"footer\">\n    <p><strong>MarketFlow Inmobiliaria</strong> · Mendoza, Argentina</p>\n    <p>Este mensaje fue generado automáticamente · Ref: #${d.lead_id}</p>\n  </div>\n</div>\n</body>\n</html>`;\n\nreturn [{ json: { ...d, email_html, email_subject: c.subject } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        11728,
+        3680
+      ],
+      "id": "3da7be38-1cdd-4ea4-b8b5-07ef5feaabac",
+      "name": "Preparar formato correo"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('Preparar formato correo').item.json;\nconst props = d.propiedades || [];\nconst c = d.c;\nconst esMensual = d.tipo_operacion === 'alquiler';\nconst esFiltrada = d.busqueda_tipo === 'filtrada';\nconst busqueda = d.busqueda || {};\n\nconst scoreBar = () => {\n  const filled = Math.round((parseFloat(d.score)||0) * 10);\n  return '█'.repeat(filled) + '░'.repeat(10-filled) + ` ${Math.round((parseFloat(d.score)||0)*100)}%`;\n};\n\n// Info de búsqueda para el agente\nconst busquedaInfo = [\n  `> 🔍 Estrategia: ${esFiltrada ? 'Filtrada por preferencias' : 'General — sin preferencias específicas'}`,\n  busqueda.tiene_zona      ? `> 📍 Zona solicitada: ${d.zona_interes}` : `> 📍 Zona: no especificada`,\n  busqueda.tiene_propiedad ? `> 🏗️ Tipo solicitado: ${d.tipo_propiedad}` : `> 🏗️ Tipo: no especificado`,\n  busqueda.tiene_presupuesto ? `> 💰 Presupuesto: ${d.presupuesto}` : `> 💰 Presupuesto: no especificado`,\n];\n\nconst propsLines = props.length > 0\n  ? [\n      ``,\n      `**${esFiltrada ? '📋 Propiedades enviadas (filtradas)' : '📋 Propiedades enviadas (destacadas — sin filtro)'} — ${props.length} opciones**`,\n      ...props.flatMap((p, i) => [\n        `> ${i+1}. **${p.titulo}**`,\n        `> 📍 ${p.zona||'—'}${p.ambientes?' · '+p.ambientes+' amb.':''}${p.superficie_m2?' · '+p.superficie_m2+'m²':''}`,\n        `> 💰 ${p.moneda} ${Number(p.precio).toLocaleString('es-AR')}${esMensual?'/mes':''}`,\n        p.agente_nombre?`> 👤 Agente: ${p.agente_nombre}${p.agente_telefono?' · '+p.agente_telefono:''}`:null,\n        p.url_ficha?`> 🔗 ${p.url_ficha}`:null,\n        ``,\n      ].filter(Boolean)),\n    ]\n  : [``, `> ⚠️ Sin propiedades disponibles. Requiere búsqueda manual.`];\n\nconst mensaje = [\n  `${c.discord_emoji} **${c.discord_titulo}**`,\n  ``,\n  `**Cliente**`,\n  `> 👤 ${d.nombre||'Sin nombre'}`,\n  `> 📞 ${d.telefono||'No disponible'}`,\n  `> 📧 ${d.email_final||'No disponible'}`,\n  ``,\n  `**Consulta**`,\n  `> 🏠 ${d.tipo_operacion||'—'} · ${d.zona_interes||'zona no especificada'}`,\n  d.resumen?`> 💬 \"${d.resumen}\"`:null,\n  ``,\n  `**Búsqueda realizada**`,\n  ...busquedaInfo,\n  ``,\n  `**Scoring**`,\n  `> 📊 \\`${scoreBar()}\\``,\n  `> 🎯 Intención: ${Math.round((d.intencion||0)*100)}% · Urgencia: ${Math.round((d.urgencia||0)*100)}%`,\n  `> 🔁 Intento: ${d.intento_actual||1}/${d.intentos_max||1}`,\n  ...propsLines,\n  `**Acción sugerida**`,\n  `> ${c.discord_accion}`,\n  ``,\n  `\\`Lead ID: #${d.lead_id} · Canal: ${d.canal||'—'}\\``,\n].filter(l => l !== null).join('\\n');\n\nreturn [{ json: { ...d, discord_mensaje: mensaje, discord_color: c.discord_color } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        11888,
+        3680
+      ],
+      "id": "aa6fcb01-88e6-404c-bb80-21b554f1d5c2",
+      "name": "Preparar mensaje discord"
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('Preparar Notificaciones').item.json;\n\n// Detectar si el lead tiene preferencias específicas\nconst tiene_zona        = !!(d.zona_interes  && d.zona_interes.trim()  !== '');\nconst tiene_propiedad   = !!(d.tipo_propiedad && d.tipo_propiedad !== 'otro' && d.tipo_propiedad !== '');\nconst tiene_presupuesto = !!(d.presupuesto   && d.presupuesto.trim()   !== '');\n\n// Parsear presupuesto numérico si existe (ej: \"$280.000\" → 280000)\n// Monto y moneda los interpreta WF-2 al clasificar (leads.presupuesto_monto / presupuesto_moneda).\nconst presupuesto_num    = d.presupuesto_monto ? Number(d.presupuesto_monto) : null;\nconst presupuesto_moneda = presupuesto_num ? (d.presupuesto_moneda || null) : null;\n\n// Estrategia de búsqueda\n// \"especifica\" = tiene zona O tipo de propiedad → filtrar\n// \"general\"    = no tiene nada → mostrar destacadas del tipo de operación\nconst estrategia = (tiene_zona || tiene_propiedad || presupuesto_num) ? 'especifica' : 'general';\n\nreturn [{\n  json: {\n    ...d,\n    busqueda: {\n      estrategia,\n      tiene_zona,\n      tiene_propiedad,\n      tiene_presupuesto,\n      zona_filtro:       tiene_zona      ? d.zona_interes  : null,\n      propiedad_filtro:  tiene_propiedad ? d.tipo_propiedad : null,\n      presupuesto_num,\n      presupuesto_moneda,\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        10992,
+        3696
+      ],
+      "id": "7ac5b97f-fd1d-4644-8ba0-9a72a6100083",
+      "name": "WF4 · Resolver estrategia búsqueda"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "est1",
+              "leftValue": "={{ $json.busqueda.estrategia }}",
+              "rightValue": "especifica",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        11216,
+        3696
+      ],
+      "id": "f1f11f8f-18a4-4663-a49b-801d571233d6",
+      "name": "WF4 · ¿Búsqueda específica?"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  id, titulo, tipo_propiedad, zona, ambientes,\n  superficie_m2, precio, moneda, expensas,\n  descripcion_corta, url_ficha,\n  agente_nombre, agente_telefono\nFROM propiedades\nWHERE estado         = 'disponible'\n  AND tipo_operacion = $1\n  AND ($2 IS NULL OR zona ILIKE '%' || $2 || '%')\n  AND ($3 IS NULL OR tipo_propiedad = $3)\n  -- Presupuesto: misma moneda y hasta 10 % por encima del tope del cliente.\n  AND ($4::numeric IS NULL OR (moneda = $5 AND precio <= $4::numeric * 1.10))\nORDER BY\n  -- Priorizar coincidencia exacta de zona\n  CASE WHEN $2 IS NOT NULL AND zona ILIKE '%' || $2 || '%' THEN 0 ELSE 1 END,\n  destacada DESC,\n  created_at DESC\nLIMIT 3;",
+        "options": {
+          "queryReplacement": "={{ [\n  $json.tipo_operacion,\n  $json.busqueda.zona_filtro,\n  $json.busqueda.propiedad_filtro,\n  $json.busqueda.presupuesto_num,\n  $json.busqueda.presupuesto_moneda\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        11408,
+        3568
+      ],
+      "id": "9eb0a05f-1edb-4da4-ae7c-b1efbaa946bb",
+      "name": "WF4 · Buscar propiedades específicas",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n  id, titulo, tipo_propiedad, zona, ambientes,\n  superficie_m2, precio, moneda, expensas,\n  descripcion_corta, url_ficha,\n  agente_nombre, agente_telefono\nFROM propiedades\nWHERE estado         = 'disponible'\n  AND tipo_operacion = $1\n  AND destacada      = true\nORDER BY created_at DESC\nLIMIT 3;",
+        "options": {
+          "queryReplacement": "={{ [ $json.tipo_operacion ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        11408,
+        3824
+      ],
+      "id": "5b972909-ae0f-4732-aecc-51b7310c734d",
+      "name": "WF4 · Buscar propiedades destacadas",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Tomar contexto desde Resolver estrategia\nconst d = $('WF4 · Resolver estrategia búsqueda').item.json;\n\n// Intentar tomar propiedades de la rama que ejecutó\nlet props = [];\ntry {\n  const especificas = $('WF4 · Buscar propiedades específicas').all()\n    .map(i => i.json).filter(p => p && p.id);\n  if (especificas.length > 0) {\n    props = especificas;\n  }\n} catch(e) {}\n\nif (props.length === 0) {\n  try {\n    const generales = $('WF4 · Buscar propiedades destacadas').all()\n      .map(i => i.json).filter(p => p && p.id);\n    props = generales;\n  } catch(e) {}\n}\n\nreturn [{\n  json: {\n    ...d,\n    propiedades:     props,\n    hay_propiedades: props.length > 0,\n    busqueda_tipo:   props.length > 0 && d.busqueda?.estrategia === 'especifica'\n                     ? 'filtrada' : 'general',\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        11568,
+        3680
+      ],
+      "id": "8b86b423-f33b-47ae-8255-f020c3ab0bc4",
+      "name": "WF4 · Combinar contexto y propiedades"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "J9Q7a8FzsKPi2Mj0",
+          "mode": "list",
+          "cachedResultName": "WF-4 Seguimiento"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "lead_id": "={{ parseInt($json.lead_id) }}",
+            "seguimiento_id": "={{ parseInt($json.seguimiento_id) }}",
+            "delay_horas": "={{ parseInt($json.delay_horas ?? 0) }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "seguimiento_id",
+              "displayName": "seguimiento_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "delay_horas",
+              "displayName": "delay_horas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": true,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "id": "71fc62b3-39a1-4f27-a180-eb3ca34ed979",
+      "name": "WF4 · Procesar cada pendiente",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        9976,
+        3920
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "429e84f5-3031-460a-9038-a7d0bd6071a6",
+              "leftValue": "={{ $('WF4 · Evaluar guardia pre-envío').first().json.requiere_contacto_manual }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "fbb22717-1db8-470a-a350-06cf77952d3b",
+      "name": "WF4 · ¿Requiere contacto manual?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        11420,
+        4544
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Si el email falla se reintenta en 1 h, hasta 3 veces; al tercer fallo el seguimiento se cancela\n-- y queda un evento en el historial del lead para que el agente lo contacte a mano.\nWITH upd AS (\n  UPDATE seguimientos SET\n    fallos_envio    = fallos_envio + 1,\n    estado          = CASE WHEN fallos_envio + 1 >= 3 THEN 'cancelado' ELSE 'pendiente' END,\n    programado_para = CASE WHEN fallos_envio + 1 >= 3 THEN programado_para ELSE NOW() + INTERVAL '1 hour' END,\n    updated_at      = NOW()\n  WHERE id = $1\n  RETURNING lead_id, fallos_envio, estado\n),\nev AS (\n  INSERT INTO lead_events (lead_id, tipo_evento, descripcion)\n  SELECT lead_id, 'seguimiento_cancelado',\n         'El email de seguimiento falló ' || fallos_envio || ' veces: contactar al cliente a mano'\n  FROM upd WHERE estado = 'cancelado'\n  RETURNING 1\n)\nINSERT INTO workflow_errors (workflow_name, node_name, error_message, lead_id)\nSELECT 'WF-4 Seguimiento', 'WF4 · Gmail cliente',\n       CASE WHEN u.estado = 'cancelado'\n            THEN 'Seguimiento ' || $1 || ' cancelado: el email falló ' || u.fallos_envio || ' veces. '\n            ELSE 'No se pudo enviar el email del seguimiento ' || $1 || ' (fallo ' || u.fallos_envio || ' de 3, se reintenta en 1 h). '\n       END || $2, u.lead_id\nFROM upd u\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [ $('WF4 · Evaluar guardia pre-envío').first().json.seguimiento_id, '¿Venció la autorización de Gmail? ' + String($json.error?.message ?? $json.error ?? '').slice(0, 400) ] }}"
+        }
+      },
+      "id": "43f959ef-a654-4a48-af03-2115f0b4cc3f",
+      "name": "WF4 · Reprogramar por fallo de email",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        12444,
+        3880
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "KJSZT9uJXsaMIXos",
+          "mode": "list",
+          "cachedResultName": "WF-5 Notificación"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": false
+        }
+      },
+      "id": "92cc249a-b5e6-47dd-869d-7599a345d9cc",
+      "name": "WF4 · Notificar al equipo (WF-5)",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        13716,
+        3868
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Contexto para WF-5 (Modo A): un solo ítem con los datos del lead y del seguimiento enviado.\nconst g = $('WF4 · Evaluar guardia pre-envío').first().json;\nconst r = $('WF4 · Evaluar reintentos').first().json;\nreturn [{ json: { ...g, intento_actual: r.intento_actual, intentos_max: r.intentos_max, email: g.email_final,\n  modo: 'wf4', es_resumen: false } }];"
+      },
+      "id": "979b3ecd-e8a4-4d00-b71a-2ebe858c2a53",
+      "name": "WF4 · Preparar aviso al equipo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        13496,
+        3868
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "seguimientos/procesar",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "cdc75757-cc9a-46ed-9beb-55b5bd821826",
+      "name": "WF4 · Webhook ejecutar ahora",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        8628,
+        4240
+      ],
+      "webhookId": "1d6c9abc-36b5-4dfa-a910-c710975ccb5b"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cb810c89-859c-4e57-a618-b2cdff8b8ef4",
+              "leftValue": "={{ !!String($env.PANEL_API_KEY ?? '').trim() && String($json.headers['x-api-key'] ?? '') === String($env.PANEL_API_KEY).trim() }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "306d4871-6580-4ec0-8a93-02f198c1a6c0",
+      "name": "WF4 · ¿Clave válida?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        8848,
+        4240
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"ok\": true, \"mensaje\": \"Procesando seguimientos vencidos\" } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "caae9f49-f7b2-4992-9f33-0221b4772ac7",
+      "name": "WF4 · Responder 202",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        9068,
+        4160
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"ok\": false, \"error\": \"Falta o es incorrecta la cabecera X-API-Key\" } }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "83ab7fd5-ad7f-4d82-b317-d4af65907e2e",
+      "name": "WF4 · Responder 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        9068,
+        4340
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Ejecutar ahora (protegido)\nPOST /webhook/seguimientos/procesar con cabecera X-API-Key = PANEL_API_KEY.\nHace lo mismo que el disparador programado.",
+        "width": 700,
+        "height": 300
+      },
+      "id": "77c89772-100a-4912-a984-7ab38278f4f4",
+      "name": "st-WF4-manual",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        8588,
+        4080
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c35116d7-0160-46e0-83d5-f232ef6b538e",
+              "leftValue": "={{ !!$json.id && !$json.error }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9abd76b6-e795-4f0f-9110-405085994065",
+      "name": "WF4 · ¿Email enviado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        12424,
+        3680
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "55fc32e1-c5e4-4363-9038-e3643077f6bc",
+              "leftValue": "={{ !(String($env.EMAIL_SIMULACION ?? '').trim().toLowerCase() === 'true') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "0ab687ee-d80e-4475-86ad-b4822ce9bcdb",
+      "name": "WF4 · ¿Envío real de email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        12064,
+        3480
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// EMAIL_SIMULACION=true (corridas del experimento con el corpus sintético): no se envía el email\n// a las direcciones ficticias, pero el seguimiento sigue el mismo camino que un envío exitoso.\nreturn [{ json: { id: 'simulado', simulado: true }, pairedItem: 0 }];"
+      },
+      "id": "15b6fec0-845d-4392-8069-7bb02b909e8f",
+      "name": "WF4 · Email simulado",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        12224,
+        3480
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "45769a7f-0266-40ef-bb83-19456ff699b6",
+              "leftValue": "={{ !!String($env.EMAIL_EQUIPO_COMERCIAL ?? \"\").trim() && !(String($env.EMAIL_SIMULACION ?? '').trim().toLowerCase() === 'true') }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "84964a37-72bb-4921-aec7-18f4d07f12af",
+      "name": "WF4 · ¿Email al equipo?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        11596,
+        4544
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $env.EMAIL_EQUIPO_COMERCIAL }}",
+        "subject": "=Contactar a mano: lead #{{ $('WF4 · Evaluar guardia pre-envío').first().json.lead_id }} ({{ $('WF4 · Evaluar guardia pre-envío').first().json.prioridad }}) sin email",
+        "message": "=<p><strong>Un lead no dejó email: el sistema no puede escribirle.</strong> Asignalo en el panel y contactalo por teléfono o WhatsApp.</p><ul><li>Lead: #{{ $('WF4 · Evaluar guardia pre-envío').first().json.lead_id }} · prioridad {{ $('WF4 · Evaluar guardia pre-envío').first().json.prioridad }} · score {{ $('WF4 · Evaluar guardia pre-envío').first().json.score }}</li><li>Cliente: {{ ($('WF4 · Evaluar guardia pre-envío').first().json.nombre || 'Sin nombre').replace(/[<>&]/g, '') }}</li><li>Teléfono / WhatsApp: {{ $('WF4 · Evaluar guardia pre-envío').first().json.telefono || 'no informado' }} (canal: {{ $('WF4 · Evaluar guardia pre-envío').first().json.canal || '—' }})</li><li>Busca: {{ $('WF4 · Evaluar guardia pre-envío').first().json.tipo_operacion || '—' }} en {{ ($('WF4 · Evaluar guardia pre-envío').first().json.zona_interes || 'zona no indicada').replace(/[<>&]/g, '') }}</li><li>Resumen: {{ ($('WF4 · Evaluar guardia pre-envío').first().json.resumen || '—').replace(/[<>&]/g, '') }}</li></ul>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "1a561eb1-f71a-4498-9e15-74e4c89b42db",
+      "name": "WF4 · Gmail equipo (contactar a mano)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        11816,
+        4544
+      ],
+      "webhookId": "a0719350-99b4-49e6-a340-08c145369066",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "OM5jzWvjxOWsP1jd",
+          "name": "Gmail account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Reclama el seguimiento antes de procesarlo. Si otra ejecución (disparador cada 30 min, \"ejecutar\n-- ahora\" o WF-3) ya lo tomó, no devuelve filas y esta ejecución termina: no hay emails dobles.\n-- Un 'procesando' de más de 15 min es de una ejecución que se cortó y se puede volver a tomar.\nUPDATE seguimientos SET estado = 'procesando', updated_at = NOW()\nWHERE id = $1\n  AND (estado = 'pendiente' OR (estado = 'procesando' AND updated_at < NOW() - INTERVAL '15 minutes'))\nRETURNING id;",
+        "options": {
+          "queryReplacement": "={{ [ $json.seguimiento_id ] }}"
+        }
+      },
+      "id": "c03bb52c-1b5c-4fc0-9287-b44f7728f5b6",
+      "name": "WF4 · Reclamar seguimiento",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        10590,
+        3472
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "WF4 · Trigger desde WF-3": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Normalizar entrada Modo A",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Normalizar entrada Modo A": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Leer datos frescos de DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Schedule trigger (cada 30 min)": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Buscar seguimientos pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Buscar seguimientos pendientes": {
+      "main": [
+        [
+          {
+            "node": "WF4 · ¿Hay pendientes?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · ¿Hay pendientes?": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Procesar cada pendiente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Leer datos frescos de DB": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Evaluar guardia pre-envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Evaluar guardia pre-envío": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Reclamar seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · ¿Puede enviar?": {
+      "main": [
+        [
+          {
+            "node": "Preparar Notificaciones",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF4 · Log envío bloqueado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Log envío bloqueado": {
+      "main": [
+        [
+          {
+            "node": "WF4 · ¿Requiere contacto manual?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Evaluar reintentos": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Marcar seguimiento enviado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Marcar seguimiento enviado": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Registrar evento envío",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Registrar evento envío": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Actualizar lead en seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · ¿Programar reintento?": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Programar próximo reintento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF4 · Cerrar ciclo seguimiento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Preparar log error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Preparar log error": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Guardar error en DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar Notificaciones": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Resolver estrategia búsqueda",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Combinar contexto y propiedades": {
+      "main": [
+        [
+          {
+            "node": "Preparar formato correo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar formato correo": {
+      "main": [
+        [
+          {
+            "node": "Preparar mensaje discord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar mensaje discord": {
+      "main": [
+        [
+          {
+            "node": "WF4 · ¿Envío real de email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Resolver estrategia búsqueda": {
+      "main": [
+        [
+          {
+            "node": "WF4 · ¿Búsqueda específica?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · ¿Búsqueda específica?": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Buscar propiedades específicas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF4 · Buscar propiedades destacadas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Buscar propiedades específicas": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Combinar contexto y propiedades",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Buscar propiedades destacadas": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Combinar contexto y propiedades",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · ¿Requiere contacto manual?": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Discord agente BLOQUEADO",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "WF4 · Gmail cliente": {
+      "main": [
+        [
+          {
+            "node": "WF4 · ¿Email enviado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Discord agente": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Evaluar reintentos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Actualizar lead en seguimiento": {
+      "main": [
+        [
+          {
+            "node": "WF4 · ¿Programar reintento?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Programar próximo reintento": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Preparar aviso al equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Cerrar ciclo seguimiento": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Preparar aviso al equipo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Preparar aviso al equipo": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Notificar al equipo (WF-5)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Webhook ejecutar ahora": {
+      "main": [
+        [
+          {
+            "node": "WF4 · ¿Clave válida?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · ¿Clave válida?": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Responder 202",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF4 · Responder 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Responder 202": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Buscar seguimientos pendientes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · ¿Email enviado?": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Discord agente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF4 · Reprogramar por fallo de email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · ¿Envío real de email?": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Gmail cliente",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF4 · Email simulado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Email simulado": {
+      "main": [
+        [
+          {
+            "node": "WF4 · ¿Email enviado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · Discord agente BLOQUEADO": {
+      "main": [
+        [
+          {
+            "node": "WF4 · ¿Email al equipo?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF4 · ¿Email al equipo?": {
+      "main": [
+        [
+          {
+            "node": "WF4 · Gmail equipo (contactar a mano)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "WF4 · Reclamar seguimiento": {
+      "main": [
+        [
+          {
+            "node": "WF4 · ¿Puede enviar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": {
+    "node:WF4 · Schedule trigger (cada 30 min)": {
+      "recurrenceRules": []
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "afad9e42-7146-4216-b35b-4f383276e3ab",
+  "activeVersionId": "afad9e42-7146-4216-b35b-4f383276e3ab",
+  "versionCounter": 386,
+  "triggerCount": 2,
+  "tags": [
+    {
+      "updatedAt": "2026-06-03T20:34:08.156Z",
+      "createdAt": "2026-06-03T20:34:08.156Z",
+      "id": "yTXFQaS3CcOVfTEX",
+      "name": "seguimiento"
+    },
+    {
+      "updatedAt": "2026-06-03T20:17:17.197Z",
+      "createdAt": "2026-06-03T20:17:17.197Z",
+      "id": "hO2tmb4bQezst2Uz",
+      "name": "marketflow"
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

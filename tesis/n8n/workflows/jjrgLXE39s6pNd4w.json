@@ -1,0 +1,558 @@
+{
+  "updatedAt": "2026-10-21T15:49:22.010Z",
+  "createdAt": "2026-07-03T20:27:01.841Z",
+  "id": "jjrgLXE39s6pNd4w",
+  "name": "WF-8 · Asignar Agente (Dashboard API)",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "content": "WF-8 — Asignar Agente\n",
+        "width": 1840
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        32,
+        -176
+      ],
+      "id": "5ad268eb-855d-43eb-9530-ddb73667e4da",
+      "name": "st-header"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "asignar-lead",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        48,
+        208
+      ],
+      "id": "d91c07f7-f565-48a5-b6a5-07913842443f",
+      "name": "WF8 · Webhook POST",
+      "webhookId": "b2c3d4e5-f6a7-4890-1234-56789abcdef0"
+    },
+    {
+      "parameters": {
+        "jsCode": "const e = $input.first().json;\nconst body = e.body || {};\n// El panel envía { lead_id, agente_id }. El nombre se toma de la tabla agentes (no del navegador).\nconst lead_id = Number.parseInt(body.lead_id, 10);\nconst agente_id = Number.parseInt(body.agente_id, 10);\nconst u = e.usuario;\nlet error = '';\nif (!(lead_id > 0) || !(agente_id > 0)) error = 'lead_id y agente_id son requeridos (numéricos).';\nelse if (u.rol !== 'admin' && agente_id !== u.id) error = 'Solo podés tomar leads para vos; para asignar a otro agente pedíselo a un administrador.';\nreturn [{ json: { lead_id, agente_id, asignado_por: u.nombre || 'Sistema', es_admin: u.rol === 'admin', esValido: !error, error } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        288,
+        208
+      ],
+      "id": "3086403a-1c17-4a4b-b072-278c2983fe27",
+      "name": "WF8 · Validar body"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-valido",
+              "leftValue": "={{ $json.esValido }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        528,
+        208
+      ],
+      "id": "5948d595-ae90-43fe-b4c3-06c36ebec24e",
+      "name": "WF8 · ¿Body válido?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"success\": false, \"error\": $json.error } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        960,
+        368
+      ],
+      "id": "6f26109d-c714-4180-b77c-4c7074aa813c",
+      "name": "WF8 · Responder 400"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "WITH ag AS (SELECT id, nombre FROM agentes WHERE id = $2 AND activo)\nUPDATE public.leads l\nSET agente_id = ag.id,\n    agente_nombre = ag.nombre,\n    fecha_asignacion = NOW(),\n    fecha_actualizacion = NOW()\nFROM ag\nWHERE l.id = $1\n  -- Un agente solo toma leads sin asignar (o ya suyos); reasignar uno de otro agente es del administrador.\n  AND ($3::boolean OR l.agente_id IS NULL OR l.agente_id = ag.id)\nRETURNING l.id, l.nombre_cliente, l.agente_id, l.agente_nombre;",
+        "options": {
+          "queryReplacement": "={{ [ $json.lead_id, $json.agente_id, $json.es_admin ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        768,
+        128
+      ],
+      "id": "5a954263-9f1e-4c9a-9c6a-712e2a655f60",
+      "name": "WF8 · Asignar agente en DB",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond-existe",
+              "leftValue": "={{ !!$json.id }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1008,
+        128
+      ],
+      "id": "30547bcf-68fa-4f72-932c-edad54b17a77",
+      "name": "WF8 · ¿Lead existe?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"success\": false, \"error\": \"No se pudo asignar: el lead o el agente no existen, el agente está inactivo o el lead ya es de otro agente\" } }}",
+        "options": {
+          "responseCode": 404
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1248,
+        288
+      ],
+      "id": "b1ccaa3e-62ab-42ce-8316-a250626cf8af",
+      "name": "WF8 · Responder 404"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO lead_events (lead_id, tipo_evento, descripcion)\nVALUES ($1, 'agente_asignado', $2)\nRETURNING lead_id;",
+        "options": {
+          "queryReplacement": "={{ [ $json.id, 'Asignado a ' + $json.agente_nombre + ' (' + $('WF8 · Validar body').first().json.asignado_por + ')' ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "a1d3c6c6-2544-445b-9085-305b061e5df2",
+      "name": "WF8 · Registrar evento",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"success\": true, \"lead_id\": Number($('WF8 · Asignar agente en DB').first().json.id), \"agente_id\": Number($('WF8 · Asignar agente en DB').first().json.agente_id), \"agente\": $('WF8 · Asignar agente en DB').first().json.agente_nombre } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1488,
+        0
+      ],
+      "id": "2b87e166-d6a9-48e7-bae2-0256d12a3624",
+      "name": "WF8 · Responder 200"
+    },
+    {
+      "parameters": {
+        "content": "### Error handler",
+        "height": 224,
+        "width": 992,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        48,
+        560
+      ],
+      "id": "0b432a70-f18b-4993-b2f6-7c73b0aeefb0",
+      "name": "st-err"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        240,
+        608
+      ],
+      "id": "e924d5bc-4916-4941-b9c7-fe2decd95ae4",
+      "name": "WF8 · Error Trigger",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const err = $input.first().json;\nreturn [{\n  json: {\n    workflow:   'WF-8 Asignar Agente',\n    timestamp:  new Date().toISOString(),\n    node:       err.execution?.lastNodeExecuted ?? 'desconocido',\n    mensaje:    err.execution?.error?.message   ?? 'Error sin mensaje',\n    stack:      err.execution?.error?.stack      ?? '',\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        608
+      ],
+      "id": "a9ec34fc-e56d-461d-a9a5-08b8c74c5250",
+      "name": "WF8 · Preparar log error"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO workflow_errors (workflow_name, node_name, error_message, error_stack)\nVALUES ($1, $2, $3, $4);",
+        "options": {
+          "queryReplacement": "={{ [ $json.workflow, $json.node, String($json.mensaje ?? \"\").slice(0, 2000), String($json.stack ?? \"\").slice(0, 4000) ] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        720,
+        608
+      ],
+      "id": "ba20f88d-5f2b-4ebd-ad36-33f99f811f58",
+      "name": "WF8 · Guardar error en DB",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Acceso al panel. Acepta:\n//  - Authorization: Bearer <token>  (lo emite POST /webhook/auth/login; vence a las 12 h)\n//  - X-API-Key: <PANEL_API_KEY>     (scripts y pruebas automáticas; actúa como administrador)\n// El token es base64url(JSON) + \".\" + HMAC-SHA256(PANEL_API_KEY) en base64url.\nconst crypto = require('crypto');\nconst entrada = $input.first().json;\nconst h = entrada.headers ?? {};\nconst secreto = String($env.PANEL_API_KEY ?? '').trim();\nconst igual = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b));\n  return x.length === y.length && crypto.timingSafeEqual(x, y); };\nlet usuario = null, motivo = 'Iniciá sesión para continuar';\nif (!secreto) {\n  motivo = 'El servidor no tiene PANEL_API_KEY configurada';\n} else if (h['x-api-key']) {\n  if (igual(h['x-api-key'], secreto)) usuario = { id: 0, nombre: 'Sistema', email: null, rol: 'admin' };\n  else motivo = 'Clave de API incorrecta';\n} else {\n  const m = String(h.authorization ?? '').match(/^Bearer\\s+([A-Za-z0-9_-]+)\\.([A-Za-z0-9_-]+)$/);\n  if (m) {\n    const firma = crypto.createHmac('sha256', secreto).update(m[1]).digest('base64url');\n    if (igual(firma, m[2])) {\n      try {\n        const p = JSON.parse(Buffer.from(m[1], 'base64url').toString('utf8'));\n        if (Number(p.exp) > Date.now() / 1000) usuario = { id: Number(p.sub), nombre: p.nombre, email: p.email, rol: p.rol };\n        else motivo = 'La sesión venció: volvé a iniciar sesión';\n      } catch (e) { motivo = 'Sesión inválida'; }\n    } else motivo = 'Sesión inválida';\n  }\n}\nreturn [{ json: { ...entrada, acceso_ok: !!usuario, usuario, motivo } }];"
+      },
+      "id": "b8cd7e5d-2600-4c87-8709-d667131e94ae",
+      "name": "WF8 · Verificar acceso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        158,
+        388
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b4b63f3e-caa5-4039-a231-a761584c13d7",
+              "leftValue": "={{ $json.acceso_ok }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "21390a04-9934-41a1-9ef5-f37bc624ef44",
+      "name": "WF8 · ¿Autorizado?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        378,
+        388
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"ok\": false, \"error\": $json.motivo } }}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "id": "a53b82a4-73b0-49e6-8b70-c79f01f321ec",
+      "name": "WF8 · Responder 401",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        598,
+        548
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT activo, rol, nombre FROM agentes WHERE id = $1::bigint;",
+        "options": {
+          "queryReplacement": "={{ [ $json.usuario?.id ?? -1 ] }}"
+        }
+      },
+      "id": "6a95ecdd-7b20-4af6-bb69-afd123a67ece",
+      "name": "WF8 · Agente vigente",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        218,
+        568
+      ],
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// El token vale 12 h: en cada pedido se confirma que el agente siga activo y con el mismo rol.\n// X-API-Key (usuario 0, scripts y pruebas) y los pedidos sin sesión pasan sin cambios.\nconst acc = $('WF8 · Verificar acceso').first().json;\nconst db = $input.first().json;\nif (!acc.acceso_ok || acc.usuario.id === 0) return [{ json: acc }];\nif (db.activo !== true) return [{ json: { ...acc, acceso_ok: false, usuario: null,\n  motivo: 'Tu usuario fue desactivado: pedile acceso a un administrador' } }];\nreturn [{ json: { ...acc, usuario: { ...acc.usuario, rol: db.rol, nombre: db.nombre } } }];"
+      },
+      "id": "2c02d0e3-1c39-4e40-9c4e-c92996e7f9c4",
+      "name": "WF8 · Confirmar acceso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        278,
+        748
+      ]
+    }
+  ],
+  "connections": {
+    "WF8 · Webhook POST": {
+      "main": [
+        [
+          {
+            "node": "WF8 · Verificar acceso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF8 · Validar body": {
+      "main": [
+        [
+          {
+            "node": "WF8 · ¿Body válido?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF8 · ¿Body válido?": {
+      "main": [
+        [
+          {
+            "node": "WF8 · Asignar agente en DB",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF8 · Responder 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF8 · Asignar agente en DB": {
+      "main": [
+        [
+          {
+            "node": "WF8 · ¿Lead existe?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF8 · ¿Lead existe?": {
+      "main": [
+        [
+          {
+            "node": "WF8 · Registrar evento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF8 · Responder 404",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF8 · Registrar evento": {
+      "main": [
+        [
+          {
+            "node": "WF8 · Responder 200",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF8 · Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "WF8 · Preparar log error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF8 · Preparar log error": {
+      "main": [
+        [
+          {
+            "node": "WF8 · Guardar error en DB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF8 · Verificar acceso": {
+      "main": [
+        [
+          {
+            "node": "WF8 · Agente vigente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF8 · ¿Autorizado?": {
+      "main": [
+        [
+          {
+            "node": "WF8 · Validar body",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF8 · Responder 401",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF8 · Agente vigente": {
+      "main": [
+        [
+          {
+            "node": "WF8 · Confirmar acceso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF8 · Confirmar acceso": {
+      "main": [
+        [
+          {
+            "node": "WF8 · ¿Autorizado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "5e9ced53-f083-4681-846b-74c8a241c4bf",
+  "activeVersionId": "5e9ced53-f083-4681-846b-74c8a241c4bf",
+  "versionCounter": 14,
+  "triggerCount": 1,
+  "tags": [],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}
