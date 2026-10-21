@@ -28,12 +28,14 @@ let fails = 0;
 const check = (name, cond) => { if (!cond) fails++; console.log((cond ? 'OK  ' : 'FAIL') + ' ' + name); };
 
 if (process.argv[2]) {
-  // Modo corpus: CSV con columnas id,grupo_duplicado,telefono,email,nombre,mensaje,canal
+  // Modo corpus: el CSV de scripts/generar_corpus.py (se leen las columnas por nombre:
+  // id, grupo_duplicado, telefono, email, nombre, mensaje, canal).
   // Las filas con el mismo grupo_duplicado deben dar el mismo hash; grupos distintos, hash distinto.
-  const rows = fs.readFileSync(process.argv[2], 'utf8').trim().split(/\r?\n/).slice(1)
+  const [cab, ...lineas] = fs.readFileSync(process.argv[2], 'utf8').trim().split(/\r?\n/)
     .map(l => l.match(/("([^"]|"")*"|[^,]*)(,|$)/g).map(c => c.replace(/,$/, '').replace(/^"|"$/g, '').replace(/""/g, '"')));
+  const rows = lineas.map(l => Object.fromEntries(cab.map((k, i) => [k, l[i] ?? ''])));
   const groups = {};
-  rows.forEach(([id, g, telefono, email, nombre, mensaje, canal]) => {
+  rows.forEach(({ id, grupo_duplicado: g, telefono, email, nombre, mensaje, canal }) => {
     if (!g) return;
     (groups[g] ??= []).push({ id, h1: hashV1({ telefono, email, mensaje }), h2: hash({ telefono, email, nombre, mensaje, canal }) });
   });

@@ -1,0 +1,84 @@
+%% Figura — Diagrama entidad-relación (Cap. 4, sección 4.2)
+%% Fuente: tesis/db/init/01_schema.sql y tesis/db/migrations (atributos principales)
+erDiagram
+  customers ||--o{ leads : "realiza"
+  agentes |o--o{ leads : "tiene asignados"
+  agentes |o--o{ propiedades : "es responsable de"
+  leads ||--o{ lead_interactions : "conserva el mensaje original en"
+  leads ||--o{ lead_events : "registra su historial en"
+  leads ||--o{ seguimientos : "programa"
+  leads |o--o{ notificaciones : "origina"
+  seguimientos |o--o{ notificaciones : "origina"
+
+  customers {
+    bigint id PK
+    text telefono UK "identidad para duplicados"
+    text email
+    text nombre
+  }
+  leads {
+    bigint id PK
+    bigint customer_id FK
+    bigint agente_id FK
+    text canal "web, whatsapp"
+    text mensaje
+    text lead_hash "SHA-256 de duplicados"
+    text estado "7 estados, CHECK"
+    text zona_interes
+    text tipo_operacion
+    text presupuesto
+    numeric presupuesto_monto
+    text presupuesto_moneda "ARS, USD"
+    text urgencia "0,1 a 1,0"
+    text intencion "0,1 a 1,0"
+    numeric completitud "0 a 1"
+    numeric score "0 a 1"
+    text prioridad "alta, media, baja"
+    timestamptz fecha_creacion
+  }
+  lead_interactions {
+    bigint id PK
+    bigint lead_id FK
+    text mensaje_raw
+  }
+  lead_events {
+    bigint id PK
+    bigint lead_id FK
+    text tipo_evento "ia_procesado, duplicado_detectado, ..."
+    text descripcion
+    timestamptz created_at
+  }
+  seguimientos {
+    bigint id PK
+    bigint lead_id FK
+    text prioridad
+    text estado "pendiente, procesando, enviado, ..."
+    int intento_actual
+    int intentos_max
+    int fallos_envio
+    timestamptz programado_para
+  }
+  notificaciones {
+    bigint id PK
+    bigint lead_id FK
+    bigint seguimiento_id FK
+    text tipo
+    text canal_notif
+  }
+  agentes {
+    bigint id PK
+    text email UK
+    text rol "admin, agente"
+    text password_hash "bcrypt"
+    boolean activo
+    timestamptz bloqueado_hasta
+  }
+  propiedades {
+    bigint id PK
+    bigint agente_id FK
+    text tipo_operacion
+    text tipo_propiedad
+    text zona
+    numeric precio
+    text moneda
+  }

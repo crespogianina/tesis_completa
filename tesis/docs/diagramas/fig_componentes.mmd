@@ -1,0 +1,41 @@
+%% Figura — Diagrama de componentes del sistema (Cap. 4, sección 4.1)
+%% Fuente: tesis/n8n/workflows, tesis/docker-compose.yml, tesis/ngrok-policy.yml
+flowchart LR
+  subgraph Entradas["Usuarios y canales"]
+    direction TB
+    WA["WhatsApp del cliente"]
+    Twilio["Twilio<br/>(API de WhatsApp)"]
+    Ngrok["Túnel ngrok<br/>solo POST /webhook/leads/whatsapp"]
+    Landing["Landing con formulario<br/>(lead-flow-pro)"]
+    Agente(["Agente comercial"])
+    Panel["Panel de gestión<br/>(marketflow-admin-hub)"]
+    WA --> Twilio -- "webhook firmado<br/>(X-Twilio-Signature)" --> Ngrok
+    Agente --> Panel
+  end
+
+  subgraph N8N["n8n 2.12.2 — orquestación (Docker)"]
+    direction TB
+    WFWA["WF-WA · Chatbot WhatsApp"]
+    WF1["WF-1 · Ingesta y duplicados"]
+    WF2["WF-2 · Extracción IA y score"]
+    WF3["WF-3 · Auditoría y programación"]
+    WF4["WF-4 · Seguimiento"]
+    WF5["WF-5 · Notificación"]
+    API["WF-6 / WF-7 / WF-8 · API del panel"]
+    WFWA -- "lead completo" --> WF1 --> WF2 --> WF3 --> WF4 --> WF5
+  end
+
+  subgraph Servicios["Persistencia y servicios externos"]
+    direction TB
+    Gemini["Google Gemini<br/>(modelo principal y de respaldo)"]
+    PG[("PostgreSQL 15 (Docker)<br/>leads, eventos, seguimientos,<br/>agentes, errores<br/>(la usan todos los workflows)")]
+    Avisos["Gmail y Discord<br/>(emails a clientes,<br/>avisos al equipo)"]
+  end
+
+  Ngrok --> WFWA
+  Landing -- "POST /webhook/leads/ingest" --> WF1
+  Panel -- "Bearer token (HMAC)" --> API
+  WFWA <-. "conversación" .-> Gemini
+  WF2 <-. "extracción JSON" .-> Gemini
+  N8N <==> PG
+  WF4 & WF5 --> Avisos

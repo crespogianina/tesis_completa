@@ -1,0 +1,50 @@
+%% Figura — Diagrama de secuencia del procesamiento de un lead (Cap. 4, sección 4.3)
+%% Fuente: conexiones de WF-1, WF-2 y WF-3 en tesis/n8n/workflows
+sequenceDiagram
+  autonumber
+  actor C as Cliente
+  participant F as Formulario web
+  participant W1 as WF-1 Ingesta
+  participant DB as PostgreSQL
+  participant W2 as WF-2 Procesamiento IA
+  participant G as Google Gemini
+  participant W3 as WF-3 Scoring y seguimiento
+  participant W4 as WF-4 Seguimiento
+  participant EQ as Equipo (Discord / Gmail)
+
+  C->>F: Completa nombre, contacto y consulta
+  F->>W1: POST /webhook/leads/ingest
+  W1->>W1: Validar payload (email o teléfono, mensaje)
+  alt Payload inválido
+    W1-->>F: HTTP 400 con los errores
+  else Payload válido
+    W1->>W1: Hash SHA-256 (identidad normalizada + mensaje normalizado)
+    W1->>DB: Buscar lead con el mismo hash
+    alt Duplicado
+      W1->>DB: Evento duplicado_detectado en el lead original
+      W1->>EQ: Aviso si el lead original requiere atención
+      W1-->>F: HTTP 200
+    else Lead nuevo
+      W1->>DB: Insertar lead (estado nuevo), mensaje original y evento lead_recibido
+      W1-->>F: HTTP 200
+      W1->>W2: Ejecutar con el id del lead
+      W2->>G: Extraer entidades (JSON, temperatura 0,1)
+      G-->>W2: nombre, zona, operación, presupuesto, urgencia, intención
+      alt Respuesta inválida o error de la API
+        W2->>G: Reintento con el modelo de respaldo e instrucciones reforzadas
+        G-->>W2: Respuesta
+      end
+      alt Sigue sin respuesta válida
+        W2->>DB: Estado revision_manual y evento revision_manual_requerida
+        W2->>EQ: Aviso de revisión manual
+      else Respuesta válida
+        W2->>W2: Completitud y score = 0,40·intención + 0,30·urgencia + 0,30·completitud
+        W2->>DB: Guardar campos, score, prioridad y evento ia_procesado
+        W2->>W3: Ejecutar con el id del lead
+        W3->>DB: Recalcular score (auditoría) y registrar discrepancias
+        W3->>DB: Estado en_seguimiento y seguimiento programado según prioridad
+        W3->>W4: Ejecutar
+        W4->>EQ: Email al cliente y aviso al equipo cuando vence el seguimiento
+      end
+    end
+  end

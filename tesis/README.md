@@ -75,11 +75,14 @@ La app de Google en modo prueba vence cada 7 días.
 **Pruebas sin Docker** (ejecutan el código real de los nodos):
 ```bash
 node tests/wf_logic.test.js              # deduplicación, completitud, WhatsApp, errores de Gemini
-node tests/wf_logic.test.js corpus.csv   # hash de duplicados contra el corpus del experimento
+node tests/wf_logic.test.js corpus/corpus.csv   # hash de duplicados contra el corpus del experimento
 python tests/test_consolidar_planilla.py  # reglas de comparación con el ground truth
+python tests/test_generar_corpus.py       # composición, reglas y reproducibilidad del corpus
 ```
 
-**Experimento** (Cap. 3): `run_experiment.py` envía el corpus → `resultados_escenario_b.sql` extrae lo que
+**Experimento** (Cap. 3): `generar_corpus.py` arma el corpus, el ground truth y las planillas del evaluador
+y del anotador externo en `corpus/` (ver [`corpus/README.md`](corpus/README.md) y la rúbrica en
+[`docs/rubrica_anexo_B.md`](docs/rubrica_anexo_B.md)) → `run_experiment.py` envía el corpus → `resultados_escenario_b.sql` extrae lo que
 quedó en la base → `consolidar_planilla.py revision` arma la evaluación ciega de los campos de texto libre →
 `consolidar_planilla.py planilla` arma la planilla consolidada → `analisis_estadistico.py` (requiere numpy y
 scipy). El uso de cada script está en su encabezado.
@@ -167,15 +170,21 @@ tesis/
 ├── db/init/                 # esquema y datos de ejemplo (primer arranque)
 ├── db/migrations/           # cambios idempotentes (cada arranque)
 ├── n8n/workflows/           # los 9 workflows exportados (JSON)
+├── corpus/                  # corpus, ground truth y planillas del experimento (generados)
+├── docs/
+│   ├── diagramas/           # figuras de la tesis (Mermaid + PNG/SVG) y render.ps1
+│   └── rubrica_anexo_B.md   # reglas de anotación del ground truth
 ├── scripts/
 │   ├── levantar.ps1         # levanta, configura y prueba todo
 │   ├── import-workflows.sh / export-workflows.sh
+│   ├── generar_corpus.py    # genera el corpus sintético y su ground truth
 │   ├── run_experiment.py    # envía el corpus del experimento al webhook, de a un caso
 │   ├── resultados_escenario_b.sql
 │   ├── consolidar_planilla.py   # compara A y B con el ground truth (revisión ciega + planilla)
 │   ├── analisis_estadistico.py, tamano_muestral.py
 ├── tests/wf_logic.test.js   # pruebas del código de los nodos
-└── tests/test_consolidar_planilla.py
+├── tests/test_consolidar_planilla.py
+└── tests/test_generar_corpus.py
 ```
 
 **Trabajo en equipo:**

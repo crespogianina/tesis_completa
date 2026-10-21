@@ -10,3 +10,6 @@
 *.pdf  binary
 *.png  binary
 *.jpg  binary
+
+# Corpus del experimento: byte a byte, para que coincidan las huellas SHA-256 de tesis/corpus/huellas.txt
+tesis/corpus/*.csv -text

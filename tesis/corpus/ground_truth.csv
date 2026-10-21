@@ -1,0 +1,91 @@
+id,nombre,zona,tipo_operacion,presupuesto,urgencia,intencion,completitud,prioridad,tipo_propiedad,nota
+L001,Lucía López,Dorrego,compra,USD 30000,1.0,1.0,1.00,alta,terreno,
+L002,Paula Pérez,Chacras de Coria|Chacras,alquiler,ARS 840000,0.4,1.0,1.00,alta,departamento,
+L003,Ezequiel Ponce,,alquiler,ARS 500000,1.0,1.0,0.83,alta,local,
+L004,Daniela Gómez,Quinta Sección|5ta Sección,venta,,0.1,0.7,0.83,media,casa,
+L005,Nicolás Herrera,Godoy Cruz,alquiler,ARS 860000,0.1,1.0,1.00,alta,departamento,
+L006,Facundo Díaz,,alquiler,ARS 950000,0.4,1.0,0.83,alta,local,
+L007,Hernán Castro,,,,0.1,0.1,0.50,baja,,
+L008,Juan Álvarez,,alquiler,,0.4,0.4,0.67,media,local,
+L009,Andrés Núñez,Quinta Sección|5ta Sección|Arístides,alquiler,,0.4,0.7,0.67,media,local,Calle Arístides Villanueva (Quinta Sección).
+L010,Natalia Castro,,alquiler,,0.4,0.4,0.67,media,casa,
+L011,Ignacio Fernández,Quinta Sección|5ta Sección,compra,,0.1,0.7,0.83,media,casa,
+L012,Natalia Álvarez,Quinta Sección|5ta Sección,alquiler,ARS 680000,0.1,1.0,1.00,alta,departamento,
+L013,Valentina Sosa,Dorrego,compra,USD 285000,0.1,1.0,1.00,alta,departamento,
+L014,Paula Giménez,Luján de Cuyo|Luján,compra,USD 90000,1.0,1.0,1.00,alta,terreno,
+L015,Hernán Ortiz,Chacras de Coria|Chacras,,,0.1,1.0,0.67,media,local,
+L016,Hernán Álvarez,,alquiler,ARS 650000,0.4,1.0,0.67,alta,local,
+L017,Paula Ponce,Dorrego,alquiler,ARS 830000,0.7,1.0,1.00,alta,departamento,
+L018,Micaela Torres,Maipú,alquiler,ARS 310000,1.0,1.0,0.83,alta,departamento,
+L019,Agustina Molina,Ciudad de Mendoza|Ciudad|Centro|Capital,compra,USD 40000,0.7,1.0,1.00,alta,terreno,
+L020,Hernán Fernández,,,,0.1,0.1,0.33,baja,,Sin ningún dato.
+L021,Matías López,Ciudad de Mendoza|Ciudad|Centro|Capital,,,0.7,1.0,0.67,alta,departamento,
+L022,Rocío Ríos,Quinta Sección|5ta Sección,alquiler,,1.0,0.7,0.83,alta,cochera,
+L023,Nicolás Martínez,Quinta Sección|5ta Sección,,,0.1,1.0,0.67,media,cochera,
+L024,Nicolás Ortiz,Quinta Sección|5ta Sección,venta,,0.7,0.7,0.67,media,terreno,
+L025,Ezequiel Medina,Maipú,,,0.7,1.0,0.67,alta,casa,
+L026,Joaquín Herrera,,compra,,0.1,0.4,0.67,baja,departamento,
+L027,Pablo Aguirre,Dorrego,alquiler,ARS 750000,0.1,1.0,1.00,alta,casa,
+L028,Gonzalo,Las Heras,venta,,0.1,1.0,0.67,media,departamento,"Consulta combinada: se registra lo que pide resolver primero (tasar y vender el depto de Las Heras). ""Cuánto vale"" cuenta como pedido de precio."
+L029,,,compra,,0.4,0.4,0.33,baja,casa,
+L030,Gonzalo Herrera,Luján de Cuyo|Luján,alquiler,ARS 70000,0.1,1.0,0.83,media,cochera,
+L031,Ignacio Rodríguez,Ciudad de Mendoza|Ciudad|Centro|Capital,compra,,1.0,0.4,0.83,alta,,
+L032,Carolina López,,,,0.1,0.1,0.50,baja,,
+L033,Ezequiel Rodríguez,Godoy Cruz,compra,USD 40000,0.7,1.0,1.00,alta,terreno,
+L034,Santiago Sosa,Quinta Sección|5ta Sección,compra,,1.0,0.7,0.83,alta,terreno,
+L035,Joaquín,Guaymallén,compra,USD 70000,0.4,1.0,0.83,alta,terreno,
+L036,Martín,Godoy Cruz,alquiler,ARS 750000,0.1,1.0,0.83,media,local,
+L037,Santiago Ortiz,Ciudad de Mendoza|Ciudad|Centro|Capital,compra,USD 25000,0.4,1.0,1.00,alta,terreno,
+L038,Federico,Dorrego,compra,USD 40000,0.7,1.0,0.83,alta,terreno,
+L039,Micaela Gómez,,compra,,0.4,0.4,0.50,media,terreno,
+L041,Federico Ortiz,Luján de Cuyo|Luján|Chacras de Coria|Chacras,compra,USD 90000,1.0,1.0,1.00,alta,departamento,Rango de presupuesto: se registra el tope (90.000). Dos zonas: vale cualquiera.
+L042,Hernán,,,,0.1,0.1,0.33,baja,,
+L043,Leandro Benítez,Ciudad de Mendoza|Ciudad|Centro|Capital,venta,,0.1,0.7,0.83,media,casa,
+L044,Emiliano Videla,Luján de Cuyo|Luján,alquiler,,1.0,0.7,0.83,alta,departamento,
+L045,Andrés Benítez,Ciudad de Mendoza|Ciudad|Centro|Capital|Parque,compra,USD 95000,0.1,1.0,1.00,alta,departamento,"""El parque"" = Parque General San Martín (Ciudad). Abreviaturas."
+L046,Belén Gómez,,compra,USD 215000,0.7,1.0,0.83,alta,casa,
+L047,,Ciudad de Mendoza|Ciudad|Centro|Capital|Godoy Cruz,alquiler,ARS 600000,1.0,1.0,0.67,alta,departamento,Dos zonas: vale cualquiera. Presupuesto sin moneda en alquiler: pesos.
+L048,Lucía Ruiz,Ciudad de Mendoza|Ciudad|Centro|Capital,compra,USD 65000,0.4,1.0,1.00,alta,terreno,
+L049,Facundo Luna,Godoy Cruz,,,0.4,0.7,0.67,media,casa,Duda entre compra y alquiler: no se registra operación. Zona escrita con errores.
+L050,Juan Luna,Godoy Cruz,alquiler,ARS 1200000,1.0,1.0,1.00,alta,local,
+L051,Sofía Romero,Quinta Sección|5ta Sección,alquiler,ARS 110000,1.0,1.0,1.00,alta,cochera,
+L053,,Las Heras,alquiler,,1.0,0.7,0.50,alta,cochera,
+L054,Santiago Ríos,Luján de Cuyo|Luján,venta,,0.4,0.7,0.83,media,casa,
+L055,Santiago Ruiz,Ciudad de Mendoza|Ciudad|Centro|Capital,compra,,0.1,0.4,0.83,media,,
+L056,Camila Ríos,Godoy Cruz,alquiler,ARS 700000,1.0,1.0,1.00,alta,,"Consulta combinada: se registra el alquiler, que es lo que pide ahora. ""3 dormitorios"" no define el tipo."
+L057,Gonzalo Molina,Guaymallén,,,0.1,1.0,0.67,media,cochera,
+L058,Ezequiel Ortiz,Guaymallén,,,0.7,1.0,0.50,alta,casa,
+L059,,Maipú,venta,,1.0,0.7,0.50,alta,casa,"""Para este mes"" se asimila a 1,0. Preguntar la comisión no es pedir el precio de una propiedad."
+L060,Ignacio Álvarez,Quinta Sección|5ta Sección,alquiler,ARS 680000,0.4,1.0,1.00,alta,departamento,
+L061,,Quinta Sección|5ta Sección,,,1.0,1.0,0.33,alta,local,
+L062,Rocío Morales,Luján de Cuyo|Luján,compra,USD 180000,0.7,1.0,1.00,alta,casa,"""El año que viene"" y ""buscando activamente"": se aplica la frase de la guía (0,7)."
+L063,Carolina Díaz,Guaymallén,alquiler,ARS 380000,1.0,1.0,1.00,alta,departamento,"Errores ortográficos severos en operación, tipo y zona."
+L064,Daniela Pérez,Guaymallén,alquiler,,0.7,0.4,0.83,media,,
+L065,Natalia,Dorrego,compra,,1.0,0.7,0.67,alta,terreno,
+L066,Daniela López,Luján de Cuyo|Luján,compra,USD 250000,0.1,1.0,1.00,alta,departamento,
+L067,,,,,0.1,0.1,0.17,baja,,
+L068,Federico Fernández,Guaymallén,alquiler,ARS 870000,0.7,1.0,1.00,alta,departamento,
+L069,Romina Ruiz,Dorrego,venta,,0.7,0.7,0.67,media,departamento,
+L070,Agustina Silva,,,,0.1,1.0,0.50,media,,Referencia a un aviso externo sin ningún dato de la propiedad.
+L071,,Chacras de Coria|Chacras,,,1.0,1.0,0.33,alta,casa,El cartel no dice si es venta o alquiler: sin operación.
+L072,Rocío,Chacras de Coria|Chacras,alquiler,ARS 110000,0.4,1.0,0.83,alta,cochera,
+L074,,Las Heras,alquiler,,0.1,0.4,0.50,baja,,Pregunta por requisitos; no indica tipo de propiedad.
+L075,Belén Morales,Dorrego,compra,USD 95000,0.7,1.0,1.00,alta,casa,
+L076,Rocío Fernández,Dorrego|Guaymallén,compra,USD 120000,0.7,1.0,1.00,alta,casa,"Estilo de audio transcripto, sin puntuación; monto escrito en palabras."
+L077,Romina Videla,Chacras de Coria|Chacras,,,0.1,1.0,0.67,media,terreno,
+L078,Ignacio Ríos,Maipú,alquiler,ARS 120000,0.4,1.0,1.00,alta,cochera,
+L079,Laura Díaz,Maipú,alquiler,,1.0,0.4,0.83,alta,,
+L080,Ignacio Aguirre,Ciudad de Mendoza|Ciudad|Centro|Capital,alquiler,ARS 450000,1.0,1.0,0.83,alta,departamento,
+L081,Julieta Sosa,Chacras de Coria|Chacras,alquiler,ARS 750000,0.4,1.0,1.00,alta,local,
+L083,Hernán Herrera,Maipú|Luján de Cuyo|Luján,compra,USD 40000,0.4,1.0,1.00,alta,terreno,Dos zonas: vale cualquiera. Compra implícita (terreno para construir con presupuesto propio).
+L084,Lucía Morales,Luján de Cuyo|Luján,compra,USD 330000,0.1,1.0,1.00,alta,casa,
+L085,Hernán Videla,Ciudad de Mendoza|Ciudad|Centro|Capital,compra,,0.4,0.4,0.67,media,,
+L086,Martín Herrera,Guaymallén,,,0.7,1.0,0.67,alta,terreno,
+L087,Ignacio,Quinta Sección|5ta Sección,,,0.1,1.0,0.50,media,cochera,
+L088,,Godoy Cruz,alquiler,ARS 500000,1.0,1.0,0.67,alta,departamento,"Mezcla de inglés y español; ""rentar"" = alquiler."
+L089,Nicolás Giménez,Guaymallén,compra,USD 155000,1.0,1.0,1.00,alta,departamento,
+L090,,Ciudad de Mendoza|Ciudad|Centro|Capital,,,0.1,0.7,0.33,media,departamento,"Mensaje telegráfico, sin operación."
+L091,Joaquín Díaz,Chacras de Coria|Chacras,compra,USD 130000,1.0,1.0,1.00,alta,casa,
+L092,Camila Morales,Maipú,alquiler,ARS 1000000,0.7,1.0,1.00,alta,local,
+L094,Daniela Díaz,,,,0.1,0.1,0.50,baja,,
+L095,Martín Acosta,,compra,USD 80000,0.7,1.0,0.67,alta,terreno,

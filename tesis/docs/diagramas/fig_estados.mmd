@@ -1,0 +1,30 @@
+%% Figura — Diagrama de estados del lead (Cap. 4; reemplaza a la Tabla 3 anterior)
+%% Fuente: CHECK leads_estado_check (db/migrations/2026-10-21_estados_y_reintentos.sql),
+%% WF-1, WF-2, WF-3 y WF-7 (actualización de estado desde el panel)
+stateDiagram-v2
+  direction LR
+  [*] --> nuevo : WF-1 registra el lead (no duplicado)
+  nuevo --> revision_manual : WF-2 sin respuesta válida de la IA
+  nuevo --> en_seguimiento : WF-3 programa el seguimiento
+
+  state "Estados que marca el agente desde el panel (WF-7)" as Panel {
+    contactado --> en_negociacion
+    en_negociacion --> cerrado
+    contactado --> perdido
+    en_negociacion --> perdido
+  }
+
+  en_seguimiento --> Panel : el agente actualiza el estado
+  revision_manual --> Panel : el agente revisa el caso
+  nuevo --> Panel : el agente actualiza el estado
+  cerrado --> [*]
+  perdido --> [*]
+
+  note right of en_seguimiento
+    Al pasar a un estado del panel se
+    cancelan los seguimientos pendientes.
+  end note
+  note left of nuevo
+    Un duplicado no crea un lead: queda como
+    evento duplicado_detectado del original.
+  end note
