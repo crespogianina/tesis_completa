@@ -61,10 +61,14 @@ def fuente(run, tam=None, negrita=None, cursiva=None):
 
 
 def texto_con_formato(par, texto, tam=None, negrita=False, cursiva=False):
-    """Agrega texto con **negrita** y *cursiva* en línea."""
-    for trozo in re.split(r'(\*\*[^*]+\*\*|\*[^*]+\*)', texto):
+    """Agrega texto con **negrita**, *cursiva* y `código` en línea."""
+    for trozo in re.split(r'(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)', texto):
         if not trozo: continue
-        if trozo.startswith('**'):
+        if trozo.startswith('`'):
+            r = fuente(par.add_run(trozo[1:-1]), (tam or TAM) - 1, negrita, cursiva)
+            r.font.name = 'Courier New'
+            r._element.rPr.rFonts.set(qn('w:hAnsi'), 'Courier New')
+        elif trozo.startswith('**'):
             fuente(par.add_run(trozo[2:-2]), tam, True, cursiva)
         elif trozo.startswith('*'):
             fuente(par.add_run(trozo[1:-1]), tam, negrita, True)
@@ -187,9 +191,11 @@ def rotulo(doc, tipo, numero, titulo):
     r = campo(p, f'SEQ {tipo} \\* ARABIC'); fuente(r, negrita=True)
     # el valor visible del campo es el número del .md (Word lo recalcula al actualizar)
     r._r.findall(qn('w:t'))[-1].text = numero
-    p = doc.add_paragraph(); p.paragraph_format.keep_with_next = True
+    # el título va en el mismo párrafo, tras un salto de línea: así el índice de tablas y figuras lo incluye
     p.paragraph_format.space_after = Pt(6)
-    texto_con_formato(p, titulo, cursiva=True)
+    if titulo:
+        p.add_run().add_break()
+        texto_con_formato(p, titulo, cursiva=True)
 
 
 def tabla(doc, filas):
@@ -274,8 +280,10 @@ def capitulo(doc, md, primero):
                 p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
                 texto_con_formato(p, re.sub(r'^(- |\d+\. )', '', l).replace('\n', ' '))
         elif re.match(r'^_Nota[.:]', b) or b.startswith('*Nota.*'):
-            parrafo(doc, b.strip('_').replace('\n', ' ') if b.startswith('_') else b.replace('\n', ' '),
-                    cursiva=False, nota=True)
+            b = b.replace('\n', ' ')
+            if b.startswith('_Nota._'): b = '*Nota.*' + b[len('_Nota._'):]
+            elif b.startswith('_'): b = '*Nota.*' + b[len('_Nota.'):].rstrip('_')   # nota entera en cursiva
+            parrafo(doc, b, cursiva=False, nota=True)
         elif re.fullmatch(r'_[^_]+_', b.replace('\n', ' ')):
             parrafo(doc, b[1:-1].replace('\n', ' '), cursiva=True)
         elif re.fullmatch(r'\*\*[^*]+\*\*', b):

@@ -1,74 +1,186 @@
 # Capítulo 4. Desarrollo de la propuesta
 
-El presente capítulo expone el diseño e implementación del sistema propuesto. Con el objetivo de mantener claridad metodológica, se distingue explícitamente entre los componentes que han sido efectivamente implementados en la fase piloto y aquellos que corresponden al diseño proyectado pendiente de ejecución experimental completa. Esta distinción señalará en cada sección cuando resulte pertinente.
+Este capítulo describe el sistema implementado: su arquitectura, el modelo de datos, los workflows que procesan cada lead, la integración con el modelo de lenguaje, el modelo de scoring, los mecanismos de validación y de detección de duplicados, los aspectos no funcionales y el tratamiento de los datos personales. Todo lo que se describe está implementado y se corresponde con la versión de los workflows y de la base de datos utilizada en el experimento (Capítulo 3, sección 3.6). Cuando una función no está implementada, se lo indica de forma explícita.
 
 ## 4.1 Arquitectura del sistema
 
-El sistema se diseña bajo un enfoque de automatización orquestada. Es importante precisar que si bien el sistema incorpora principios de la arquitectura orientada a eventos —como el desacoplamiento entre componentes y la activación de procesos a partir de disparadores—, su implementación se materializa a través de un esquema de orquestación centralizada mediante n8n. Este modelo híbrido, que combina disparadores basados en eventos con lógica de control centralizada, fue elegido deliberadamente para garantizar trazabilidad, control del flujo de ejecución y facilidad de implementación en entornos con recursos limitados, en detrimento de la escalabilidad horizontal propia de una EDA estricta.
-
-## 4.2 Modelo de datos
-
-El modelo de datos se diseña conforme a los principios de normalización en tercera forma normal (3FN), con el objetivo de garantizar la integridad de la información, minimizar redundancias y permitir la trazabilidad completa del proceso de gestión de leads.
-
-La entidad Lead almacena información estructurada y variables derivadas del procesamiento, tales como urgencia, intención y puntuaciones de clasificación. La entidad Customer desacopla la identidad del cliente de las oportunidades comerciales, facilitando la detección de duplicados. La entidad LeadInteraction preserva el dato original en formato no estructurado, manteniendo la trazabilidad entre el mensaje recibido y la información procesada. La entidad LeadEvent registra los eventos del ciclo de vida de cada lead.
-
-**Tabla 3**
-
-| Estado | Descripción |
-|---|---|
-| Nuevo | Lead recibido |
-| Validado | Datos verificados |
-| Duplicado | Lead repetido |
-| Priorizado | Lead clasificado |
-| En seguimiento | Secuencia automática activa |
-| Cerrado | Lead finalizado |
-
-## 4.3 Diseño de workflows
-
-El sistema se estructura en un conjunto de workflows desacoplados, cada uno responsable de una etapa específica del procesamiento del lead, respondiendo al principio de responsabilidad única. El flujo general de procesamiento se organiza en seis etapas: (1) ingesta y normalización inicial con detección de duplicados por hash de contenido; (2) procesamiento con inteligencia artificial para extracción de entidades en formato JSON; (3) validación de coherencia de datos extraídos; (4) aplicación del modelo de scoring y asignación de prioridad; (5) seguimiento automatizado con acciones programadas según prioridad; y (6) notificación a agentes comerciales ante eventos relevantes.
-
-Los workflows correspondientes a las etapas (1) a (4) han sido implementados en la fase piloto. Las etapas (5) y (6) se encuentran diseñadas y en proceso de configuración definitiva para la ejecución experimental completa.
-
-## 4.4 Integración con inteligencia artificial
-
-La integración con la API de Google Gemini constituye el componente central para el procesamiento de información no estructurada. Se utilizan prompts estructurados que solicitan al modelo responder exclusivamente en formato JSON con los campos: nombre, teléfono, email, zona de interés, tipo de operación, presupuesto, urgencia e intención. La asignación de los valores de urgencia e intención es realizada por el modelo en una escala de 0 a 1 según instrucciones explícitas en el prompt, lo que garantiza la reproducibilidad de la normalización requerida por el modelo de scoring.
-
-La configuración del modelo prioriza la estabilidad de las respuestas mediante parámetros de baja aleatoriedad (temperatura reducida). Ante respuestas inconsistentes o fuera del formato JSON esperado, el sistema implementa una estrategia de reintento con corrección del prompt antes de escalar el caso para revisión manual.
-
-## 4.5 Implementación del modelo de scoring
-
-El modelo de scoring se implementa como una función de ponderación lineal sobre las variables intención (0,40), urgencia (0,30) y completitud (0,30), cada una normalizada entre 0 y 1. La completitud se calcula automáticamente como la proporción de campos relevantes presentes en la respuesta del modelo de IA respecto del total de campos esperados. Esta decisión garantiza que la variable no requiera intervención manual y sea completamente trazable a partir de los datos extraídos.
-
-El resultado clasifica los leads en tres niveles: alta prioridad (≥ 0,70), prioridad media (0,40–0,69) y baja prioridad (< 0,40). Esta clasificación opera como insumo directo para los workflows de seguimiento y asignación.
-
-## 4.6 Validación y calidad de datos
-
-El sistema incorpora validación en dos niveles: una validación sintáctica sobre los datos de entrada (campos mínimos requeridos y formatos) y una validación semántica sobre los datos extraídos por la IA (coherencia con dominios predefinidos). Adicionalmente, se implementa detección de duplicados mediante cálculo de hash sobre el contenido del mensaje, evitando el procesamiento redundante antes de invocar la API de NLP.
-
-## 4.7 Consideraciones no funcionales
-
-En términos de seguridad, las credenciales se gestionan mediante variables de entorno. Se incorpora autenticación para los endpoints de entrada. En cuanto a la observabilidad, se registran eventos y métricas de procesamiento de cada lead. Se prevén mecanismos de reintento ante errores en servicios externos y el diseño modular permite escalar el sistema horizontalmente.
-
-## 4.8 Consideraciones éticas, legales y protección de datos
-
-El sistema propuesto procesa información asociada a potenciales clientes inmobiliarios. En la presente etapa de investigación, la evaluación se realiza exclusivamente mediante datos sintéticos, evitando el tratamiento de información real perteneciente a terceros.
-
-En una futura implementación productiva, deberá contemplarse el cumplimiento de la Ley N.º 25.326 de Protección de Datos Personales vigente en la República Argentina, incluyendo mecanismos de autenticación, control de accesos, cifrado de información sensible, auditoría de operaciones y procedimientos de eliminación segura de datos. Asimismo, deberá evaluarse el consentimiento para el tratamiento de datos personales y las políticas de privacidad de los proveedores tecnológicos externos utilizados.
-
-Finalmente, el sistema de clasificación automatizada funciona como herramienta de apoyo para agentes comerciales y no como mecanismo autónomo de decisión, manteniendo supervisión humana sobre las decisiones comerciales derivadas del sistema.
-
-## 4.9 Evidencia técnica preliminar de implementación
-
-Durante la fase piloto de desarrollo se realizaron pruebas de integración individuales con el objetivo de verificar la correcta comunicación entre los componentes de la arquitectura propuesta. Estas pruebas no constituyen la evaluación cuantitativa formal del sistema —la cual depende de la ejecución completa de la muestra de 100 casos descripta en el Capítulo 5— sino una validación de viabilidad técnica de los flujos implementados.
-
-Se verificó el funcionamiento del endpoint de ingesta mediante el envío de mensajes de prueba en texto libre, confirmando la recepción del payload en el nodo de entrada de n8n y su correcta propagación hacia los nodos de validación. Asimismo, se comprobó la integración con la API de Google Gemini mediante el procesamiento de casos individuales de las categorías completo, parcial y ambiguo. En los casos de prueba individuales ejecutados, el modelo devolvió respuestas en formato JSON válido de forma consistente, con un tiempo de respuesta de la API que osciló entre 1,2 y 3,8 segundos según la extensión del mensaje procesado. Se observó que los casos categorizados como ambiguos —con errores ortográficos severos o lenguaje muy informal— requirieron en dos instancias una segunda invocación por respuesta fuera del esquema esperado, activando el mecanismo de reintento descrito en la Sección 4.4. Finalmente, se verificó la escritura de registros en las tablas Lead, Customer, LeadEvent y LeadInteraction de PostgreSQL, confirmando la persistencia correcta de los datos extraídos y la asignación del score calculado. Estos valores no constituyen métricas formales del experimento —cuya ejecución completa se describe en el Capítulo 5— sino indicadores de viabilidad técnica del flujo integrado.
-
-Los resultados numéricos agregados derivados de la ejecución completa del experimento se presentarán en la sección 5.3 una vez finalizada la batería de pruebas.
-
-A modo de síntesis de la arquitectura propuesta, los componentes tecnológicos seleccionados (webhook para ingreso, n8n para orquestación, la API de Google Gemini para procesamiento NLP y PostgreSQL para persistencia) se articulan operativamente en el siguiente flujo lógico secuencial:
+El sistema, denominado MarketFlow, combina tres componentes propios y cuatro servicios externos. Los componentes propios son el motor de orquestación n8n, que ejecuta los workflows (n8n GmbH, 2025); la base de datos PostgreSQL, que persiste los leads y su historial (PostgreSQL Global Development Group, 2025); y una aplicación web con dos partes: un sitio con el formulario de contacto y un panel de administración para el equipo comercial. Los servicios externos son la API de Google Gemini, que extrae la información de los mensajes (Google, 2025); Twilio, que conecta el canal de WhatsApp; Gmail, que envía los correos de seguimiento; y Discord, que recibe los avisos internos del equipo. La Figura 1 muestra esos componentes y sus conexiones.
 
 **Figura 1**
 
-Lead → Validación → IA/NLP → Scoring → Persistencia → Seguimiento → Notificación
+_Componentes del sistema y servicios externos_
 
-El estado de avance de esta integración técnica, junto con el diseño experimental para su futura validación empírica y la recolección de métricas, se detallan en el Capítulo 5 del presente trabajo.
+![Componentes del sistema](docs/diagramas/fig_componentes.png)
+
+_Nota._ Elaboración propia a partir de los workflows de n8n y de `docker-compose.yml`.
+
+El sistema no implementa una arquitectura orientada a eventos pura. Cada lead que ingresa dispara un evento —la llamada al webhook de ingesta—, pero el resto del procesamiento lo coordina n8n de forma centralizada: un workflow invoca al siguiente y espera su resultado. Este modelo híbrido se eligió porque facilita la trazabilidad y el control del flujo, y porque puede ejecutarse con dos contenedores en un equipo de recursos limitados. Su costo es la escalabilidad: el sistema no se diseñó para distribuir la carga entre varias instancias, sino para el volumen de una PyME inmobiliaria, del orden de decenas o cientos de consultas diarias (sección 2.8).
+
+Los componentes propios se ejecutan en contenedores Docker. Un script de arranque (`scripts/levantar.ps1`) levanta los contenedores, aplica el esquema y las migraciones de la base, carga las credenciales, importa y publica los workflows y registra la versión del entorno en `experimento/entorno.txt`. De este modo, cualquier persona con Docker puede reconstruir el entorno completo a partir del repositorio del proyecto (Anexo C).
+
+## 4.2 Modelo de datos
+
+El modelo de datos separa cuatro conceptos que en una gestión manual suelen mezclarse: la persona que consulta (`customers`), cada oportunidad comercial (`leads`), el mensaje original tal como llegó (`lead_interactions`) y el historial de lo que le ocurrió al lead (`lead_events`). Separar la identidad de la oportunidad permite que una misma persona tenga varias consultas a lo largo del tiempo; conservar el mensaje original permite comparar en cualquier momento la entrada con lo que extrajo el modelo de lenguaje. La Figura 2 presenta las entidades, sus atributos principales y sus relaciones.
+
+**Figura 2**
+
+_Diagrama entidad-relación del modelo de datos_
+
+![Diagrama entidad-relación](docs/diagramas/fig_er.png)
+
+_Nota._ Se muestran los atributos principales. Elaboración propia a partir de `db/init/01_schema.sql` y `db/migrations/`.
+
+La Tabla 9 resume la función de cada tabla y sus relaciones.
+
+**Tabla 9**
+
+_Tablas del modelo de datos_
+
+| Tabla | Qué registra | Clave primaria | Relaciones |
+|---|---|---|---|
+| customers | Identidad de la persona: teléfono normalizado (único), email y nombre | id | 1 customer → N leads |
+| leads | Cada consulta: datos de contacto recibidos, entidades extraídas, completitud, score, prioridad, estado y agente asignado | id | N leads → 1 customer; N leads → 1 agente |
+| lead_interactions | Mensaje original sin procesar | id | N → 1 lead |
+| lead_events | Historial del lead: recepción, procesamiento por IA, duplicados, seguimientos, cambios de estado | id | N → 1 lead |
+| seguimientos | Acciones de seguimiento programadas, con su fecha, estado e intentos fallidos | id | N → 1 lead |
+| notificaciones | Avisos enviados al equipo por Discord y correo electrónico | id | N → 0..1 lead |
+| workflow_errors | Errores de ejecución de cualquier workflow | id | N → 0..1 lead |
+| agentes | Usuarios del panel (agentes y administradores), con contraseña cifrada | id | 1 agente → N leads |
+| wa_sessions y wa_mensajes | Estado de cada conversación de WhatsApp y cola de mensajes pendientes | id | Por teléfono |
+
+_Nota._ Las claves foráneas de `lead_interactions`, `lead_events` y `seguimientos` se eliminan en cascada con el lead. Elaboración propia.
+
+El esquema respeta la tercera forma normal en las tablas de identidad, eventos y seguimientos, con una excepción deliberada: `leads` conserva el nombre, el teléfono y el email tal como llegaron en esa consulta, aunque la identidad de la persona esté en `customers`. Esa redundancia es intencional: el dato de contacto de una consulta puede diferir del registrado antes —un email nuevo, un número escrito con otro formato— y el historial debe conservar lo que efectivamente se recibió. Del mismo modo, la prioridad se guarda junto al score aunque pueda derivarse de él, para que el valor registrado no cambie si en el futuro se modifican los umbrales.
+
+## 4.3 Diseño de workflows
+
+El procesamiento se distribuye en nueve workflows, cada uno con una responsabilidad única. La Tabla 10 los resume.
+
+**Tabla 10**
+
+_Workflows del sistema_
+
+| Workflow | Disparador | Responsabilidad |
+|---|---|---|
+| WF-1 Ingesta | Webhook del formulario web; llamada desde WF-WA | Valida y normaliza los datos, detecta duplicados, registra el lead y su mensaje original |
+| WF-WA Chatbot de WhatsApp | Webhook de Twilio | Conversa con el cliente hasta obtener nombre, consulta y un medio de contacto; luego llama a WF-1 |
+| WF-2 Procesamiento IA | Llamada desde WF-1 | Extrae las entidades con Gemini, valida la respuesta, calcula completitud, score y prioridad |
+| WF-3 Scoring y seguimiento | Llamada desde WF-2 | Audita el score, define la cadencia de seguimiento según la prioridad y la programa |
+| WF-4 Seguimiento | Llamada desde WF-3; cada 30 minutos | Envía los seguimientos vencidos y gestiona los reintentos |
+| WF-5 Notificación | Llamada desde WF-4; diariamente a las 9:00 | Avisa al equipo de cada seguimiento enviado y envía un resumen diario |
+| WF-6 Obtener leads | Panel | Devuelve el listado paginado de leads |
+| WF-7 API del panel | Panel | Inicio de sesión, gestión de agentes, cambios de estado, notas y detalle del lead |
+| WF-8 Asignar agente | Panel | Asigna un lead a un agente activo |
+
+_Nota._ Elaboración propia. Las definiciones completas de los workflows se incluyen en el repositorio del proyecto (Anexo C).
+
+El recorrido de un lead nuevo sigue la secuencia de la Figura 3. WF-1 recibe la consulta, valida los datos mínimos, calcula una huella para detectar duplicados y, si el lead es nuevo, lo registra con estado `nuevo` y responde de inmediato al formulario. Luego invoca a WF-2, que obtiene las entidades del mensaje, calcula la prioridad y guarda el resultado. WF-3 programa el seguimiento correspondiente y, si la prioridad lo requiere, WF-4 lo ejecuta en el momento. Cada paso deja un evento en `lead_events`, de modo que el historial de un lead puede reconstruirse completo.
+
+**Figura 3**
+
+_Secuencia del procesamiento de un lead nuevo_
+
+![Diagrama de secuencia](docs/diagramas/fig_secuencia.png)
+
+_Nota._ Elaboración propia a partir de los workflows WF-1 a WF-4.
+
+La Figura 4 muestra los estados que puede atravesar un lead. Los estados `nuevo`, `en_seguimiento` y `revision_manual` los asigna el sistema; los estados `contactado`, `en_negociacion`, `cerrado` y `perdido` los registra un agente desde el panel. Cuando un agente marca uno de estos últimos, el sistema cancela los seguimientos automáticos pendientes, para que el cliente no reciba mensajes automáticos sobre una gestión que ya está en manos de una persona. Un duplicado no constituye un estado: no se crea un lead nuevo, sino un evento `duplicado_detectado` en el lead original.
+
+**Figura 4**
+
+_Diagrama de estados del lead_
+
+![Diagrama de estados](docs/diagramas/fig_estados.png)
+
+_Nota._ Elaboración propia a partir de la restricción de estados de la tabla `leads` y de los workflows WF-1, WF-2, WF-3 y WF-7.
+
+El canal de WhatsApp (WF-WA) funciona como un paso previo a la ingesta. Un mensaje de WhatsApp rara vez contiene toda la información de una vez: el cliente escribe «hola» y espera una respuesta. Por eso, WF-WA mantiene una conversación breve, también con Gemini, hasta reunir el nombre, la consulta y un medio de contacto —un email o la confirmación de que prefiere seguir por WhatsApp—, y recién entonces envía el lead a WF-1 como cualquier otra consulta. Los mensajes entrantes se encolan en la base de datos, de manera que dos mensajes seguidos del mismo cliente no se procesan en paralelo y ninguno se pierde si el modelo de lenguaje no responde.
+
+## 4.4 Integración con el modelo de lenguaje
+
+WF-2 envía el mensaje del cliente a la API de Gemini con instrucciones que piden una única respuesta en formato JSON con diez campos: nombre, teléfono, email, zona de interés, tipo de operación, tipo de propiedad, presupuesto, urgencia, intención y un resumen de una oración. Las instrucciones establecen que un dato ausente se informa como nulo y nunca se completa con un valor inventado, y que urgencia e intención deben tomar uno de cuatro niveles (0,1; 0,4; 0,7 y 1,0), definidos con ejemplos de frases típicas para cada nivel. Esos niveles son los mismos que utiliza la rúbrica del ground truth (Anexo B). El texto completo de las instrucciones se incluye en el repositorio del proyecto (Anexo C).
+
+El modelo utilizado es `gemini-3.5-flash`, con temperatura 0,1 y un límite de 4096 tokens de salida. La temperatura baja reduce la variabilidad de las respuestas, pero no la elimina: ante el mismo mensaje, el modelo puede asignar niveles distintos en ejecuciones diferentes (sección 2.5). Por ese motivo, el experimento mide la estabilidad del sistema entre corridas repetidas en lugar de suponerla (Capítulo 3, sección 3.9).
+
+Antes de usar la respuesta, WF-2 la valida: comprueba que sea un objeto JSON, que urgencia e intención estén presentes y dentro del rango, y que el tipo de operación y el tipo de propiedad pertenezcan a los valores admitidos. Si el modelo devuelve un valor intermedio de urgencia o intención, el sistema lo lleva al nivel más cercano y conserva el valor original en el registro. Los fallos se tratan en dos niveles:
+
+1. Ante un error de la API —por ejemplo, saturación del servicio o cuota agotada—, n8n repite la misma llamada hasta cinco veces, con cinco segundos entre intentos.
+2. Si la llamada sigue fallando o la respuesta no supera la validación, WF-2 espera 30 segundos y hace una segunda llamada con instrucciones reforzadas, que insisten en el formato y en los valores admitidos.
+
+Si la segunda llamada también falla, el lead pasa a estado `revision_manual` y el equipo recibe un aviso por Discord y por correo electrónico. El sistema nunca asigna valores por defecto a un lead que el modelo no pudo procesar: es preferible que una persona lo revise a que se lo clasifique con datos inventados. El evento `ia_procesado` registra para cada lead si hizo falta la segunda llamada, de modo que el número de reintentos queda disponible para el análisis (Capítulo 3, sección 3.4).
+
+## 4.5 Implementación del modelo de scoring
+
+WF-2 calcula el score con la función definida en la sección 2.7:
+
+**Score = 0,40 × intención + 0,30 × urgencia + 0,30 × completitud**
+
+Intención y urgencia provienen del modelo de lenguaje. La completitud es la proporción de seis campos presentes en el lead: nombre, teléfono, email, zona de interés, tipo de operación (salvo una consulta general) y presupuesto. Para nombre, teléfono y email, el sistema usa primero los datos que el cliente cargó en el formulario o en la conversación de WhatsApp, y solo si faltan recurre a los que el modelo encontró en el texto. Un campo cuenta como presente si contiene información real: respuestas como «no especificado» o «N/A», que el modelo a veces devuelve en lugar de un valor nulo, se consideran ausentes.
+
+Dado que la zona, el tipo de operación y el presupuesto provienen de la extracción, un error del modelo en esos campos se traslada a la completitud y, a través de ella, al score. El Capítulo 3 declara esta dependencia entre la precisión de extracción y la de clasificación, y prevé un análisis que identifica qué componente origina cada error de clasificación (sección 3.9).
+
+El score se redondea a dos decimales y determina la prioridad: alta si es mayor o igual a 0,70, media si se ubica entre 0,40 y 0,69, y baja si es menor a 0,40. WF-3 recalcula el score a partir de los valores guardados en la base y, si difiere del calculado por WF-2 en más de 0,05, registra un evento de discrepancia; este control detecta errores de implementación, no de criterio. Luego, WF-3 define la cadencia de seguimiento según la prioridad, como muestra la Tabla 11.
+
+**Tabla 11**
+
+_Cadencia de seguimiento según la prioridad_
+
+| Prioridad | Primer seguimiento | Acción sugerida al agente | Envíos automáticos máximos |
+|---|---|---|---|
+| Alta | Inmediato | Llamada telefónica | 3 |
+| Media | A las 2 horas | Correo de seguimiento con opciones | 2 |
+| Baja | A las 24 horas | Correo informativo | 1 |
+
+_Nota._ Elaboración propia a partir de WF-3.
+
+La prioridad orienta el trabajo del equipo, pero no lo reemplaza: el agente ve en el panel el score, la prioridad, el resumen y el mensaje original, y puede tomar cualquier lead independientemente de su prioridad.
+
+## 4.6 Validación y detección de duplicados
+
+La validación ocurre en dos momentos. Al ingresar, WF-1 exige un mensaje de al menos tres caracteres y al menos un medio de contacto válido: un email con formato correcto o un teléfono de 7 a 15 dígitos. Un email mal escrito no invalida el lead si hay un teléfono; se descarta y se registra una advertencia. Una solicitud que no cumple estas condiciones se rechaza con un error 400 y no se registra. Después de la extracción, WF-2 valida la respuesta del modelo según lo descrito en la sección 4.4.
+
+Para detectar duplicados, WF-1 calcula una huella SHA-256 a partir de dos elementos: la identidad del contacto y el texto del mensaje. La identidad es el teléfono normalizado —sin espacios, guiones, código de país, el 9 de los celulares ni el 0 de larga distancia—, de modo que «+54 9 261 555-0101» y «0261 5550101» producen la misma identidad; si no hay teléfono, se usa el email en minúsculas. El texto se normaliza a minúsculas, sin tildes, sin signos de puntuación y con los espacios unificados. Si en las 24 horas anteriores existe un lead con la misma huella, la consulta se registra como un evento `duplicado_detectado` del lead original y no se procesa de nuevo, lo que evita invocar al modelo de lenguaje y repetir el seguimiento.
+
+Este mecanismo reconoce las variaciones de formato en el teléfono, el email, las mayúsculas, las tildes y la puntuación, pero no las reformulaciones: si la misma persona reescribe su consulta con otras palabras, la huella cambia y el sistema la trata como un lead nuevo de un cliente ya conocido. La decisión es deliberada, porque una persona puede hacer en el mismo día dos consultas distintas —por ejemplo, un alquiler y una compra— que no deben unificarse. La identidad común sí queda registrada, ya que ambos leads se asocian al mismo registro de `customers`. El corpus del experimento incluye ambos tipos de duplicado, y el resultado de la detección se informa por tipo (Capítulo 3, sección 3.3).
+
+## 4.7 Consideraciones no funcionales
+
+**Seguridad.** Las credenciales de los servicios externos y las claves del sistema se configuran mediante variables de entorno y no se incluyen en el repositorio. Los puntos de entrada se protegen según su función:
+
+- El webhook de WhatsApp verifica la firma HMAC que Twilio agrega a cada solicitud y rechaza las que no la tienen o no coinciden.
+- Los webhooks que ejecutan seguimientos y reportes a demanda exigen una clave de API en el encabezado de la solicitud.
+- El panel requiere iniciar sesión. Las contraseñas se almacenan cifradas con bcrypt mediante la extensión pgcrypto de PostgreSQL. Al iniciar sesión, el sistema emite un token firmado con HMAC-SHA256 que vence a las 12 horas. Cinco contraseñas incorrectas seguidas bloquean la cuenta durante 15 minutos. Las acciones de administración, como crear agentes, requieren el rol de administrador.
+- El webhook de ingesta del formulario web es público, porque lo invoca el navegador de cualquier visitante. Valida el contenido de cada solicitud, pero no limita la cantidad de solicitudes por origen. Esta es una limitación del prototipo: en un despliegue productivo, ese punto de entrada debe ubicarse detrás de un servicio con limitación de tasa y protección contra envíos automatizados (Capítulo 7).
+
+**Observabilidad.** Cada workflow tiene un manejador de errores que registra el workflow, el nodo, el mensaje y, cuando corresponde, el lead afectado en la tabla `workflow_errors`. Junto con los eventos de `lead_events`, esto permite reconstruir qué ocurrió con cada lead y en qué paso falló un procesamiento.
+
+**Tolerancia a fallos.** El sistema depende de servicios externos que pueden no estar disponibles, y responde a esa dependencia de forma escalonada. Ante un error del modelo de lenguaje, reintenta y, si no lo logra, deriva el lead a revisión manual (sección 4.4). Ante un error al enviar un correo, WF-4 reintenta cada hora y, al tercer fallo, cancela ese seguimiento y lo deja registrado en el historial del lead. En WhatsApp, los mensajes que no se pudieron procesar quedan en la cola y se reintentan; al tercer fallo consecutivo del modelo, el lead se crea igual con lo que el cliente escribió y pasa a revisión manual, para no perder el contacto. En ningún caso el sistema descarta una consulta en silencio.
+
+**Escalabilidad.** Como se explicó en la sección 4.1, la orquestación centralizada en una sola instancia de n8n prioriza la trazabilidad por sobre la escalabilidad. El sistema puede crecer verticalmente —con más recursos para el contenedor— y n8n admite un modo de ejecución con colas y varios procesos de trabajo (n8n GmbH, 2025), pero ese modo no se configuró ni se evaluó en este trabajo.
+
+**Interfaz para el equipo comercial.** El panel de administración es una aplicación web desarrollada con React, TypeScript y Vite, que consume la API de los workflows WF-6, WF-7 y WF-8. Permite listar los leads, ver el detalle de cada uno —mensaje original, resumen, score, prioridad, historial de eventos y seguimientos—, asignar un agente, registrar notas y cambiar el estado comercial. Así, quienes trabajan con los leads pueden contrastar la prioridad asignada con el mensaje que la originó, que es la transparencia que justificó la elección de un modelo de scoring basado en reglas (sección 2.7). El panel no muestra todavía los tres componentes del score por separado; incorporarlos facilitaría esa auditoría y se propone como mejora en el Capítulo 7.
+
+## 4.8 Consideraciones éticas, legales y protección de datos
+
+El sistema procesa datos personales de potenciales clientes: nombre, teléfono, correo electrónico y, en el texto libre de la consulta, información sobre su situación y su presupuesto. En la República Argentina, el tratamiento de estos datos está regido por la Ley N.º 25.326 de Protección de los Datos Personales (2000), cuya autoridad de aplicación es actualmente la Agencia de Acceso a la Información Pública.
+
+El experimento de este trabajo utiliza exclusivamente datos sintéticos: los nombres, teléfonos, correos y mensajes del corpus son ficticios (Capítulo 3, sección 3.10). Ningún dato personal real se envió a servicios externos durante la evaluación. Las consideraciones que siguen se refieren a un eventual uso productivo del sistema.
+
+**Transferencia internacional de datos.** Cada consulta se envía para su procesamiento a la API de Google Gemini, cuya infraestructura se encuentra fuera del país. El artículo 12 de la Ley 25.326 prohíbe transferir datos personales a países u organismos que no proporcionen niveles de protección adecuados, salvo en los supuestos de excepción que la misma norma enumera o cuando el titular de los datos presta su consentimiento. La autoridad de aplicación publicó un listado de países con protección adecuada y aprobó cláusulas contractuales modelo para las transferencias a destinos no incluidos en ese listado (Dirección Nacional de Protección de Datos Personales, 2016). Por lo tanto, un despliegue productivo debe cumplir al menos tres condiciones:
+
+1. Informar al cliente, en el formulario y al inicio de la conversación de WhatsApp, qué datos se recogen, con qué finalidad y que se procesan mediante un servicio con infraestructura en el exterior, y obtener su consentimiento.
+2. Formalizar la transferencia con el proveedor mediante las cláusulas contractuales correspondientes.
+3. Usar la modalidad de servicio adecuada. Según los términos del proveedor, el contenido enviado a través de la modalidad gratuita de la API puede utilizarse para mejorar sus productos, mientras que el de la modalidad paga no (Google, s.f.). Un uso productivo con datos de clientes reales debe usar la modalidad paga.
+
+**Otros derechos y obligaciones.** La ley reconoce al titular los derechos de acceso, rectificación y supresión de sus datos. El modelo de datos permite atenderlos, porque toda la información de una persona está vinculada a su registro en `customers` y la eliminación de un lead elimina en cascada su mensaje original, sus eventos y sus seguimientos. La base de datos debe además registrarse ante la autoridad de aplicación y protegerse con las medidas de seguridad descritas en la sección 4.7, a las que un despliegue productivo debería sumar el cifrado de la comunicación con el panel.
+
+**Supervisión humana.** El sistema clasifica y programa seguimientos, pero no toma decisiones comerciales sobre las personas: la prioridad ordena la atención del equipo, y cualquier agente puede tomar un lead independientemente de su score. Los casos que el modelo no puede procesar se derivan a una persona en lugar de clasificarse por defecto.
+
+## 4.9 Verificación técnica de la implementación
+
+La implementación se verificó con dos tipos de pruebas automatizadas, independientes del experimento del Capítulo 3. Estas pruebas comprueban que el sistema hace lo que su diseño establece; no miden su desempeño frente al ground truth, que es el objeto del experimento.
+
+- **Pruebas de la lógica de los workflows** (`tests/wf_logic.test.js`). Ejecutan el código JavaScript de los nodos de n8n fuera del motor, con entradas preparadas, y comprueban 125 condiciones: la normalización de teléfonos y la huella de duplicados, el cálculo de la completitud y del score, la conversión de los niveles de urgencia e intención, el tratamiento de las respuestas inválidas y de los errores de la API, la cola de WhatsApp y los permisos del panel, entre otras. Todas se cumplen en la versión utilizada en el experimento.
+- **Prueba de punta a punta** (`scripts/levantar.ps1`). Levanta el entorno completo y envía consultas reales a los webhooks: un lead nuevo que recorre WF-1 a WF-4, un duplicado, seguimientos vencidos y futuros, el resumen diario, el inicio de sesión y los permisos del panel, la asignación de agentes, los cambios de estado y una conversación completa por WhatsApp. Al finalizar, informa el resultado de cada verificación y elimina los datos de prueba.
+
+Los resultados del procesamiento de los 100 casos del corpus se presentan en el Capítulo 5.

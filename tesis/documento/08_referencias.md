@@ -16,7 +16,11 @@ Davenport, T. H., & Harris, J. G. (2017). *Competing on analytics: The new scien
 
 Davenport, T. H., & Ronanki, R. (2018). Artificial intelligence for the real world. *Harvard Business Review, 96*(1), 108–116.
 
+Dirección Nacional de Protección de Datos Personales. (2016, 16 de noviembre). *Disposición 60-E/2016: Cláusulas contractuales tipo de transferencia internacional*. Boletín Oficial de la República Argentina. https://www.argentina.gob.ar/normativa/nacional/267922/texto
+
 Google. (2025). *Gemini API documentation*. https://ai.google.dev/
+
+Google. (s.f.). *Gemini API additional terms of service*. Recuperado el 22 de octubre de 2026, de https://ai.google.dev/gemini-api/terms
 
 Hernández-Sampieri, R., & Mendoza, C. (2018). *Metodología de la investigación: Las rutas cuantitativa, cualitativa y mixta*. McGraw-Hill.
 
@@ -27,6 +31,8 @@ Jurafsky, D., & Martin, J. H. (2023). *Speech and Language Processing* (3rd ed. 
 Kumar, V., Dixit, A., Javalgi, R., & Dass, M. (2020). Research framework, strategies, and applications of intelligent agent technologies in marketing. *Journal of the Academy of Marketing Science, 48*(1), 24–45.
 
 Laudon, K. C., y Laudon, J. P. (2020). *Management information systems: Managing the digital firm* (16.ª ed.). Pearson.
+
+Ley N.º 25.326. Protección de los Datos Personales. (2000). Boletín Oficial de la República Argentina. https://www.argentina.gob.ar/normativa/nacional/ley-25326-2000-64790
 
 n8n GmbH. (2025). *n8n documentation*. https://docs.n8n.io/
 

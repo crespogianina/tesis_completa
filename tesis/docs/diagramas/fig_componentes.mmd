@@ -1,8 +1,8 @@
 %% Figura — Diagrama de componentes del sistema (Cap. 4, sección 4.1)
 %% Fuente: tesis/n8n/workflows, tesis/docker-compose.yml, tesis/ngrok-policy.yml
-flowchart LR
+flowchart TB
   subgraph Entradas["Usuarios y canales"]
-    direction TB
+    direction LR
     WA["WhatsApp del cliente"]
     Twilio["Twilio<br/>(API de WhatsApp)"]
     Ngrok["Túnel ngrok<br/>solo POST /webhook/leads/whatsapp"]
@@ -14,7 +14,7 @@ flowchart LR
   end
 
   subgraph N8N["n8n 2.12.2 — orquestación (Docker)"]
-    direction TB
+    direction LR
     WFWA["WF-WA · Chatbot WhatsApp"]
     WF1["WF-1 · Ingesta y duplicados"]
     WF2["WF-2 · Extracción IA y score"]
@@ -26,7 +26,7 @@ flowchart LR
   end
 
   subgraph Servicios["Persistencia y servicios externos"]
-    direction TB
+    direction LR
     Gemini["Google Gemini<br/>(modelo principal y de respaldo)"]
     PG[("PostgreSQL 15 (Docker)<br/>leads, eventos, seguimientos,<br/>agentes, errores<br/>(la usan todos los workflows)")]
     Avisos["Gmail y Discord<br/>(emails a clientes,<br/>avisos al equipo)"]
