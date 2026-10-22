@@ -897,6 +897,115 @@
         }
       },
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Límite de envíos al webhook público (Cap. 4, 4.7). Identifica el origen del pedido y define el máximo.\n// Origen: la ÚLTIMA IP de X-Forwarded-For, que agrega el proxy más cercano (ngrok o el servidor web); las\n// anteriores las puede inventar el cliente. Sin proxy (pruebas locales) no hay IP: todos comparten la clave\n// 'sin-origen', con un máximo mayor, que funciona como límite global.\n// Exentos: los scripts que envían la clave del sistema (X-API-Key = PANEL_API_KEY), como run_experiment.py,\n// y INGESTA_LIMITE=off. WhatsApp no pasa por aquí: entra por el trigger de WF-WA.\nconst crypto = require('crypto');\nconst h = $input.first().json.headers ?? {};\nconst clave_api = String($env.PANEL_API_KEY ?? '').trim();\nconst recibida = String(h['x-api-key'] ?? '').trim();\nconst igual = (a, b) => a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));\nconst exento = String($env.INGESTA_LIMITE ?? '').toLowerCase() === 'off' || (!!clave_api && igual(recibida, clave_api));\nconst ip = String(h['x-forwarded-for'] ?? '').split(',').map(s => s.trim()).filter(Boolean).pop()\n  || String(h['x-real-ip'] ?? '').trim();\nconst entero = (v, d) => (Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : d);\nconst ventana_min = entero($env.INGESTA_VENTANA_MIN, 10);\nconst maximo = ip ? entero($env.INGESTA_MAX_POR_ORIGEN, 20) : entero($env.INGESTA_MAX_SIN_ORIGEN, 100);\nreturn [{ json: { clave: ip ? `ip:${ip}` : 'sin-origen', ventana_min, maximo, exento } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5152,
+        1436
+      ],
+      "id": "6d832b18-2b39-4246-8e90-fb4d3f338308",
+      "name": "WF1 · Origen del pedido"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "-- Suma 1 al origen en la ventana actual y devuelve la cuenta; de paso borra ventanas de más de un día.\nWITH limpieza AS (\n  DELETE FROM ingesta_limites WHERE ventana < NOW() - INTERVAL '1 day'\n)\nINSERT INTO ingesta_limites (clave, ventana, cuenta)\nVALUES ($1, date_bin(make_interval(mins => $2::int), NOW(), TIMESTAMPTZ '2000-01-01'), 1)\nON CONFLICT (clave, ventana) DO UPDATE SET cuenta = ingesta_limites.cuenta + 1\nRETURNING cuenta;",
+        "options": {
+          "queryReplacement": "={{ [$('WF1 · Origen del pedido').first().json.clave, $('WF1 · Origen del pedido').first().json.ventana_min] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        5302,
+        1436
+      ],
+      "id": "793e51d0-6119-406a-b1e0-9132d3d4b1da",
+      "name": "WF1 · Contar envíos",
+      "credentials": {
+        "postgres": {
+          "id": "YhzN0n1yayDFJvHa",
+          "name": "Postgres account"
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "3a32df83-bd83-47cf-bde8-c519729540f4",
+              "leftValue": "={{ $('WF1 · Origen del pedido').first().json.exento || Number($json.cuenta) <= $('WF1 · Origen del pedido').first().json.maximo }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        5452,
+        1436
+      ],
+      "id": "53cfa5a4-5cc6-4cdf-94b9-3c4445fbb002",
+      "name": "WF1 · ¿Dentro del límite?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Devuelve el pedido original del webhook a Validar_payload (el nodo de conteo lo reemplazó por la cuenta).\nreturn [{ json: $('Webhook trigger').first().json }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5602,
+        1376
+      ],
+      "id": "75e5b9d8-ce75-427c-aeb8-9caeb31eaeae",
+      "name": "WF1 · Restaurar pedido"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\n  \"status\": \"error\",\n  \"errores\": \"Demasiadas consultas desde este origen. Probá de nuevo en unos minutos.\"\n}",
+        "options": {
+          "responseCode": 429,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Retry-After",
+                "value": "={{ $('WF1 · Origen del pedido').first().json.ventana_min * 60 }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        5602,
+        1516
+      ],
+      "id": "59d1a2e7-851c-4587-b9c7-9fe55bc57ff5",
+      "name": "WF1 · Responder 429"
     }
   ],
   "connections": {
@@ -989,7 +1098,7 @@
       "main": [
         [
           {
-            "node": "Validar_payload",
+            "node": "WF1 · Origen del pedido",
             "type": "main",
             "index": 0
           }
@@ -1167,6 +1276,57 @@
           }
         ],
         []
+      ]
+    },
+    "WF1 · Origen del pedido": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Contar envíos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Contar envíos": {
+      "main": [
+        [
+          {
+            "node": "WF1 · ¿Dentro del límite?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · ¿Dentro del límite?": {
+      "main": [
+        [
+          {
+            "node": "WF1 · Restaurar pedido",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "WF1 · Responder 429",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WF1 · Restaurar pedido": {
+      "main": [
+        [
+          {
+            "node": "Validar_payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

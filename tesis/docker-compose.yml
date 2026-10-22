@@ -53,6 +53,11 @@ services:
       # Destinatario de los avisos por email al equipo (WF-5) y clave de los webhooks del panel/admin.
       EMAIL_EQUIPO_COMERCIAL: ${EMAIL_EQUIPO_COMERCIAL:-}
       PANEL_API_KEY: ${PANEL_API_KEY:-}
+      # Límite de envíos al webhook de ingesta (WF-1); ver .env.example.
+      INGESTA_LIMITE: ${INGESTA_LIMITE:-on}
+      INGESTA_VENTANA_MIN: ${INGESTA_VENTANA_MIN:-10}
+      INGESTA_MAX_POR_ORIGEN: ${INGESTA_MAX_POR_ORIGEN:-20}
+      INGESTA_MAX_SIN_ORIGEN: ${INGESTA_MAX_SIN_ORIGEN:-100}
       N8N_CORS_ENABLE: "true"
       N8N_CORS_ALLOW_ORIGIN: "http://localhost:8081"
     volumes:

@@ -493,5 +493,38 @@ check('migración: ia_fallos e ia_reintentar_desde en wa_sessions; Leer sesión 
   /ADD COLUMN IF NOT EXISTS tomado_por TEXT/.test(migR) &&
   /ia_fallos,\s/.test(n2('WA · Leer sesión').parameters.query) && /AS ultimo_lead_at/.test(n2('WA · Leer sesión').parameters.query));
 
+// ── WF-1: límite de envíos al webhook público ────────────────
+console.log('\n== WF-1 límite de envíos ==');
+const w1 = wf('ZZsYDeCiTlO8I4Ut.json');
+const n1 = (n) => w1.nodes.find(x => x.name === n);
+const origenJs = code('ZZsYDeCiTlO8I4Ut.json', 'WF1 · Origen del pedido');
+const org = (headers, env = {}) => runN8n(origenJs, { headers }, env)[0].json;
+check('origen: la última IP de X-Forwarded-For (la que agrega el proxy), no la primera',
+  org({ 'x-forwarded-for': '1.1.1.1, 200.5.5.5' }).clave === 'ip:200.5.5.5');
+check('origen: sin proxy no hay IP → clave común sin-origen con el máximo mayor',
+  org({}).clave === 'sin-origen' && org({}).maximo === 100 && org({ 'x-forwarded-for': '9.9.9.9' }).maximo === 20);
+check('máximos y ventana configurables por entorno; valores inválidos usan el valor por defecto',
+  org({ 'x-real-ip': '8.8.8.8' }, { INGESTA_MAX_POR_ORIGEN: '5', INGESTA_VENTANA_MIN: '30' }).maximo === 5 &&
+  org({}, { INGESTA_VENTANA_MIN: 'x' }).ventana_min === 10);
+check('exento con X-API-Key = PANEL_API_KEY o INGESTA_LIMITE=off; clave incorrecta o vacía no exime',
+  org({ 'x-api-key': 'k1' }, { PANEL_API_KEY: 'k1' }).exento && org({}, { INGESTA_LIMITE: 'off' }).exento &&
+  !org({ 'x-api-key': 'k2' }, { PANEL_API_KEY: 'k1' }).exento && !org({ 'x-api-key': '' }, { PANEL_API_KEY: '' }).exento);
+check('cableado: webhook → origen → contar → ¿límite? → (sí) restaurar pedido → Validar_payload / (no) 429',
+  sigue(w1, 'Webhook trigger').join() === 'WF1 · Origen del pedido' &&
+  sigue(w1, 'WF1 · Contar envíos').join() === 'WF1 · ¿Dentro del límite?' &&
+  (w1.connections['WF1 · ¿Dentro del límite?'].main[0][0].node === 'WF1 · Restaurar pedido') &&
+  (w1.connections['WF1 · ¿Dentro del límite?'].main[1][0].node === 'WF1 · Responder 429') &&
+  sigue(w1, 'WF1 · Restaurar pedido').join() === 'Validar_payload' &&
+  n1('WF1 · Responder 429').parameters.options.responseCode === 429);
+check('WhatsApp no pasa por el límite: el trigger de WF-WA sigue entrando a Validar_payload',
+  sigue(w1, 'WF1 · Normalizar entrada WA').join() === 'Validar_payload');
+check('conteo atómico por ventana (UPSERT con date_bin) y limpieza de ventanas viejas; tabla en la migración',
+  /ON CONFLICT \(clave, ventana\) DO UPDATE SET cuenta = ingesta_limites\.cuenta \+ 1/.test(n1('WF1 · Contar envíos').parameters.query) &&
+  /date_bin\(/.test(n1('WF1 · Contar envíos').parameters.query) &&
+  /DELETE FROM ingesta_limites/.test(n1('WF1 · Contar envíos').parameters.query) &&
+  /CREATE TABLE IF NOT EXISTS ingesta_limites/.test(fs.readFileSync(path.join(__dirname, '..', 'db', 'migrations', '2026-10-22_ingesta_limites.sql'), 'utf8')));
+check('restaurar pedido devuelve el JSON original del webhook (Validar_payload lee body)',
+  /\$\('Webhook trigger'\)\.first\(\)\.json/.test(code('ZZsYDeCiTlO8I4Ut.json', 'WF1 · Restaurar pedido')));
+
 console.log(fails ? `\n${fails} FALLOS` : '\nTodo OK');
 process.exit(fails ? 1 : 0);
