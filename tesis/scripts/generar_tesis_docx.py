@@ -224,6 +224,8 @@ def tabla(doc, filas):
                 borde_inferior(c, 'top'); borde_inferior(c, 'bottom')
             if i == len(filas) - 1: borde_inferior(c, 'bottom')
     repetir_encabezado(t.rows[0])
+    for fila in t.rows[1:]:   # una fila no se parte entre dos páginas
+        e = OxmlElement('w:cantSplit'); e.set(qn('w:val'), 'true'); fila._tr.get_or_add_trPr().append(e)
     return t
 
 
@@ -236,19 +238,22 @@ def imagen(doc, ruta, alt):
         fuente(p.add_run(f'[Falta la imagen: {ruta.name}]'), cursiva=True)
 
 
-def parrafo(doc, texto, cursiva=False, nota=False):
+def parrafo(doc, texto, cursiva=False, nota=False, referencia=False):
     p = doc.add_paragraph()
-    p.alignment = WD_ALIGN_PARAGRAPH.LEFT if nota else WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT if nota or referencia else WD_ALIGN_PARAGRAPH.JUSTIFY
     if nota:
         p.paragraph_format.line_spacing = 1.0; p.paragraph_format.space_after = Pt(12)
         texto_con_formato(p, texto, tam=10, cursiva=cursiva)
+    elif referencia:   # sangría francesa (APA)
+        p.paragraph_format.left_indent = Cm(1.27); p.paragraph_format.first_line_indent = Cm(-1.27)
+        texto_con_formato(p, texto)
     else:
         p.paragraph_format.first_line_indent = Cm(1.25)
         texto_con_formato(p, texto, cursiva=cursiva)
     return p
 
 
-def capitulo(doc, md, primero):
+def capitulo(doc, md, primero, referencias=False):
     bloques = re.split(r'\n\s*\n', md.strip())
     pendiente = None   # ('Tabla'|'Figura', número) esperando su título
     for b in bloques:
@@ -290,7 +295,7 @@ def capitulo(doc, md, primero):
             p = doc.add_paragraph(); p.paragraph_format.keep_with_next = True
             texto_con_formato(p, b)
         else:
-            parrafo(doc, b.replace('\n', ' '))
+            parrafo(doc, b.replace('\n', ' '), referencia=referencias)
     return primero
 
 
@@ -309,7 +314,7 @@ def main():
     indice(doc)
     primero = True
     for f in archivos[1:]:
-        primero = capitulo(doc, f.read_text(encoding='utf-8'), primero)
+        primero = capitulo(doc, f.read_text(encoding='utf-8'), primero, referencias='referencias' in f.name)
     SALIDA.parent.mkdir(parents=True, exist_ok=True)
     doc.save(SALIDA)
     print(f'Generado: {SALIDA}')
