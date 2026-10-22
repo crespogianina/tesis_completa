@@ -40,10 +40,6 @@ Fleiss, J. L. (1971). Measuring nominal scale agreement among many raters. *Psyc
 
 Google. (2025). *Gemini API documentation*. https://ai.google.dev/
 
-Google. (2026). *Gemini 1.5 Pro* [Modelo de lenguaje de inteligencia artificial, consulta realizada en enero de 2026]. Google DeepMind. https://ai.google.dev/
-
-> PENDIENTE (Anexo A): la auditoría observa que Gemini 1.5 Pro fue retirado en 2025; corregir la versión o la fecha de la consulta.
-
 Google. (s.f.). *Gemini API additional terms of service*. Recuperado el 22 de octubre de 2026, de https://ai.google.dev/gemini-api/terms
 
 Hernández-Sampieri, R. y Mendoza, C. P. (2018). *Metodología de la investigación: Las rutas cuantitativa, cualitativa y mixta*. McGraw-Hill.

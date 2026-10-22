@@ -43,7 +43,7 @@ En H1 corresponde una aclaración: un sistema que procesa un caso en segundos fr
 
 ### 3.3.1 Composición del corpus
 
-La evaluación utiliza un corpus intencional de 100 casos sintéticos construido por el equipo para cubrir todas las rutas de procesamiento del sistema. Se trata de una muestra no probabilística: su propósito no es representar estadísticamente el tráfico real de una inmobiliaria, sino someter al sistema a las condiciones de entrada que las PyMEs reciben en sus canales digitales, en proporciones que prioricen los casos incompletos o redundantes, que constituyen el principal problema operativo que el sistema busca resolver. La Tabla 3 describe la composición.
+La evaluación utiliza un corpus intencional de 100 casos sintéticos construido por el equipo para cubrir todas las rutas de procesamiento del sistema. Se trata de una muestra no probabilística: su propósito no es representar estadísticamente el tráfico real de una inmobiliaria, sino someter al sistema a las condiciones de entrada que las PyMEs reciben en sus canales digitales, en proporciones que prioricen los casos incompletos o redundantes, que constituyen el principal problema operativo que el sistema busca resolver. La Tabla 3 describe la composición; el corpus completo y sus valores de referencia se reproducen en el Anexo D.
 
 **Tabla 3**
 

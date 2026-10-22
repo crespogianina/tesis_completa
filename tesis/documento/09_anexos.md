@@ -1,17 +1,224 @@
 # Anexos
 
-## Anexo A. Documentación metodológica para la definición heurística del modelo de scoring
+## Anexo A. Definición de los pesos del modelo de scoring
 
-A.1. Objetivo: El presente anexo documenta el procedimiento utilizado para definir las variables y ponderaciones del modelo de calificación de leads (Lead Scoring) implementado en el sistema. Dado que el proyecto se encuentra en fase de Producto Mínimo Viable (MVP), el objetivo fue establecer un modelo base funcional que refleje las prioridades del mercado inmobiliario, prescindiendo en esta instancia de validaciones empíricas directas con agentes comerciales.
+**A.1 Objetivo.** Este anexo documenta cómo se definieron los pesos del modelo de scoring (0,40 para la intención, 0,30 para la urgencia y 0,30 para la completitud) y los umbrales de prioridad. Como el sistema es un Producto Mínimo Viable sin datos históricos de conversión, el objetivo fue contar con un modelo inicial funcional e interpretable, no con un modelo calibrado.
 
-A.2. Enfoque metodológico: Para la parametrización de los pesos relativos correspondientes a las variables de intención (0,40), urgencia (0,30) y *completitud* (0,30), se optó por un análisis heurístico asistido. Este enfoque combinó la revisión de la literatura sobre gestión de relaciones con clientes (CRM) con la síntesis de mejores prácticas del sector inmobiliario mediante el uso de modelos de lenguaje de inteligencia artificial (IA).
+**A.2 Procedimiento.** El equipo definió los pesos en tres pasos:
 
-Es necesario precisar el alcance y las limitaciones de este procedimiento. La síntesis asistida por IA se realizó mediante consultas estructuradas (prompts) al modelo Google Gemini (versión Gemini 1.5 Pro, consultado en enero de 2026), formuladas en idioma español y orientadas a identificar patrones de priorización comercial en el sector inmobiliario. Los prompts solicitaron al modelo sintetizar criterios de calificación de leads en contextos de ventas consultivas inmobiliarias, y las respuestas obtenidas fueron contrastadas con la bibliografía académica citada en la sección 2.7 antes de ser incorporadas como insumo heurístico.
+1. Selección de las variables. A partir de la bibliografía sobre gestión de leads (Chaffey y Ellis-Chadwick, 2019) y de la tipología de modelos de scoring (Wu et al., 2024), el equipo eligió tres variables que pueden obtenerse de una consulta inicial sin información adicional: la intención comercial expresada, la urgencia de la operación y la completitud de los datos de contacto e interés.
+2. Consulta auxiliar a un modelo de lenguaje. El equipo consultó a un modelo de lenguaje de la familia Gemini, en español, sobre criterios habituales de priorización de consultas en ventas inmobiliarias. Las respuestas se usaron solo como orientación para ordenar las variables por importancia y no como fuente de evidencia.
+3. Asignación de los pesos. El equipo asignó el mayor peso a la intención, con el criterio de que una consulta con interés explícito justifica una atención inmediata aun cuando falten datos, y pesos iguales a la urgencia y a la completitud, que refinan la prioridad sin determinarla por sí solas. Los umbrales (0,70 y 0,40) se fijaron para que la prioridad alta exija combinar una intención explícita con datos suficientes para el seguimiento.
 
-Se reconoce que este procedimiento presenta limitaciones de reproducibilidad inherentes: un modelo de lenguaje puede producir respuestas distintas ante el mismo prompt en diferentes sesiones, y sus respuestas no constituyen fuentes verificables de manera independiente. Por este motivo, la síntesis asistida por IA cumplió exclusivamente un rol auxiliar de orientación inicial, siendo la bibliografía académica (Chaffey & Ellis-Chadwick, 2019) la fuente primaria que fundamenta la jerarquización de las variables. La calibración empírica de los pesos mediante datos históricos de conversión queda propuesta como trabajo futuro, tal como se detalla en el Capítulo 7.
+> PENDIENTE (equipo): completar en el paso 2 la herramienta (API o aplicación de chat), la versión del modelo y la fecha real de la consulta. La versión anterior decía «Gemini 1.5 Pro, enero de 2026», pero ese modelo fue retirado en 2025 (observación de la auditoría). Si no hay registro, dejar el paso 2 como está y no agregar datos que no se puedan sostener.
 
-A.3. Procedimiento de definición: El proceso de parametrización se estructuró en las siguientes fases:
+**A.3 Alcance y limitaciones.** Los pesos y los umbrales son parámetros de inicialización definidos por criterio del equipo. No provienen de un consenso de la literatura ni de una validación con agentes comerciales, y la consulta al modelo de lenguaje no es reproducible: el mismo pedido puede producir respuestas distintas en sesiones diferentes. Además, un modelo de la misma familia asigna en el sistema la urgencia y la intención que esos pesos ponderan; por eso los resultados de clasificación del Capítulo 5 no se interpretan como una validación de los pesos (Capítulo 3, sección 3.5). La calibración de los pesos y de los umbrales con datos de conversión reales se propone como trabajo futuro (Capítulo 7).
 
-1. Revisión de estándares de la industria: Se analizaron modelos de calificación de leads estándar documentados en bibliografía especializada en marketing digital y ventas consultivas, identificando la intención de compra y la urgencia temporal como los principales predictores de conversión. 2. Síntesis asistida por IA: Se utilizó el modelo Google Gemini (versión Gemini 1.5 Pro, consultado en enero de 2026) para sintetizar patrones de priorización comercial en el mercado inmobiliario actual. Mediante la formulación de consultas estructuradas en español sobre estrategias de *Real Estate Lead Nurturing*, se obtuvo una síntesis orientativa sobre el comportamiento de los prospectos y las prioridades de atención comercial. Las respuestas del modelo fueron evaluadas críticamente y contrastadas con la bibliografía académica revisada, sin adoptarse como fuente autónoma de validación. Dado que las salidas de modelos de lenguaje no son reproducibles de manera exacta entre sesiones, este paso se considera una herramienta de orientación heurística y no una fuente primaria de evidencia. 3. Asignación heurística de pesos: A partir de la información sintetizada, se definió una matriz de ponderación lógica. Se asignó el peso mayor (40%) a la *intención* explícita por ser el desencadenante principal de la oportunidad, mientras que la *urgencia* y la *completitud* de los datos recibieron pesos equitativos (30% cada una) como factores complementarios necesarios para el avance del ciclo de ventas.
+## Anexo B. Rúbrica de anotación
 
-A.4. Limitaciones y trabajo futuro Se reconoce como limitación metodológica de esta etapa inicial la ausencia de calibración empírica con usuarios finales. Los valores heurísticos establecidos (0,40; 0,30; 0,30) cumplen la función de inicializar el algoritmo en el MVP. Queda propuesto para futuras iteraciones del sistema la validación de estos parámetros mediante entrevistas a agentes inmobiliarios y el ajuste de los mismos a partir del análisis estadístico de conversiones reales (machine learning).
+Esta rúbrica define cómo se determinan los valores de referencia (ground truth) de cada caso del corpus. La aplican el equipo al construir el ground truth, el evaluador del Escenario A y el anotador externo (Capítulo 3, secciones 3.4, 3.5 y 3.8). La versión final se cerró el 21 de octubre de 2026, antes de la ejecución del experimento.
+
+**Tabla B1**
+
+_Reglas para los campos de texto_
+
+| Campo | Qué se registra | Si no está en el mensaje |
+|---|---|---|
+| Nombre | El del formulario; si no hay, el que la persona da en el mensaje | Vacío |
+| Zona | El departamento o barrio de interés; si nombra dos zonas, vale cualquiera de las dos | Vacío |
+| Tipo de operación | Compra, alquiler o venta (la persona quiere vender), cuando el mensaje la expresa o la implica sin ambigüedad. Si duda entre dos, no se registra. En una consulta combinada, lo que pide resolver primero | Vacío (consulta general) |
+| Presupuesto | Monto y moneda. Un rango se registra por su tope. En alquiler, un monto sin moneda es en pesos. «Lucas» equivale a miles de pesos y «verdes», a dólares | Vacío |
+
+**Urgencia.** Se usan los cuatro niveles de la guía de las instrucciones del sistema (Anexo C), con el agregado de la expresión «para este mes» en el nivel máximo. Solo cuentan las expresiones que coinciden con la guía de forma literal; una paráfrasis como «el año que viene» no fija un nivel. Si el mensaje contiene expresiones de más de un nivel, se aplica la de mayor nivel.
+
+**Tabla B2**
+
+_Niveles de urgencia_
+
+| Nivel | Expresiones |
+|---|---|
+| 1,0 | «urgente», «para esta semana», «ya», «lo antes posible», «para este mes» |
+| 0,7 | «en los próximos meses», «estoy buscando activamente» |
+| 0,4 | «estoy viendo opciones», «consultando precios» |
+| 0,1 | «solo por curiosidad», «solo quería saber», o ninguna referencia temporal |
+
+**Intención.** Se aplica la primera condición que se cumple, en el orden de la Tabla B3.
+
+**Tabla B3**
+
+_Niveles de intención_
+
+| Nivel | Condición |
+|---|---|
+| 1,0 | Menciona un presupuesto, pregunta el precio de una propiedad o pide visitarla |
+| 0,7 | Indica el tipo de propiedad y la zona |
+| 0,4 | Indica al menos uno de estos datos: tipo de propiedad, zona u operación |
+| 0,1 | Ninguno de los anteriores |
+
+Preguntar el precio de una propiedad incluye pedir la tasación de la propia, pero no preguntar la comisión. «Consultando precios» es una expresión de urgencia (nivel 0,4) y no cuenta como pregunta de precio: una misma frase no suma en la urgencia y en la intención.
+
+**Completitud, score y prioridad.** La completitud es la proporción de seis campos presentes —nombre, teléfono, email, zona, tipo de operación (salvo consulta general) y presupuesto—, considerando tanto los datos del formulario como los del mensaje. El score es 0,40 × intención + 0,30 × urgencia + 0,30 × completitud, redondeado a dos decimales. La prioridad es alta si el score es mayor o igual a 0,70, media si se ubica entre 0,40 y 0,69, y baja si es menor a 0,40.
+
+**Duplicados.** Un caso es duplicado cuando el mismo contacto reenvía la misma consulta, aunque cambie el formato del teléfono, agregue un email, use otro canal o reformule el texto. La etiqueta proviene de la construcción del corpus y no del mecanismo evaluado (Capítulo 3, sección 3.3.1).
+
+## Anexo C. Material para la reproducción del estudio
+
+**C.1 Repositorio.** El código fuente completo del sistema y del experimento se organiza en un repositorio con la siguiente estructura:
+
+- `tesis/n8n/workflows/`: definición de los nueve workflows en el formato de exportación de n8n.
+- `tesis/db/`: esquema de la base de datos y migraciones.
+- `tesis/scripts/`: arranque del entorno (`levantar.ps1`), generación del corpus (`generar_corpus.py`), envío de los casos del Escenario B (`run_experiment.py`), consolidación de los resultados (`consolidar_planilla.py`), análisis estadístico (`analisis_estadistico.py`) y cálculo del tamaño muestral (`tamano_muestral.py`).
+- `tesis/corpus/`: corpus, ground truth, planilla del evaluador y submuestra del anotador externo, con el resumen SHA-256 de cada archivo.
+- `tesis/tests/`: pruebas automatizadas de la lógica de los workflows (sección 4.9).
+- `lead-flow-pro/` y `marketflow-admin-hub/`: formulario web y panel de administración.
+
+> PENDIENTE (decisión del equipo): el repositorio es privado. Para que el estudio sea reproducible por un tercero hay dos opciones: hacerlo público y citar su dirección aquí, o entregar una copia como material digital junto con la tesis. En cualquiera de los dos casos, citar la versión exacta (commit) usada en el experimento.
+
+**C.2 Instrucciones del modelo de lenguaje.** WF-2 envía a Gemini el mensaje del cliente junto con las siguientes instrucciones, que se reproducen sin cambios. En la segunda llamada (sección 4.4), el último bloque de reglas se reemplaza por esta línea: `IMPORTANT: Previous attempt failed validation. Ensure urgencia and intencion are exactly one of 0.1, 0.4, 0.7 or 1.0, tipo_operacion is one of: compra|alquiler|venta|consulta_general.`
+
+```
+You are a data extraction assistant for a real estate CRM in Argentina.
+
+Your ONLY task is to extract structured information from the user message.
+
+Rules:
+- Respond ONLY with a valid JSON object. No markdown, no backticks, no explanation.
+- All field values must be in Spanish.
+- If a field cannot be inferred, use null — never invent data.
+- urgencia and intencion must be exactly one of these four values: 0.1, 0.4, 0.7 or 1.0 (pick the closest level of the classification guide; never use any other number).
+
+Required JSON schema:
+{
+  "nombre":          "string or null — full name if mentioned",
+  "telefono":        "string or null — phone number if mentioned",
+  "email":           "string or null — email if mentioned",
+  "zona_interes":    "string or null — city or neighborhood",
+  "tipo_operacion":  "compra | alquiler | venta | consulta_general",
+  "tipo_propiedad":  "departamento | casa | local | terreno | cochera | otro",
+  "presupuesto":     "string or null — amount with currency if mentioned",
+  "urgencia":        0.1 | 0.4 | 0.7 | 1.0 — 1.0 = needs it today, 0.1 = just browsing,
+  "intencion":       0.1 | 0.4 | 0.7 | 1.0 — 1.0 = ready to buy/rent, 0.1 = vague inquiry,
+  "resumen":         "string — one sentence summary of the inquiry in Spanish"
+}
+
+Classification guide for urgencia:
+  1.0 → 'necesito urgente', 'para esta semana', 'ya', 'lo antes posible'
+  0.7 → 'en los próximos meses', 'estoy buscando activamente'
+  0.4 → 'estoy viendo opciones', 'consultando precios'
+  0.1 → 'curiosidad', 'solo quería saber', vague question
+
+Classification guide for intencion:
+  1.0 → asks for price, wants to visit, mentions budget explicitly
+  0.7 → clear property type and zone, asks for available options
+  0.4 → has some preferences but no urgency
+  0.1 → very generic, no specific property interest
+
+
+Your ONLY task is to extract structured information from the user message.
+Rules:
+- Respond ONLY with a valid JSON object. No markdown, no backticks, no explanation.
+- Do NOT wrap the JSON in any key like "output", "result", or "data".
+- The response must start with { and end with }. Nothing before, nothing after.
+- All field values must be in Spanish.
+- If a field cannot be inferred, use null — never invent data.
+- urgencia and intencion must be exactly one of these four values: 0.1, 0.4, 0.7 or 1.0 (pick the closest level of the classification guide; never use any other number).
+```
+
+**C.3 Entorno de ejecución.** El experimento se ejecutó con n8n 2.12.2 y PostgreSQL 15.19, en contenedores Docker. WF-2 utilizó el modelo `gemini-3.5-flash` en los dos intentos, con temperatura 0,1 y un límite de 4096 tokens de salida. El script de arranque registra estos datos y un resumen SHA-256 de los workflows y de la base en el archivo `experimento/entorno.txt` antes de cada corrida.
+
+> PENDIENTE: al cerrar el experimento, agregar el commit y la huella SHA-256 de la versión usada, y las fechas de cada tanda del Escenario B.
+
+**C.4 Cálculo del tamaño muestral.** La Tabla 4 del Capítulo 3 se calculó con el script `tamano_muestral.py`, que aplica la fórmula de Connor (1987) para la prueba de McNemar con α = 0,05 bilateral y potencia 0,80, y obtiene la diferencia mínima detectable con 90 casos resolviendo la misma fórmula para δ. Para los escenarios con errores independientes entre A y B, la proporción de pares discordantes se calcula como ψ = p_A (1 − p_B) + p_B (1 − p_A).
+
+**Tabla C1**
+
+_Salida del cálculo del tamaño muestral_
+
+| ψ | n (δ = 10 pp) | n (δ = 15 pp) | n (δ = 20 pp) | Diferencia mínima detectable con n = 90 |
+|---|---|---|---|---|
+| 0,20 | 155 | 68 | 37 | 13,0 pp |
+| 0,30 | 234 | 103 | 57 | 16,0 pp |
+| 0,40 | 312 | 138 | 77 | 18,4 pp |
+
+**Tabla C2**
+
+_Casos necesarios con errores independientes entre escenarios_
+
+| p_A | p_B | ψ | n |
+|---|---|---|---|
+| 0,65 | 0,85 | 0,395 | 76 |
+| 0,70 | 0,85 | 0,360 | 124 |
+| 0,70 | 0,90 | 0,340 | 65 |
+
+_Nota._ δ = p_B − p_A. Elaboración propia con `tamano_muestral.py`.
+
+**C.5 Consulta de los resultados del Escenario B.** Después de cada corrida, la siguiente consulta extrae de la base de datos los valores que alimentan el análisis.
+
+```
+-- Resultados del Escenario B (automatizado) listos para la planilla compartida.
+-- Uso: docker exec -i tesis_postgres psql -U $POSTGRES_USER -d $POSTGRES_DB -A -F',' --csv \
+--        -f - < scripts/resultados_escenario_b.sql > resultados_db_B.csv
+-- Se une con resultados_B.csv (run_experiment.py) por lead_id en scripts/consolidar_planilla.py.
+--
+-- Atribución de errores (H4): workflow_errors no siempre sabe a qué lead corresponde un error
+-- (el Error Trigger de n8n no lo trae). Como los casos se envían de a uno (Cap. 3, 3.7), un error sin
+-- lead_id se asigna al caso cuya ventana lo contiene: desde su recepción hasta la recepción del caso
+-- siguiente (el último caso, hasta 10 minutos después). Errores de clasificación = WF-1, WF-2, WF-3;
+-- de notificación = WF-4, WF-5 (ocurren después de que la prioridad quedó guardada).
+WITH ventanas AS (
+  SELECT id, fecha_creacion AS desde,
+         COALESCE(LEAD(fecha_creacion) OVER (ORDER BY fecha_creacion, id),
+                  fecha_creacion + INTERVAL '10 minutes') AS hasta
+  FROM leads
+),
+errores AS (
+  SELECT v.id AS lead_id,
+         COUNT(*) FILTER (WHERE e.workflow_name ~ '^WF-[123] ')  AS errores_clasificacion,
+         COUNT(*) FILTER (WHERE e.workflow_name ~ '^WF-[45] ')   AS errores_notificacion
+  FROM ventanas v
+  JOIN workflow_errors e
+    ON e.lead_id = v.id
+    OR (e.lead_id IS NULL AND e.created_at >= v.desde AND e.created_at < v.hasta)
+  GROUP BY v.id
+)
+SELECT l.id AS lead_id,
+       l.fecha_creacion,
+       l.telefono_cliente, l.email_cliente, l.nombre_cliente,
+       l.canal, l.estado, l.intencion, l.urgencia, l.completitud, l.score, l.prioridad,
+       l.zona_interes, l.tipo_operacion, l.tipo_propiedad, l.presupuesto,
+       -- Monto y moneda por separado: el presupuesto es correcto si coinciden los dos (Cap. 3, 3.4)
+       l.presupuesto_monto, l.presupuesto_moneda,
+       l.resumen_ia,
+       -- t1 = evento 'ia_procesado' de WF-2 (prioridad persistida). No se usa fecha_actualizacion:
+       -- WF-3, WF-4 y WF-8 la vuelven a modificar después de clasificar.
+       EXTRACT(EPOCH FROM ((SELECT MIN(e.created_at) FROM lead_events e
+                            WHERE e.lead_id = l.id AND e.tipo_evento = 'ia_procesado')
+                           - l.fecha_creacion)) AS seg_hasta_clasificar,
+       (SELECT COUNT(*) FROM lead_events e WHERE e.lead_id = l.id AND e.tipo_evento = 'duplicado_detectado') AS n_duplicados_detectados,
+       -- Intento de WF-2 que clasificó el caso: 1 = primer modelo, 2 = reintento con el modelo de respaldo
+       -- (los modelos de cada intento quedan en experimento/entorno.txt). Vacío si no llegó a clasificarse.
+       (SELECT substring(e.descripcion FROM 'Intento: (\d)')::int FROM lead_events e
+         WHERE e.lead_id = l.id AND e.tipo_evento = 'ia_procesado' ORDER BY e.created_at LIMIT 1) AS intento_ia,
+       -- Componentes de H4 (Cap. 3, 3.4)
+       EXISTS (SELECT 1 FROM lead_events e WHERE e.lead_id = l.id AND e.tipo_evento = 'seguimiento_programado') AS seguimiento_programado,
+       EXISTS (SELECT 1 FROM lead_events e WHERE e.lead_id = l.id AND e.tipo_evento = 'revision_manual_requerida') AS revision_manual,
+       COALESCE(er.errores_clasificacion, 0) AS errores_clasificacion,
+       COALESCE(er.errores_notificacion, 0)  AS errores_notificacion,
+       -- flujo_completo_B: clasificado, con seguimiento programado, sin revisión manual y sin errores de
+       -- clasificación. La variante _estricto también exige cero errores de notificación.
+       -- Usar la que el equipo fijó en 3.4 antes de la corrida.
+       (l.prioridad IS NOT NULL
+        AND EXISTS (SELECT 1 FROM lead_events e WHERE e.lead_id = l.id AND e.tipo_evento = 'seguimiento_programado')
+        AND NOT EXISTS (SELECT 1 FROM lead_events e WHERE e.lead_id = l.id AND e.tipo_evento = 'revision_manual_requerida')
+        AND COALESCE(er.errores_clasificacion, 0) = 0)::int AS flujo_completo_B,
+       (l.prioridad IS NOT NULL
+        AND EXISTS (SELECT 1 FROM lead_events e WHERE e.lead_id = l.id AND e.tipo_evento = 'seguimiento_programado')
+        AND NOT EXISTS (SELECT 1 FROM lead_events e WHERE e.lead_id = l.id AND e.tipo_evento = 'revision_manual_requerida')
+        AND COALESCE(er.errores_clasificacion, 0) = 0
+        AND COALESCE(er.errores_notificacion, 0) = 0)::int AS flujo_completo_B_estricto
+FROM leads l
+LEFT JOIN errores er ON er.lead_id = l.id
+ORDER BY l.fecha_creacion;
+-- Duplicados: no crean fila en leads. Cada duplicado detectado suma 1 en n_duplicados_detectados del
+-- caso original; para H4 un duplicado detectado cuenta como completado (estado final esperado).
+```

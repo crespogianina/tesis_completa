@@ -188,9 +188,12 @@ def rotulo(doc, tipo, numero, titulo):
     p = doc.add_paragraph(); p.paragraph_format.keep_with_next = True
     p.paragraph_format.space_before = Pt(12); p.paragraph_format.space_after = Pt(0)
     fuente(p.add_run(f'{tipo} '), negrita=True)
-    r = campo(p, f'SEQ {tipo} \\* ARABIC'); fuente(r, negrita=True)
-    # el valor visible del campo es el número del .md (Word lo recalcula al actualizar)
-    r._r.findall(qn('w:t'))[-1].text = numero
+    if numero.isdigit():
+        r = campo(p, f'SEQ {tipo} \\* ARABIC'); fuente(r, negrita=True)
+        # el valor visible del campo es el número del .md (Word lo recalcula al actualizar)
+        r._r.findall(qn('w:t'))[-1].text = numero
+    else:   # tablas de anexos (B1, D2...): numeración propia, fuera del índice de tablas
+        fuente(p.add_run(numero), negrita=True)
     # el título va en el mismo párrafo, tras un salto de línea: así el índice de tablas y figuras lo incluye
     p.paragraph_format.space_after = Pt(6)
     if titulo:
@@ -198,8 +201,24 @@ def rotulo(doc, tipo, numero, titulo):
         texto_con_formato(p, titulo, cursiva=True)
 
 
+def bloque_codigo(doc, texto):
+    """Texto literal (prompts, SQL): Courier, sin sangría ni justificado, con fondo gris."""
+    for linea in texto.split('\n'):
+        p = doc.add_paragraph()
+        pf = p.paragraph_format
+        pf.line_spacing = 1.0; pf.space_after = Pt(0); pf.left_indent = Cm(0.5)
+        sombra = OxmlElement('w:shd')
+        sombra.set(qn('w:val'), 'clear'); sombra.set(qn('w:color'), 'auto'); sombra.set(qn('w:fill'), 'F2F2F2')
+        p._p.get_or_add_pPr().append(sombra)
+        r = fuente(p.add_run(linea or ' '), 8.5)
+        r.font.name = 'Courier New'
+        r._element.rPr.rFonts.set(qn('w:hAnsi'), 'Courier New')
+    doc.paragraphs[-1].paragraph_format.space_after = Pt(10)
+
+
 def tabla(doc, filas):
     n = max(len(f) for f in filas)
+    tam = 8 if len(filas) > 30 else 10   # las tablas largas de los anexos, más chicas
     filas = [f + [''] * (n - len(f)) for f in filas]
     t = doc.add_table(rows=len(filas), cols=n)
     t.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -219,7 +238,7 @@ def tabla(doc, filas):
         for j, txt in enumerate(f):
             c = t.cell(i, j); p = c.paragraphs[0]
             p.paragraph_format.line_spacing = 1.0; p.paragraph_format.space_after = Pt(2)
-            texto_con_formato(p, txt, tam=10, negrita=(i == 0))
+            texto_con_formato(p, txt, tam=tam, negrita=(i == 0))
             if i == 0:
                 borde_inferior(c, 'top'); borde_inferior(c, 'bottom')
             if i == len(filas) - 1: borde_inferior(c, 'bottom')
@@ -254,6 +273,11 @@ def parrafo(doc, texto, cursiva=False, nota=False, referencia=False):
 
 
 def capitulo(doc, md, primero, referencias=False):
+    # Los bloques ``` pueden tener líneas vacías: se apartan antes de dividir en párrafos
+    codigos = []
+    def apartar(m):
+        codigos.append(m.group(1)); return f'@@CODIGO{len(codigos) - 1}@@'
+    md = re.sub(r'```[^\n]*\n(.*?)\n```', apartar, md, flags=re.S)
     bloques = re.split(r'\n\s*\n', md.strip())
     pendiente = None   # ('Tabla'|'Figura', número) esperando su título
     for b in bloques:
@@ -261,7 +285,9 @@ def capitulo(doc, md, primero, referencias=False):
         lineas = [l for l in b.split('\n') if not l.startswith('>')]
         if not lineas: continue
         b = '\n'.join(lineas)
-        m = re.fullmatch(r'\*\*(Tabla|Figura) (\d+)\*\*', b)
+        m = re.fullmatch(r'@@CODIGO(\d+)@@', b)
+        if m: bloque_codigo(doc, codigos[int(m.group(1))]); continue
+        m = re.fullmatch(r'\*\*(Tabla|Figura) ([A-Z]?\d+)\*\*', b)
         if m: pendiente = (m.group(1), m.group(2)); continue
         if pendiente and re.fullmatch(r'_[^_]+_|\*[^*]+\*', b):
             rotulo(doc, pendiente[0], pendiente[1], b[1:-1]); pendiente = None; continue
