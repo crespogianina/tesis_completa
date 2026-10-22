@@ -1,0 +1,19 @@
+# Resumen
+
+En el marco de la transformación digital, el sector inmobiliario ha incorporado canales de captación que incrementan significativamente el volumen de consultas y contactos comerciales. Portales especializados, redes sociales, formularios web y aplicaciones de mensajería instantánea concentran hoy gran parte de la interacción inicial entre potenciales clientes y organizaciones inmobiliarias. No obstante, el aumento del volumen de leads no siempre se encuentra acompañado por mecanismos de procesamiento, validación, priorización y seguimiento acordes con esa nueva dinámica operativa.
+
+El presente trabajo final propone el diseño e implementación de un sistema automatizado para la gestión integral del ciclo de vida de leads inmobiliarios. La solución propuesta contempla la recepción del contacto, la validación sintáctica y semántica de la información, la extracción de entidades desde texto libre mediante inteligencia artificial, la cualificación del lead a través de un modelo de scoring basado en reglas, la persistencia del historial de eventos y la ejecución de acciones automáticas de seguimiento y notificación.
+
+La arquitectura propuesta adopta un enfoque orientado a eventos y utiliza n8n como motor de orquestación de workflows, PostgreSQL como sistema de persistencia y la API de Google Gemini como componente de procesamiento de lenguaje natural. Asimismo, el sistema incorpora mecanismos de detección de duplicados, registro de trazabilidad y desacoplamiento funcional entre etapas de ingesta, análisis, clasificación y seguimiento.
+
+Desde el punto de vista metodológico, la investigación se inscribe en un enfoque aplicado, con diseño descriptivo-explicativo y componente cuasi experimental, evaluado sobre casos de prueba controlados. Se definen indicadores de tiempo de respuesta, precisión de extracción, precisión de clasificación, eficiencia operativa y detección de duplicados. A fin de preservar el rigor académico, el documento diferencia claramente entre los resultados efectivamente observables en la implementación piloto y las métricas que deberán completarse con evidencia empírica final proveniente de los logs del sistema y de la base de datos.
+
+El trabajo permite establecer la factibilidad técnica y metodológica de integrar automatización e inteligencia artificial en la gestión comercial inmobiliaria, y propone una solución replicable para pequeñas y medianas organizaciones. Los resultados cuantitativos finales serán consolidados en etapas posteriores mediante la ejecución completa del sistema bajo condiciones experimentales controladas.
+
+Palabras clave: leads inmobiliarios; automatización; inteligencia artificial; n8n; procesamiento de lenguaje natural; lead scoring; workflows.
+
+**Abstract**
+
+In the context of digital transformation, real estate organizations face an increasing volume of commercial inquiries generated through multiple digital channels, without always having mechanisms adequate for their processing, qualification, and follow-up. This paper proposes the design and implementation of an automated system for the comprehensive management of real estate leads, incorporating syntactic and semantic validation, entity extraction from unstructured text using artificial intelligence, rule-based lead scoring, and automated follow-up workflows. The proposed architecture uses n8n as an orchestration engine, PostgreSQL as a persistence system, and the Google Gemini API as a natural language processing component. A quasi-experimental comparative methodology is defined, based on 100 synthetic test cases processed under both a manual and an automated scenario. The technical feasibility of the architecture has been verified through individual integration tests, and the complete experimental evaluation remains pending for the final stage of the project.
+
+Keywords: real estate leads; automation; artificial intelligence; n8n; natural language processing; lead scoring; workflows.

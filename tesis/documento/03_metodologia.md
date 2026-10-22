@@ -1,0 +1,238 @@
+# Capítulo 3. Marco metodológico
+
+Este capítulo define cómo se evalúa el sistema propuesto: el tipo de estudio, las hipótesis, el corpus de casos, la operacionalización de las variables, los instrumentos, el procedimiento de ejecución y el plan de análisis estadístico. Todos los procedimientos de análisis se fijaron antes de ejecutar el experimento; cualquier desvío respecto de lo aquí establecido se registra durante la ejecución y se informa en el Capítulo 5.
+
+## 3.1 Tipo, enfoque y diseño de la investigación
+
+La investigación es de tipo aplicado, ya que su objetivo es diseñar, implementar y evaluar un sistema tecnológico orientado a un problema operativo concreto: la gestión de leads en PyMEs inmobiliarias (Hernández-Sampieri y Mendoza, 2018). Adopta un enfoque cuantitativo, porque el desempeño se mide mediante indicadores numéricos definidos de antemano (Creswell y Creswell, 2018), y un alcance descriptivo-comparativo: describe el desempeño del sistema y lo compara con un proceso manual equivalente, sin pretender explicar los mecanismos causales del desempeño comercial.
+
+El diseño es cuasi-experimental de medidas repetidas sobre un corpus controlado (Campbell y Stanley, 1963; Shadish et al., 2002). Cada uno de los 100 casos del corpus se procesa en dos condiciones: el Escenario A, gestión manual, y el Escenario B, procesamiento automatizado con el sistema. La unidad de análisis es el caso, y cada caso actúa como su propio control. El diseño es cuasi-experimental y no experimental porque la condición no se asigna aleatoriamente a unidades distintas —todas las unidades pasan por ambas condiciones— y porque el escenario manual es ejecutado por una persona cuyas características no se controlan experimentalmente.
+
+La consecuencia metodológica central de este diseño es que las dos observaciones de un mismo caso no son independientes: un mensaje ambiguo tiende a ser difícil en ambos escenarios. Por ese motivo, todas las comparaciones entre escenarios se realizan con procedimientos para datos pareados (sección 3.9), y el tamaño muestral se evalúa con fórmulas para diseños pareados (sección 3.3.2).
+
+## 3.2 Hipótesis de investigación
+
+Hipótesis general (HG). La implementación de un sistema automatizado de gestión de leads inmobiliarios mejora el desempeño del proceso en comparación con un procedimiento manual equivalente, en términos de tiempo de respuesta, precisión en el procesamiento de la información y eficiencia operativa.
+
+Cada hipótesis específica combina una meta absoluta para el Escenario B —un umbral de desempeño que el sistema debe alcanzar— y, cuando la comparación es informativa, una comparación pareada con el Escenario A. Las metas fueron fijadas por el equipo antes del experimento como umbrales de desempeño operativo aceptable para un Producto Mínimo Viable; no provienen de un estándar publicado y se interpretan como criterios de aceptación del prototipo.
+
+- H1 (tiempo de respuesta). La reducción relativa del tiempo de respuesta por caso del Escenario B respecto del A tiene una mediana de al menos 60 % (H1a), y los tiempos del Escenario B son menores que los del A (H1b).
+- H2 (precisión de extracción). La proporción de campos correctamente extraídos en el Escenario B es de al menos 85 % (H2a) y es mayor que la del Escenario A (H2b).
+- H3 (precisión de clasificación). La proporción de casos con prioridad correctamente asignada en el Escenario B es de al menos 80 % (H3a) y es mayor que la del Escenario A (H3b).
+- H4 (eficiencia operativa). Al menos 70 % de los casos procesados en el Escenario B completan el flujo sin intervención humana.
+- H5 (detección de duplicados). El Escenario B identifica al menos 90 % de los casos duplicados del corpus. Como indicador complementario, se informa la proporción de casos no duplicados marcados erróneamente como duplicados.
+Dos hipótesis se reformularon respecto de la versión anterior del trabajo. H4 comparaba el nivel de automatización entre escenarios; como el escenario manual tiene, por definición, cero tareas automatizadas, esa formulación no podía ser refutada por ningún dato. Se la reemplaza por un indicador del Escenario B con umbral absoluto, que sí puede no cumplirse si fallan la API de lenguaje, el parser de salida o algún workflow. H5 se evalúa contra un umbral absoluto porque el subgrupo de duplicados (n = 10) no tiene poder suficiente para una comparación entre escenarios (sección 3.3.2); el desempeño del Escenario A en duplicados se informa de forma descriptiva.
+
+En H1 corresponde una aclaración: un sistema que procesa un caso en segundos frente a un operador que lo hace en minutos hace esperable, por construcción, que H1b se cumpla. El aporte de H1 no está en demostrar que existe una diferencia, sino en estimar su magnitud con su intervalo de confianza; por eso el criterio de decisión se apoya en H1a. La Tabla 2 resume las hipótesis, las metas y los casos sobre los que se evalúa cada una.
+
+**Tabla 2**
+
+*Hipótesis específicas, metas y casos evaluados*
+
+| Hipótesis | Indicador del Escenario B | Meta | Casos (n) | Comparación con A |
+|---|---|---|---|---|
+| H1 | Mediana de la reducción relativa del tiempo por caso | ≥ 60 % | 90 | Pareada (Wilcoxon) |
+| H2 | Campos correctos / campos evaluados | ≥ 85 % | 90 (540 campos) | Pareada (Wilcoxon por caso) |
+| H3 | Casos con prioridad correcta / casos | ≥ 80 % | 90 | Pareada (McNemar) |
+| H4 | Casos completados sin intervención / casos | ≥ 70 % | 100 | No aplica |
+| H5 | Duplicados detectados / duplicados | ≥ 90 % | 10 (+ 90 para falsos positivos) | Descriptiva |
+
+*Nota.* H1 a H3 se evalúan sobre los 90 casos no duplicados, porque en el Escenario B un caso duplicado detectado no llega a la etapa de extracción. Los procedimientos estadísticos se detallan en la sección 3.9.
+
+## 3.3 Corpus de casos y tamaño muestral
+
+### 3.3.1 Composición del corpus
+
+La evaluación utiliza un corpus intencional de 100 casos sintéticos construido por el equipo para cubrir todas las rutas de procesamiento del sistema. Se trata de una muestra no probabilística: su propósito no es representar estadísticamente el tráfico real de una inmobiliaria, sino someter al sistema a las condiciones de entrada que las PyMEs reciben en sus canales digitales, en proporciones que prioricen los casos incompletos o redundantes, que constituyen el principal problema operativo que el sistema busca resolver. La Tabla 3 describe la composición.
+
+**Tabla 3**
+
+*Composición del corpus de casos sintéticos*
+
+| Categoría | n | Descripción | Función en la evaluación |
+|---|---|---|---|
+| Completos | 30 | Mensajes con todas las entidades clave explícitas (nombre, tipo de operación, zona o presupuesto, urgencia). | Validar la ruta ideal de extracción y de puntuación. |
+| Parciales | 40 | Mensajes con intención comercial y uno o más datos ausentes (p. ej., «Hola, me interesa la casa de Godoy Cruz, ¿qué precio tiene?»). | Verificar scores intermedios y la activación del seguimiento. |
+| Ambiguos | 20 | Textos largos, con errores ortográficos, consultas combinadas o lenguaje muy informal. | Exigir la comprensión semántica del modelo ante la informalidad del canal. |
+| Duplicados | 10 | Reenvíos de la consulta de un caso original del corpus por el mismo contacto. | Evaluar el mecanismo de detección de duplicados. |
+
+*Nota.* Cada caso duplicado identifica su caso original en la columna grupo_duplicado del corpus. [VERIFICAR con el corpus: qué variaciones incluyen los 10 duplicados (formato de teléfono, mayúsculas, tildes, puntuación, agregado de email, reformulación del texto)].
+
+La etiqueta de duplicado proviene de la construcción del corpus y no del mecanismo evaluado: un caso es duplicado cuando el mismo contacto reenvía la misma consulta, con independencia de que el sistema lo reconozca. De este modo, si el corpus incluye variaciones que el mecanismo no contempla, la falla se registra como resultado y no queda oculta por la definición.
+
+### 3.3.2 Tamaño muestral
+
+El tamaño del corpus (n = 100) se fijó por factibilidad —el tiempo de procesamiento manual y la cuota de la API de lenguaje— y no a partir de un análisis de potencia previo. Lo que sigue verifica, con fórmulas para diseños pareados, qué diferencias puede detectar el estudio con ese tamaño y con qué precisión estima cada indicador, de modo que el alcance de las conclusiones quede delimitado antes de conocer los resultados.
+
+Para las comparaciones de proporciones pareadas (H3 y, a nivel de campo, H2) se utiliza la fórmula de Connor (1987) para la prueba de McNemar:
+
+n = [ z₁₋α/₂ · √ψ + z₁₋β · √(ψ − δ²) ]² / δ²
+
+donde ψ es la proporción esperada de pares discordantes (casos en los que un escenario acierta y el otro no), δ es la diferencia entre las proporciones de acierto de ambos escenarios, α = 0,05 bilateral (z = 1,96) y la potencia es 0,80 (z = 0,84). El requerimiento depende más de ψ que de las proporciones en sí, y ψ no se conoce antes del experimento. Por eso la Tabla 4 presenta el tamaño necesario para un rango de valores plausibles.
+
+**Tabla 4**
+
+*Casos pareados necesarios para detectar una diferencia δ con potencia 0,80 (Connor, 1987)*
+
+| Proporción de pares discordantes (ψ) | δ = 10 pp | δ = 15 pp | δ = 20 pp | Diferencia mínima detectable con n = 90 |
+|---|---|---|---|---|
+| 0,20 | 155 | 68 | 37 | 13,0 pp |
+| 0,30 | 234 | 103 | 57 | 16,0 pp |
+| 0,40 | 312 | 138 | 77 | 18,4 pp |
+
+*Nota.* α = 0,05 bilateral. Valores calculados por el equipo con la fórmula de Connor (1987); el cálculo se incluye en el Anexo C. Como referencia, si la precisión manual fuera 65 % y la automatizada 85 %, con errores independientes entre escenarios (ψ = 0,395), bastarían 76 casos; si fueran 70 % y 85 % (ψ = 0,36), harían falta 124.
+
+Con los 90 casos no duplicados, el estudio puede detectar diferencias entre escenarios de entre 13 y 18 puntos porcentuales, según la discordancia observada. Diferencias menores pueden existir y no ser detectadas: un resultado no significativo en H2b o H3b no se interpretará como evidencia de que ambos escenarios son equivalentes. Para H1 el tamaño no es una restricción, porque la diferencia esperada entre un procesamiento automatizado y uno manual es de órdenes de magnitud.
+
+Para las metas absolutas, la limitación es la precisión de la estimación. Con n = 90 y una precisión observada de 80 %, el intervalo de confianza del 95 % de Wilson es [70,6 %; 87,0 %]; con 85 %, es [76,8 %; 91,4 %]. En términos del criterio de decisión de la sección 3.9, para que H3a quede respaldada la precisión de clasificación observada debe ser de al menos 80 casos correctos sobre 90 (88,9 %), y para H4, de al menos 79 casos sobre 100.
+
+El subgrupo de duplicados es el caso extremo. Con 10 casos, una detección perfecta (10 de 10) produce un intervalo de Wilson de [72,2 %; 100 %], y 9 de 10 produce [59,6 %; 98,2 %]. Ningún resultado posible permite afirmar con el 95 % de confianza que la sensibilidad supera el 90 %. Por eso se declara de antemano que H5 tiene carácter descriptivo: el resultado puede ser compatible con la meta, pero no confirmarla. Lo mismo vale para los análisis por categoría (20 casos ambiguos, 30 completos, 40 parciales), que se informan como exploratorios.
+
+## 3.4 Variables y operacionalización
+
+La variable independiente es el escenario de procesamiento (A: manual; B: automatizado), una variable intrasujeto: cada caso se observa en ambos niveles. Las variables dependientes se definen a continuación.
+
+Tiempo de respuesta inicial. Es el intervalo entre la disponibilidad del caso (t₀) y el registro de su prioridad (t₁), en segundos. En el Escenario A, t₀ es el momento en que el evaluador abre el caso y t₁ el momento en que registra la prioridad en la planilla. En el Escenario B, t₀ es la recepción del lead en el webhook de ingesta y t₁ la persistencia de la prioridad en PostgreSQL. La variable mide el tiempo de procesamiento, no el tiempo de espera en cola: en una inmobiliaria real, un lead puede esperar horas antes de que alguien lo lea, y ese tiempo no se incluye. La omisión favorece al escenario manual, por lo que la reducción estimada es conservadora.
+
+Precisión de extracción. Para cada caso se evalúan seis campos: nombre, zona de interés, tipo de operación, presupuesto, urgencia e intención. Un campo es correcto cuando coincide con el ground truth según las reglas del Anexo B: comparación sin distinguir mayúsculas ni tildes, equivalencia de zonas («Godoy Cruz» equivale a «Godoy Cruz, Mendoza»), mismo monto y moneda en el presupuesto, y registro correcto de la ausencia cuando el dato no está en el mensaje. Urgencia e intención se evalúan sobre una escala de cuatro niveles (0,1; 0,4; 0,7; 1,0), la misma que el prompt del sistema define como guía de clasificación; el valor continuo que devuelve el modelo se asigna al nivel más cercano. El indicador es la proporción de campos correctos sobre los campos evaluados.
+
+Precisión de clasificación. Un caso está correctamente clasificado cuando la prioridad asignada (alta, media o baja) coincide con la del ground truth. La prioridad de referencia se obtiene aplicando la regla del sistema —Score = 0,40 · intención + 0,30 · urgencia + 0,30 · completitud, con umbrales 0,70 y 0,40— a los valores de referencia de cada componente. En consecuencia, H3 mide si el sistema clasifica conforme a la regla definida, no si esa regla predice la conversión comercial, cuestión que requiere datos de conversión reales y se plantea como trabajo futuro (Capítulo 7).
+
+Completitud. Es la proporción de seis campos de contacto e interés presentes en el lead: nombre, teléfono, email, zona de interés, tipo de operación (salvo «consulta general») y presupuesto, tal como la calcula el workflow WF-2. En el ground truth, los anotadores la determinan a partir del mensaje y de los datos del formulario; en el Escenario B, el sistema la calcula a partir de su propia extracción. Por lo tanto, un error de extracción puede propagarse a la prioridad, y H2 y H3 no son independientes. Esa dependencia se declara y se analiza descomponiendo los errores de clasificación según el componente que los origina (sección 3.9).
+
+Eficiencia operativa. Un caso se completa sin intervención humana cuando alcanza el estado final esperado —clasificado con seguimiento programado, o registrado como duplicado— sin errores registrados en la tabla workflow_errors, sin reejecuciones manuales y sin derivación a revisión manual. El reintento automático del parser ante una salida inválida no se considera intervención, pero se registra para cada caso.
+
+Detección de duplicados. Se mide la sensibilidad (duplicados marcados como tales sobre los 10 duplicados del corpus) y la tasa de falsos positivos (casos no duplicados marcados como duplicados sobre los 90 restantes). En el Escenario A, el evaluador decide si un caso es duplicado consultando sus propios registros previos, como lo haría un operador en la práctica.
+
+**Tabla 5**
+
+*Operacionalización de las variables del estudio*
+
+| Variable | Tipo | Indicador | Fórmula | Unidad | Meta |
+|---|---|---|---|---|---|
+| Escenario de procesamiento | Independiente (intrasujeto) | Manual (A) / automatizado (B) | — | Nominal | — |
+| Tiempo de respuesta inicial | Dependiente | Reducción relativa por caso | rᵢ = 1 − t_Bᵢ / t_Aᵢ; se informa la mediana | Proporción; tiempos en segundos | Mediana ≥ 60 % |
+| Precisión de extracción | Dependiente | Campos correctos | Campos correctos / campos evaluados | Porcentaje | ≥ 85 % |
+| Precisión de clasificación | Dependiente | Casos con prioridad correcta | Casos correctos / casos | Porcentaje | ≥ 80 % |
+| Eficiencia operativa | Dependiente | Casos completados sin intervención | Casos sin intervención / casos | Porcentaje | ≥ 70 % |
+| Detección de duplicados | Dependiente | Sensibilidad y falsos positivos | Detectados / duplicados; falsos positivos / no duplicados | Porcentaje | Sensibilidad ≥ 90 % |
+
+*Nota.* La denominación «precisión de clasificación» se utiliza de forma uniforme en todo el documento. El indicador de eficiencia operativa reemplaza al cociente «tareas automatizadas / total» de la versión anterior (sección 3.2).
+
+## 3.5 Construcción del ground truth y control de sesgos
+
+El ground truth fue construido por el equipo antes de la ejecución de las pruebas. Para cada caso se definieron, de forma explícita y documentada, los valores esperados de los seis campos, la completitud, la condición de duplicado y la prioridad resultante. Los valores de urgencia e intención se asignaron por consenso entre los tres integrantes, con la escala de cuatro niveles y los criterios del Anexo B. Antes de la primera ejecución se registra el resumen criptográfico SHA-256 del archivo del corpus y del ground truth; cualquier modificación posterior sería detectable.
+
+Que el ground truth sea obra del mismo equipo que desarrolló el sistema introduce un riesgo de sesgo de confirmación: los criterios de anotación y los del sistema pueden coincidir por provenir de las mismas personas y no por ser correctos. Se adoptan tres medidas para acotarlo:
+
+- Acuerdo con un anotador externo. Una persona ajena al equipo anota de forma independiente una submuestra aleatoria de 30 casos (seleccionados con semilla fija), sin acceso al ground truth, y se calcula el coeficiente kappa de Cohen (1960) para la prioridad y para urgencia e intención. El ground truth no se modifica en función de ese resultado; el acuerdo se informa como medida de su confiabilidad. [COMPLETAR: nombre y perfil del anotador externo, o eliminar esta medida y declararlo en 3.11 si no se consigue].
+- Evaluación ciega del escenario. La corrección de los campos de texto libre (nombre, zona, presupuesto) requiere juicio. Para que ese juicio no dependa del escenario, las salidas de A y B se reúnen en una misma planilla, con la columna de escenario oculta y las filas en orden aleatorio, y se evalúan contra el ground truth con las reglas del Anexo B.
+- Evaluador manual externo. El Escenario A lo ejecuta una persona que no participó en la construcción del corpus ni del ground truth (sección 3.8).
+Existe además una circularidad que debe declararse. Los pesos del modelo de scoring se definieron con asistencia de un modelo de la familia Gemini (Anexo A), y un modelo de la misma familia produce en el sistema los valores de intención y urgencia que esos pesos ponderan. Por ello, los pesos se tratan como parámetros de inicialización definidos por criterio del equipo, sujetos a calibración posterior con datos reales, y H3 no se interpreta como validación de esos pesos. Por otra parte, el ground truth de urgencia e intención utiliza la misma escala de cuatro niveles que el prompt del sistema. Esto es deliberado —el sistema se evalúa contra su especificación—, pero implica que H2 mide, para esos dos campos, la conformidad con la especificación y no el acuerdo con un criterio comercial independiente.
+
+## 3.6 Técnicas e instrumentos de recolección de datos
+
+Los datos provienen de registros generados automáticamente por los instrumentos de cada escenario, sin estimaciones. La Tabla 6 resume los instrumentos.
+
+**Tabla 6**
+
+*Instrumentos de recolección de datos por escenario*
+
+| Instrumento | Escenario | Datos que registra |
+|---|---|---|
+| Planilla de registro manual con marcas de tiempo automáticas por fila | A | t₀ y t₁, campos extraídos, urgencia e intención, prioridad asignada, marca de duplicado, observaciones. |
+| Script de envío (scripts/run_experiment.py) | B | Envío de cada caso al webhook de ingesta, código HTTP, latencia, hora de envío, resultado del procesamiento y tiempo hasta su finalización. |
+| Base de datos PostgreSQL (tablas leads, lead_events y workflow_errors) y consulta scripts/resultados_escenario_b.sql | B | Valores extraídos, completitud, score, prioridad, marcas temporales, eventos de duplicado y errores de ejecución. |
+| Registro de ejecuciones de n8n | B | Estado de cada ejecución y reintentos del parser de salida. |
+| Planilla consolidada y script de análisis (scripts/analisis_estadistico.py) | A y B | Indicadores, pruebas estadísticas e intervalos de confianza de la sección 3.9. |
+
+*Nota.* Los scripts y la consulta SQL se incluyen en el Anexo C.
+
+Para que el Escenario B sea reproducible, se registran antes de la ejecución: la versión de n8n, el identificador del commit del repositorio con los workflows utilizados, los identificadores de los modelos de Gemini, fijados explícitamente en los nodos de WF-2 (models/gemini-3.8-flash para la extracción y models/gemini-3.5-flash como respaldo), la temperatura (0,1), el límite de tokens de salida (4096), la política de reintento (descrita a continuación) y la fecha de ejecución. La política de reintento tiene dos niveles. Ante un error de la API —por ejemplo, saturación del servicio o límite de cuota—, n8n repite la misma llamada, hasta cinco intentos con cinco segundos entre ellos. Si la llamada sigue fallando, o si la salida no supera la validación, se hace una segunda llamada al modelo de respaldo con instrucciones reforzadas, que recuerdan los valores admitidos para cada campo. Si esa segunda llamada también falla, el caso se deriva a revisión manual: nunca se clasifica con valores por defecto. El script de arranque (scripts/levantar.ps1) registra estos datos en experimento/entorno.txt antes de cada corrida.
+
+## 3.7 Procedimiento
+
+La ejecución sigue estos pasos:
+
+- Congelamiento. Se fijan la versión de los workflows (commit), el corpus y el ground truth (resumen SHA-256) y la configuración del modelo descrita en 3.6.
+- Orden de presentación. Se genera un orden aleatorio de los 100 casos con semilla fija, restringido a que cada duplicado aparezca después de su caso original. Ambos escenarios usan el mismo orden.
+- Escenario A. El evaluador procesa los casos según el protocolo de la sección 3.8.
+- Escenario B. Se realizan tres corridas completas del corpus. Antes de cada corrida la base de datos se recrea desde cero, para que los leads de una corrida no se detecten como duplicados en la siguiente. Los casos se envían en secuencia: cada caso se envía cuando el anterior terminó su procesamiento —el sistema programó su seguimiento, lo derivó a revisión manual o lo registró como duplicado—, con una pausa adicional de 2 segundos y una espera máxima de 5 minutos por caso. Un caso que no termina en ese plazo, o que registra un error de workflow sin terminar, se cuenta como fallido, con el tratamiento que se describe al final de esta sección. Durante las corridas el envío de emails se simula: el sistema programa y registra cada seguimiento, pero no envía correos a las direcciones ficticias del corpus. La primera corrida es la corrida principal para H1 a H5; la segunda y la tercera se usan solo para medir la estabilidad del sistema.
+- Consolidación y evaluación. Los resultados de ambos escenarios se vuelcan a la planilla consolidada y los campos de texto libre se evalúan de forma ciega (sección 3.5).
+- Análisis. Se ejecuta el script de análisis con el plan de la sección 3.9.
+No se excluye ningún caso del análisis. Si en el Escenario B un caso falla —error HTTP, tiempo de espera agotado o error de un workflow—, se cuenta como incorrecto en H2 y H3, como no completado en H4, y para H1 se le asigna t_B = t_A: un caso que el sistema no resuelve debe resolverlo una persona, por lo que no aporta reducción de tiempo. Cualquier desvío del procedimiento se anota en una bitácora de ejecución y se informa en el Capítulo 5.
+
+## 3.8 Protocolo del escenario manual
+
+El Escenario A lo ejecuta una persona ajena a la construcción del corpus y del ground truth, preferentemente con experiencia comercial en el sector inmobiliario [COMPLETAR: perfil del evaluador]. En la versión anterior del trabajo, el evaluador era un integrante del equipo, lo que resultaba inconsistente con la condición de desconocer el ground truth, ya que los tres integrantes participaron en su construcción.
+
+Antes de comenzar, el evaluador lee la rúbrica del Anexo B —la escala de urgencia e intención, los campos que componen la completitud, la fórmula de score y los umbrales de prioridad— y practica con cinco casos que no forman parte del corpus, con devolución sobre sus respuestas. Durante el experimento no recibe devolución ni tiene acceso al ground truth ni a las salidas del Escenario B.
+
+Para cada caso, el evaluador lee el mensaje, registra los seis campos, asigna urgencia e intención con la escala de cuatro niveles, determina la completitud, calcula el score, asigna la prioridad y decide si el caso es un duplicado consultando sus registros anteriores. Los casos se procesan en el orden definido en 3.7 y en sesiones de hasta 25 casos, con pausas entre sesiones, para limitar el efecto de la fatiga. La planilla registra la marca de tiempo al abrir cada caso y al registrar su prioridad, con resolución de un segundo. Los tiempos del Escenario B se registran en milisegundos, pero todos los tiempos se informan en segundos: la diferencia esperada entre escenarios es de órdenes de magnitud, por lo que la resolución inferior del registro manual no afecta la comparación.
+
+## 3.9 Plan de análisis estadístico
+
+El análisis se realiza con un script en Python (bibliotecas NumPy y SciPy) incluido en el Anexo C. Se usa un nivel de significación α = 0,05 bilateral e intervalos de confianza del 95 %. Los intervalos por bootstrap se calculan con 10.000 remuestreos de casos y una semilla fija (Efron y Tibshirani, 1993). La Tabla 7 resume el procedimiento para cada hipótesis.
+
+**Tabla 7**
+
+*Procedimientos de estimación y contraste por hipótesis*
+
+| Hipótesis | Estimación e intervalo | Contraste entre escenarios |
+|---|---|---|
+| H1 | Mediana de la reducción relativa por caso, con intervalo bootstrap percentil. Se informan además la mediana y el rango intercuartílico de los tiempos de cada escenario. | Prueba de rangos con signo de Wilcoxon sobre t_A − t_B; tamaño del efecto: correlación biserial de rangos. |
+| H2 | Proporción de campos correctos en B, con intervalo bootstrap remuestreando casos. | Prueba de Wilcoxon sobre la diferencia de exactitud por caso (B − A). Por campo: McNemar mid-p con ajuste de Holm (exploratorio). |
+| H3 | Proporción de casos correctos en B con intervalo de Wilson; diferencia B − A con intervalo de Newcombe para datos pareados. | Prueba de McNemar mid-p. Matrices de confusión 3 × 3 para cada escenario. |
+| H4 | Proporción de casos completados sin intervención en B, con intervalo de Wilson. | No aplica. |
+| H5 | Sensibilidad y tasa de falsos positivos en A y B, con intervalo de Wilson. | No aplica (descriptivo). |
+
+*Nota.* Todos los procedimientos se fijaron antes de la ejecución. Los contrastes de H1b, H2b y H3b se ajustan por comparaciones múltiples con el método de Holm.
+
+Tiempo de respuesta (H1). Los tiempos de procesamiento manual suelen tener distribuciones asimétricas, con algunos casos mucho más largos que el resto, por lo que se informan medianas y no medias. La comparación usa la prueba de rangos con signo de Wilcoxon (1945) sobre las diferencias por caso, con el tratamiento de Pratt (1959) para diferencias nulas, y el tamaño del efecto se expresa como la correlación biserial de rangos para muestras pareadas (Kerby, 2014).
+
+Precisión de extracción (H2). Los seis campos de un mismo caso no son observaciones independientes: un mensaje confuso afecta a varios campos a la vez. Por eso no se aplica una prueba de McNemar sobre los 540 campos agrupados, que supondría independencia entre ellos. La exactitud se resume por caso (proporción de sus campos correctos), la comparación usa la prueba de Wilcoxon sobre esas exactitudes pareadas, y el intervalo de la proporción global se obtiene por bootstrap remuestreando casos completos. El análisis por campo, en el que cada prueba sí compara 90 casos independientes, se informa como exploratorio.
+
+Precisión de clasificación (H3). Para proporciones pareadas corresponde la prueba de McNemar (1947), que se apoya exclusivamente en los pares discordantes. Se utiliza su versión mid-p, que mantiene el nivel de significación nominal y es menos conservadora que la versión exacta condicional (Fagerland et al., 2013). La proporción de B se estima con el intervalo de Wilson (1927), adecuado para una proporción aislada, y la diferencia entre escenarios con el intervalo híbrido de Newcombe (1998) para datos pareados, en la formulación de Fagerland et al. (2014). Este procedimiento reemplaza al criterio de la versión anterior, que aplicaba el intervalo de Wilson a la diferencia entre proporciones: el intervalo de Wilson corresponde a una proporción, no a una diferencia.
+
+Eficiencia operativa y duplicados (H4 y H5). Se estiman proporciones con el intervalo de Wilson y no se contrastan contra el Escenario A, por las razones expuestas en 3.2.
+
+Comparaciones múltiples. Los tres contrastes comparativos (H1b, H2b y H3b) se ajustan con el procedimiento de Holm (1979), que controla la probabilidad de cometer al menos un falso positivo entre ellos.
+
+Criterio de decisión. Para cada hipótesis se asigna uno de tres niveles, definidos en la Tabla 8. El criterio reemplaza la doble enunciación de la versión anterior (secciones 3.2 y 3.7) y es el único que se aplica en el Capítulo 5.
+
+**Tabla 8**
+
+*Criterio de decisión para las hipótesis específicas*
+
+| Nivel | Condición |
+|---|---|
+| Respaldada | La estimación alcanza la meta, el límite inferior del intervalo del 95 % también la alcanza y, en H1 a H3, el contraste con el Escenario A es significativo tras el ajuste de Holm y en la dirección postulada. |
+| Compatible con la meta | La estimación alcanza la meta, pero no se cumple alguna de las demás condiciones (se informa cuál). Indica que los datos son coherentes con la meta, pero no tienen precisión suficiente para confirmarla. |
+| No respaldada | La estimación no alcanza la meta. |
+
+*Nota.* Por el tamaño del subgrupo, H5 puede alcanzar como máximo el nivel «compatible con la meta» (sección 3.3.2); esta limitación se declara antes de conocer los resultados.
+
+Análisis secundarios. Se informan como exploratorios, sin carácter confirmatorio:
+
+- Precisión de clasificación por categoría de caso (completos, parciales y ambiguos), con intervalos de Wilson.
+- Estabilidad del Escenario B entre las tres corridas: proporción de casos con la misma prioridad en las tres, coeficiente kappa de Fleiss (1971) tomando las corridas como evaluadores, y desvío estándar del score por caso. Este análisis mide el riesgo de variabilidad de salidas del modelo de lenguaje identificado en la sección 2.5.
+- Descomposición de los errores de clasificación de B: para cada caso mal clasificado se recalcula la prioridad sustituyendo, de a uno, la intención, la urgencia y la completitud por su valor de referencia, a fin de identificar qué componente originó el error.
+- Acuerdo entre el ground truth y el anotador externo (kappa de Cohen), si se realiza la medida de la sección 3.5.
+
+## 3.10 Consideraciones éticas
+
+El corpus es íntegramente sintético: los nombres, teléfonos, direcciones de correo y mensajes son ficticios, por lo que el experimento no trata datos personales de terceros ni envía datos reales a la API de lenguaje. La única persona que participa en el experimento es el evaluador del Escenario A, que lo hace de forma voluntaria y conociendo su propósito; los tiempos registrados miden el procesamiento de los casos y no se usan para evaluar su desempeño individual.
+
+## 3.11 Limitaciones y amenazas a la validez
+
+Las amenazas se organizan según la tipología de Shadish et al. (2002).
+
+Validez interna. El Escenario A lo ejecuta una sola persona: su velocidad y su criterio determinan los resultados del escenario manual, que no representan a «los procesos manuales» en general. El orden aleatorio y las sesiones acotadas mitigan los efectos de fatiga y de aprendizaje, pero no los eliminan. En el Escenario B, los errores de configuración se controlan congelando versiones antes de la ejecución, y la variabilidad del modelo de lenguaje se mide con las tres corridas.
+
+Validez de constructo. El tiempo de respuesta mide procesamiento y no espera en cola, lo que subestima la ventaja del sistema en condiciones reales. El ground truth fue construido por el equipo; el congelamiento, el acuerdo con un anotador externo y la evaluación ciega acotan el sesgo, pero no lo eliminan. H3 mide la conformidad con la regla de scoring, no su valor comercial. H2 y H3 no son independientes, porque la completitud se calcula a partir de la extracción. Urgencia e intención se evalúan con la misma escala que el prompt del sistema.
+
+Validez de conclusión estadística. Con 90 casos pareados, el estudio detecta diferencias entre escenarios desde 13 a 18 puntos porcentuales; diferencias menores pueden pasar inadvertidas. Los subgrupos por categoría y el de duplicados (n = 10) son demasiado pequeños para conclusiones inferenciales. El ajuste por comparaciones múltiples se aplica solo a los tres contrastes confirmatorios.
+
+Validez externa. Los resultados corresponden a un corpus sintético, a una versión y fecha determinadas del modelo de lenguaje y a un único evaluador manual. No son transferibles a tráfico real, a otros modelos ni a otros operadores sin una nueva evaluación.
+
+Estas limitaciones no invalidan el diseño, pero acotan el alcance de las conclusiones: el estudio puede establecer si el prototipo alcanza sus criterios de aceptación sobre un corpus controlado y estimar la magnitud de su ventaja sobre un procesamiento manual equivalente, pero no su impacto comercial en una inmobiliaria real.
