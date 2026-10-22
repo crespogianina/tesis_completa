@@ -1,21 +1,23 @@
 # Capítulo 7. Recomendaciones y trabajo futuro
 
-A partir del desarrollo realizado y de las limitaciones identificadas, se proponen las siguientes líneas de mejora y continuidad, organizadas según su horizonte temporal de implementación.
+A partir del desarrollo realizado y de las limitaciones identificadas, se proponen las siguientes líneas de mejora y continuidad, organizadas según su horizonte temporal.
 
-**Corto plazo (0–6 meses)**
+## 7.1 Corto plazo (0 a 6 meses)
 
-- Completar la evaluación cuantitativa final con datos obtenidos de ejecuciones controladas sobre la totalidad de los 100 casos de prueba, calculando las métricas definidas en la matriz de operacionalización y contrastando formalmente las hipótesis planteadas.
-- Finalizar la configuración de los workflows de seguimiento automatizado y notificación, completando así el flujo end-to-end del sistema tal como fue diseñado.
-- Incorporar un panel de administración o visualización que permita al equipo comercial consultar el estado, historial y métricas de cada lead en tiempo real.
+- **Condiciones para un uso con datos reales.** Antes de procesar consultas de clientes reales, el sistema debe informar a cada persona qué datos se recogen y que se procesan mediante un servicio con infraestructura en el exterior, obtener su consentimiento, formalizar la transferencia internacional con el proveedor y utilizar la modalidad paga de la API, conforme a lo analizado en la sección 4.8.
+- **Seguridad del punto de entrada público.** Ubicar el webhook del formulario detrás de un servicio con limitación de tasa y protección contra envíos automatizados, y cifrar la comunicación con el panel (sección 4.7).
+- **Componentes del score en el panel.** Mostrar por separado la intención, la urgencia y la completitud de cada lead, para que el equipo pueda auditar la prioridad asignada.
+- **Canal de WhatsApp productivo.** Reemplazar el entorno de prueba de Twilio por un número de WhatsApp Business aprobado y alojar el sistema en un servidor con dirección estable, en lugar del túnel utilizado durante el desarrollo.
 
-**Mediano plazo (6–18 meses)**
+## 7.2 Mediano plazo (6 a 18 meses)
 
-- Integrar fuentes de entrada reales adicionales, como WhatsApp Business API, formularios públicos de portales inmobiliarios argentinos (Zonaprop, Argenprop, MercadoLibre Inmuebles) y redes sociales, a fin de validar el sistema bajo condiciones de dato real.
-- Evolucionar el modelo de scoring hacia enfoques híbridos que combinen las reglas explícitas actuales con evidencia histórica de conversión, una vez que el sistema acumule volúmenes suficientes de datos operativos etiquetados.
-- Agregar mecanismos de autenticación robusta, rate limiting, cifrado de datos sensibles y auditoría de accesos para fortalecer la seguridad en un eventual despliegue productivo, en cumplimiento con la Ley N.º 25.326.
+- **Evaluación con datos reales.** Implementar el sistema en una inmobiliaria y medir su efecto sobre indicadores comerciales —tiempo hasta el primer contacto, tasa de contacto efectivo y conversión—, que este trabajo no pudo medir con un corpus sintético.
+- **Calibración del scoring.** Con un historial de leads y su resultado comercial, calibrar los pesos y los umbrales del modelo, y evaluar un modelo híbrido que combine las reglas actuales con un componente predictivo (Wu et al., 2024).
+- **Detección de reformulaciones.** Incorporar una medida de similitud semántica entre consultas recientes del mismo contacto, para reconocer como duplicados las reformulaciones que hoy se registran como leads nuevos (sección 4.6).
+- **Nuevas fuentes de entrada.** Integrar los formularios de portales inmobiliarios argentinos y otras redes sociales.
 
-**Largo plazo (más de 18 meses)**
+## 7.3 Largo plazo (más de 18 meses)
 
-- Desplegar la solución en infraestructura cloud (preferentemente mediante contenedores Docker orquestados con Kubernetes o servicios equivalentes de bajo costo) para analizar el comportamiento del sistema bajo carga real y evaluar su tolerancia a fallos en condiciones productivas.
-- Ampliar el alcance de la propuesta hacia otros sectores de servicios donde la captación digital de oportunidades tenga características similares al sector inmobiliario, como seguros, turismo o servicios financieros para PyMEs.
-- Publicar los resultados cuantitativos definitivos en un formato académico o técnico que permita la replicabilidad de la experiencia y contribuya al estado del arte en automatización de gestión comercial para PyMEs latinoamericanas.
+- **Escalabilidad.** Evaluar el modo de ejecución de n8n con colas y varios procesos de trabajo, o la migración de las etapas más demandadas a una arquitectura orientada a eventos, para volúmenes superiores a los de una PyME.
+- **Otros sectores.** Adaptar la propuesta a sectores de servicios con una dinámica de captación similar, como seguros, turismo o servicios financieros para PyMEs.
+- **Difusión.** Publicar el corpus, el ground truth y los resultados para que la evaluación pueda replicarse y compararse con otros modelos de lenguaje.

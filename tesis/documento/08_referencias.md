@@ -1,8 +1,6 @@
 # Referencias bibliográficas
 
 > Formato APA 7.ª edición. DOI verificados en Crossref el 22/10/2026. Orden alfabético por primer autor.
-> PENDIENTE (Cap. 1): InsideSales.com (2018) tiene el año mal (el estudio es de 2007, Oldroyd con InsideSales);
-> Naous et al. (2022) no existe en Crossref ni en la revista: hay que sacarla junto con la frase del Cap. 1 que la cita.
 
 Brown, T. B., Mann, B., Ryder, N., Subbiah, M., Kaplan, J., Dhariwal, P., Neelakantan, A., Shyam, P., Sastry, G., Askell, A., Agarwal, S., Herbert-Voss, A., Krueger, G., Henighan, T., Child, R., Ramesh, A., Ziegler, D. M., Wu, J., Winter, C., … Amodei, D. (2020). Language models are few-shot learners. *Advances in Neural Information Processing Systems, 33*, 1877–1901.
 
@@ -54,8 +52,6 @@ Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scand
 
 HubSpot. (s.f.). *Lead scoring software*. Recuperado el 22 de octubre de 2026, de https://www.hubspot.com/products/lead-scoring
 
-InsideSales.com. (2018). *The lead response management study* [Informe sectorial]. InsideSales.com Research. https://www.insidesales.com/lead-response-management-study/
-
 Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Madotto, A. y Fung, P. (2023). Survey of hallucination in natural language generation. *ACM Computing Surveys, 55*(12), 1–38. https://doi.org/10.1145/3571730
 
 Kerby, D. S. (2014). The simple difference formula: An approach to teaching nonparametric correlation. *Comprehensive Psychology, 3*. https://doi.org/10.2466/11.IT.3.1
@@ -69,8 +65,6 @@ Make. (s.f.). *AI automation*. Recuperado el 22 de octubre de 2026, de https://w
 McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika, 12*(2), 153–157. https://doi.org/10.1007/BF02295996
 
 n8n GmbH. (2025). *n8n documentation*. https://docs.n8n.io/
-
-Naous, D., Gröger, C. y Schwarz, J. (2022). Lead management and lead qualification: A systematic literature review. *Journal of Business & Industrial Marketing, 37*(11), 2232–2255. https://doi.org/10.1108/JBIM-08-2021-0411
 
 Newcombe, R. G. (1998). Improved confidence intervals for the difference between binomial proportions based on paired data. *Statistics in Medicine, 17*(22), 2635–2650. https://doi.org/10.1002/(SICI)1097-0258(19981130)17:22<2635::AID-SIM954>3.0.CO;2-C
 
@@ -98,7 +92,7 @@ Shadish, W. R., Cook, T. D. y Campbell, D. T. (2002). *Experimental and quasi-ex
 
 Wang, R. Y. y Strong, D. M. (1996). Beyond accuracy: What data quality means to data consumers. *Journal of Management Information Systems, 12*(4), 5–33. https://doi.org/10.1080/07421222.1996.11518099
 
-We Are Social y Meltwater. (2024). *Digital 2024: Global overview report*. https://wearesocial.com/global-digital-report
+We Are Social y Meltwater. (2024). *Digital 2024: Global overview report*. DataReportal. https://datareportal.com/reports/digital-2024-global-overview-report
 
 Weske, M. (2019). *Business process management: Concepts, languages, architectures* (3.ª ed.). Springer.
 
