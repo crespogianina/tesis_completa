@@ -267,7 +267,9 @@ def main():
 
     # H5 — detección de duplicados (sensibilidad) y falsos positivos
     print('H5 · Detección de duplicados')
-    for esc in ('A', 'B'):
+    if not dups:   # análisis parcial (p. ej., una tanda sin duplicados todavía): H5 queda sin evaluar
+        print('  Sin casos duplicados en la planilla: H5 no se evalúa.')
+    for esc in ('A', 'B') if dups else ():
         tp = sum(int(f[f'dup_{esc}']) for f in dups)
         fp = sum(int(f[f'dup_{esc}']) for f in orig)
         s_lo, s_hi = wilson(tp, len(dups))
@@ -282,7 +284,7 @@ def main():
     claves = ['H1', 'H2', 'H3']
     adj = dict(zip(claves, holm([pvals[k] for k in claves])))
     print('Decisión (criterio de la sección 3.9)')
-    for k in ['H1', 'H2', 'H3', 'H4', 'H5']:
+    for k in [k for k in ['H1', 'H2', 'H3', 'H4', 'H5'] if k in resultados]:
         est, lo, hi, direccion = resultados[k]
         contraste = (adj[k] < ALFA and direccion) if k in adj else True
         extra = f'  p_Holm = {adj[k]:.2g}' if k in adj else ''
