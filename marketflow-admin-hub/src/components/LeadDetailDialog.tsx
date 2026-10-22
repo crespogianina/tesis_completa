@@ -28,7 +28,7 @@ import { ESTADOS_EDITABLES, type Lead } from "@/lib/leads-data";
 import type { Agent } from "@/lib/api-agents";
 import { intentBadgeClass } from "@/lib/lead-ui";
 import { AgentPickerDialog } from "@/components/AgentPickerDialog";
-import { assignLead, fetchLeadDetail, updateLead, ESTADO_TO_STATUS, type LeadDetalle } from "@/lib/api-leads";
+import { assignLead, fetchLeadDetail, updateLead, ESTADO_TO_STATUS, type ApiLead, type LeadDetalle } from "@/lib/api-leads";
 import { SesionVencidaError, useSesion } from "@/lib/auth";
 
 interface Props {
@@ -215,6 +215,8 @@ export function LeadDetailDialog({ lead, open, onOpenChange, onChanged }: Props)
             </div>
           )}
 
+          {detalle && <ComponentesScore lead={detalle.lead} />}
+
           <Separator />
 
           {/* Asignación */}
@@ -365,6 +367,76 @@ function Row({ icon, label, value }: { icon: React.ReactNode; label: string; val
         <span className="text-muted-foreground">{label}</span>
         <span className="truncate text-right font-medium">{value}</span>
       </div>
+    </div>
+  );
+}
+
+// Pesos y umbrales del modelo de scoring (WF-2; tesis, sección 2.7). Si cambian allá, cambiarlos acá.
+const PESOS = { intencion: 0.4, urgencia: 0.3, completitud: 0.3 } as const;
+const dec = (n: number) =>
+  n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const numero = (v: string | null | undefined) => {
+  const n = v == null || v === "" ? NaN : Number(v);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** Desglose del score: muestra por qué el lead quedó en su prioridad, con los valores que usó WF-2. */
+function ComponentesScore({ lead }: { lead: ApiLead }) {
+  const filas = [
+    {
+      nombre: "Intención",
+      ayuda: "interés comercial explícito",
+      valor: numero(lead.intencion),
+      peso: PESOS.intencion,
+    },
+    {
+      nombre: "Urgencia",
+      ayuda: "cuándo necesita la operación",
+      valor: numero(lead.urgencia),
+      peso: PESOS.urgencia,
+    },
+    {
+      nombre: "Completitud",
+      ayuda: "datos de contacto e interés presentes",
+      valor: numero(lead.completitud),
+      peso: PESOS.completitud,
+    },
+  ];
+  // Leads sin procesar por la IA (revisión manual) o anteriores a la columna completitud: no hay desglose.
+  if (filas.some((f) => f.valor == null)) return null;
+  const score = numero(lead.score);
+  return (
+    <div className="rounded-md border p-3 text-sm">
+      <p className="mb-2 text-xs font-medium text-muted-foreground">Por qué esta prioridad</p>
+      <table className="w-full tabular-nums">
+        <thead>
+          <tr className="text-xs text-muted-foreground">
+            <th className="text-left font-normal">Componente</th>
+            <th className="text-right font-normal">Valor</th>
+            <th className="text-right font-normal">Peso</th>
+            <th className="text-right font-normal">Aporte</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map((f) => (
+            <tr key={f.nombre}>
+              <td>
+                {f.nombre} <span className="text-xs text-muted-foreground">({f.ayuda})</span>
+              </td>
+              <td className="text-right">{dec(f.valor!)}</td>
+              <td className="text-right">× {dec(f.peso)}</td>
+              <td className="text-right">{dec(f.valor! * f.peso)}</td>
+            </tr>
+          ))}
+          <tr className="border-t font-medium">
+            <td colSpan={3}>Score</td>
+            <td className="text-right">{score != null ? dec(score) : "—"}</td>
+          </tr>
+        </tbody>
+      </table>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Prioridad alta con score ≥ 0,70; media entre 0,40 y 0,69; baja por debajo de 0,40.
+      </p>
     </div>
   );
 }

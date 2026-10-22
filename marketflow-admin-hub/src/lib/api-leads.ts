@@ -16,6 +16,8 @@ export interface ApiLead {
   presupuesto: string | null;
   urgencia: string | null;
   intencion: string | null;
+  /** Solo en el detalle (WF-7): proporción de los seis campos presentes, la que usó WF-2 en el score. */
+  completitud?: string | null;
   score: string | null;
   prioridad: string | null;
   resumen_ia: string | null;
