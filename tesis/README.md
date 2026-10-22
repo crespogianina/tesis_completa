@@ -25,8 +25,9 @@ Frontends: [`lead-flow-pro`](../lead-flow-pro) (landing con formulario) y [`mark
 
 Prioridad: **alta** con score ≥ 0,70 · **media** entre 0,40 y 0,69 · **baja** por debajo de 0,40.
 
-**Modelos de IA:** `models/gemini-3.8-flash`, con `models/gemini-3.5-flash` como respaldo si el primero
-falla o está saturado. Si fallan los dos, el lead pasa a `revision_manual` y se avisa por Discord: nunca se
+**Modelos de IA:** WF-2 usa `models/gemini-3.5-flash` en los dos intentos (el segundo es el respaldo si el
+primero falla); se dejó de usar `gemini-3.8-flash` porque el 22/10/2026 estaba saturado (HTTP 503) y mezclaba
+modelos en el experimento. WF-WA sigue con `gemini-3.8-flash` y `gemini-3.5-flash` de respaldo. Si fallan los dos, el lead pasa a `revision_manual` y se avisa por Discord: nunca se
 clasifica con valores inventados.
 
 **Estados del lead:** los automáticos son `nuevo`, `en_seguimiento` y `revision_manual`. Los que marca el agente

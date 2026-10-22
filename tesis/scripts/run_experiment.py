@@ -11,13 +11,20 @@ workflow_errors y no termina en 20 s, como error_workflow; en los dos casos se p
 cuenta como fallido en el análisis). WF-1 responde igual a un lead nuevo y a un duplicado, por eso se consulta
 la base y no la respuesta.
 
+Corrida en tandas (cuota gratuita de Gemini): si un lead va a revisión manual porque Gemini devolvió error
+(cuota agotada o saturación), no es una decisión del sistema: se borra ese lead, el caso no se registra y la
+tanda se corta. Después se repite el mismo comando: los casos que ya están en el CSV de salida se saltean y
+se sigue desde el pendiente. Entre tandas no hay que limpiar la base (los duplicados del corpus necesitan
+que su original siga cargado).
+
 CSV de entrada (UTF-8, con encabezado):
   id,categoria,nombre,email,telefono,mensaje,canal,grupo_duplicado
   categoria: completo | parcial | ambiguo | duplicado
 Uso:
   python scripts/run_experiment.py corpus.csv resultados_B.csv \
-      [--url http://localhost:5679/webhook/leads/ingest] [--timeout 300] [--pausa 2]
+      [--url http://localhost:5679/webhook/leads/ingest] [--timeout 300] [--pausa 2] [--max N]
 --pausa: segundos extra entre el fin de un caso y el envío del siguiente.
+--max: casos como máximo en esta tanda.
 Requiere Docker con el contenedor de PostgreSQL corriendo (lee POSTGRES_USER y POSTGRES_DB de .env).
 Luego extraer lo que quedó en la DB con scripts/resultados_escenario_b.sql.
 """
@@ -31,6 +38,7 @@ ap.add_argument('corpus'); ap.add_argument('salida')
 ap.add_argument('--url', default='http://localhost:5679/webhook/leads/ingest')
 ap.add_argument('--timeout', type=float, default=300.0, help='espera máxima por caso, en segundos')
 ap.add_argument('--pausa', type=float, default=2.0)
+ap.add_argument('--max', type=int, default=0, help='casos como máximo en esta tanda (0: todos los pendientes)')
 ap.add_argument('--contenedor', default='tesis_postgres')
 a = ap.parse_args()
 
@@ -68,6 +76,11 @@ def estado(m):
         f'(SELECT COUNT(*) FROM workflow_errors WHERE id > {m[2]})')
     if dup and not lead:
         return dup, 'duplicado', int(errores)
+    # Revisión manual porque Gemini no respondió (cuota, saturación): no es una decisión del sistema.
+    if lead and evento == 'revision_manual_requerida' and sql(
+            f"SELECT COUNT(*) FROM lead_events WHERE lead_id = {lead} AND tipo_evento = '{evento}' "
+            f"AND descripcion LIKE '%Error de Gemini%'") != ['0']:
+        return lead, 'sin_gemini', int(errores)
     if lead and evento:
         return lead, ('revision_manual' if evento == 'revision_manual_requerida' else 'clasificado'), int(errores)
     return lead, '', int(errores)
@@ -79,9 +92,18 @@ marcas()   # falla acá, antes de enviar nada, si la base no responde
 
 campos = ['id', 'categoria', 'enviado_utc', 'http_status', 'latencia_ms', 'respuesta',
           'lead_id', 'resultado', 'espera_seg', 'errores_workflow']
-with open(a.salida, 'w', newline='', encoding='utf-8') as out:
-    w = csv.DictWriter(out, fieldnames=campos); w.writeheader()
-    for i, c in enumerate(casos, 1):
+salida = pathlib.Path(a.salida)
+hechos = set()
+if salida.exists() and salida.stat().st_size:
+    with open(salida, newline='', encoding='utf-8') as f:
+        hechos = {r['id'] for r in csv.DictReader(f)}
+pendientes = [c for c in casos if c['id'] not in hechos]
+if a.max: pendientes = pendientes[:a.max]
+print(f'{len(hechos)} casos ya registrados; esta tanda: {len(pendientes)} de {len(casos) - len(hechos)} pendientes')
+with open(salida, 'a', newline='', encoding='utf-8') as out:
+    w = csv.DictWriter(out, fieldnames=campos)
+    if not hechos: w.writeheader()
+    for i, c in enumerate(pendientes, 1):
         body = {k: (c.get(k) or '') for k in ('nombre', 'email', 'telefono', 'mensaje')}
         body['canal'] = c.get('canal') or 'web'
         req = urllib.request.Request(a.url, data=json.dumps(body).encode(),
@@ -108,12 +130,19 @@ with open(a.salida, 'w', newline='', encoding='utf-8') as out:
             if t_error and time.time() - t_error > 20:
                 resultado = 'error_workflow'; break
             time.sleep(1)
+        if resultado == 'sin_gemini':
+            sql(f'DELETE FROM leads WHERE id = {lead} RETURNING id')
+            print(f'[{i}/{len(pendientes)}] caso {c["id"]}: Gemini no respondió (cuota agotada o saturación). '
+                  f'Se borró el lead {lead} y el caso queda pendiente.\n'
+                  f'Fin de la tanda: {len(hechos) + i - 1} de {len(casos)} casos registrados. '
+                  'Repetí el mismo comando cuando se renueve la cuota.')
+            break
         resultado = resultado or 'sin_terminar'
         w.writerow({'id': c['id'], 'categoria': c.get('categoria', ''), 'enviado_utc': ts,
                     'http_status': status, 'latencia_ms': latencia, 'respuesta': resp[:300],
                     'lead_id': lead, 'resultado': resultado, 'espera_seg': round(time.time() - t0, 1),
                     'errores_workflow': errores}); out.flush()
-        print(f'[{i}/{len(casos)}] caso {c["id"]} -> HTTP {status}, {resultado}'
+        print(f'[{i}/{len(pendientes)}] caso {c["id"]} -> HTTP {status}, {resultado}'
               f'{f" (lead {lead})" if lead else ""}, {time.time() - t0:.1f} s'
               f'{f", {errores} error(es) en workflow_errors" if errores else ""}')
-        if i < len(casos): time.sleep(a.pausa)
+        if i < len(pendientes): time.sleep(a.pausa)
