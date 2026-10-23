@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ReportesRouteImport } from './routes/reportes'
 import { Route as LeadsRouteImport } from './routes/leads'
+import { Route as EquipoRouteImport } from './routes/equipo'
 import { Route as ConfiguracionRouteImport } from './routes/configuracion'
+import { Route as BandejaRouteImport } from './routes/bandeja'
 import { Route as IndexRouteImport } from './routes/index'
 
 const ReportesRoute = ReportesRouteImport.update({
@@ -24,9 +26,19 @@ const LeadsRoute = LeadsRouteImport.update({
   path: '/leads',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EquipoRoute = EquipoRouteImport.update({
+  id: '/equipo',
+  path: '/equipo',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConfiguracionRoute = ConfiguracionRouteImport.update({
   id: '/configuracion',
   path: '/configuracion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BandejaRoute = BandejaRouteImport.update({
+  id: '/bandeja',
+  path: '/bandeja',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -37,34 +49,55 @@ const IndexRoute = IndexRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bandeja': typeof BandejaRoute
   '/configuracion': typeof ConfiguracionRoute
+  '/equipo': typeof EquipoRoute
   '/leads': typeof LeadsRoute
   '/reportes': typeof ReportesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bandeja': typeof BandejaRoute
   '/configuracion': typeof ConfiguracionRoute
+  '/equipo': typeof EquipoRoute
   '/leads': typeof LeadsRoute
   '/reportes': typeof ReportesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bandeja': typeof BandejaRoute
   '/configuracion': typeof ConfiguracionRoute
+  '/equipo': typeof EquipoRoute
   '/leads': typeof LeadsRoute
   '/reportes': typeof ReportesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/configuracion' | '/leads' | '/reportes'
+  fullPaths:
+    | '/'
+    | '/bandeja'
+    | '/configuracion'
+    | '/equipo'
+    | '/leads'
+    | '/reportes'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/configuracion' | '/leads' | '/reportes'
-  id: '__root__' | '/' | '/configuracion' | '/leads' | '/reportes'
+  to: '/' | '/bandeja' | '/configuracion' | '/equipo' | '/leads' | '/reportes'
+  id:
+    | '__root__'
+    | '/'
+    | '/bandeja'
+    | '/configuracion'
+    | '/equipo'
+    | '/leads'
+    | '/reportes'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BandejaRoute: typeof BandejaRoute
   ConfiguracionRoute: typeof ConfiguracionRoute
+  EquipoRoute: typeof EquipoRoute
   LeadsRoute: typeof LeadsRoute
   ReportesRoute: typeof ReportesRoute
 }
@@ -85,11 +118,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeadsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/equipo': {
+      id: '/equipo'
+      path: '/equipo'
+      fullPath: '/equipo'
+      preLoaderRoute: typeof EquipoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/configuracion': {
       id: '/configuracion'
       path: '/configuracion'
       fullPath: '/configuracion'
       preLoaderRoute: typeof ConfiguracionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bandeja': {
+      id: '/bandeja'
+      path: '/bandeja'
+      fullPath: '/bandeja'
+      preLoaderRoute: typeof BandejaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -104,7 +151,9 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BandejaRoute: BandejaRoute,
   ConfiguracionRoute: ConfiguracionRoute,
+  EquipoRoute: EquipoRoute,
   LeadsRoute: LeadsRoute,
   ReportesRoute: ReportesRoute,
 }

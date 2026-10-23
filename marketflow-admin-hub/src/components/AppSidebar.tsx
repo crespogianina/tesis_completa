@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { LayoutDashboard, Users, BarChart3, Settings, Building2, LogOut } from "lucide-react";
+import { LayoutDashboard, Users, BarChart3, Settings, Building2, LogOut, Inbox, UsersRound } from "lucide-react";
 import { logout, useSesion } from "@/lib/auth";
 import {
   Sidebar,
@@ -15,8 +15,10 @@ import {
 } from "@/components/ui/sidebar";
 
 const items = [
+  { title: "Mi bandeja", url: "/bandeja", icon: Inbox },
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Leads", url: "/leads", icon: Users },
+  { title: "Equipo", url: "/equipo", icon: UsersRound, soloAdmin: true },
   { title: "Reportes", url: "/reportes", icon: BarChart3 },
   { title: "Agentes", url: "/configuracion", icon: Settings },
 ];
@@ -43,7 +45,7 @@ export function AppSidebar() {
           <SidebarGroupLabel>Principal</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
+              {items.filter((item) => !item.soloAdmin || usuario?.rol === "admin").map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild isActive={currentPath === item.url}>
                     <Link to={item.url} className="flex items-center gap-2">

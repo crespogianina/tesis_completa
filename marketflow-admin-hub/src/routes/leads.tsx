@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { Eye, Loader2, RefreshCw } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Eye, Loader2, RefreshCw, Search } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -25,8 +26,12 @@ import { intentBadgeClass } from "@/lib/lead-ui";
 import { LeadDetailDialog } from "@/components/LeadDetailDialog";
 import { useAllLeads } from "@/hooks/useAllLeads";
 import { useSesion } from "@/lib/auth";
+import { fetchAgents, type Agent } from "@/lib/api-agents";
 
 export const Route = createFileRoute("/leads")({
+  // ?agente=<id> | mios | sin: llega desde la vista Equipo con el filtro ya puesto.
+  validateSearch: (search: Record<string, unknown>): { agente?: string } =>
+    typeof search.agente === "string" || typeof search.agente === "number" ? { agente: String(search.agente) } : {},
   head: () => ({
     meta: [{ title: "Leads · MarketFlow" }],
   }),
@@ -38,7 +43,10 @@ const PAGE_SIZE = 20;
 function LeadsPage() {
   const { leads, setLeads, loading, reload } = useAllLeads();
   const { sesion } = useSesion();
-  const [agentFilter, setAgentFilter] = useState("all");
+  const { agente } = Route.useSearch();
+  const [agentFilter, setAgentFilter] = useState(agente ?? "all");
+  const [busqueda, setBusqueda] = useState("");
+  const [agentes, setAgentes] = useState<Agent[]>([]);
   const [intentFilter, setIntentFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [opFilter, setOpFilter] = useState("all");
@@ -46,19 +54,34 @@ function LeadsPage() {
   const [selected, setSelected] = useState<(typeof leads)[0] | null>(null);
   const [open, setOpen] = useState(false);
 
-  const filtered = useMemo(
-    () =>
-      leads.filter(
+  useEffect(() => {
+    if (agente) setAgentFilter(agente);
+  }, [agente]);
+
+  useEffect(() => {
+    // Solo para completar el filtro por agente; si falla, quedan "Mis leads" y "Sin asignar".
+    fetchAgents().then(setAgentes).catch(() => {});
+  }, []);
+
+  const filtered = useMemo(() => {
+    // Sin tildes ni mayúsculas, y el teléfono comparado solo por dígitos.
+    const normalizar = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+    const q = normalizar(busqueda.trim());
+    const qDigitos = q.replace(/\D/g, "");
+    return leads.filter(
         (l) =>
+          (!q ||
+            normalizar(`${l.name} ${l.email} ${l.location}`).includes(q) ||
+            (qDigitos.length >= 3 && l.phone.replace(/\D/g, "").includes(qDigitos))) &&
           (intentFilter === "all" || l.intent === intentFilter) &&
           (statusFilter === "all" || l.status === statusFilter) &&
           (opFilter === "all" || l.operationType === opFilter) &&
           (agentFilter === "all" ||
             (agentFilter === "mios" && l.agentId === sesion?.usuario.id) ||
-            (agentFilter === "sin" && l.agentId == null)),
-      ),
-    [leads, intentFilter, statusFilter, opFilter, agentFilter, sesion],
-  );
+            (agentFilter === "sin" && l.agentId == null) ||
+            String(l.agentId) === agentFilter),
+    );
+  }, [leads, busqueda, intentFilter, statusFilter, opFilter, agentFilter, sesion]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -98,6 +121,20 @@ function LeadsPage() {
               </CardDescription>
             </div>
             <div className="flex flex-wrap gap-2">
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="search"
+                  placeholder="Buscar nombre, teléfono, email o zona"
+                  aria-label="Buscar leads"
+                  className="w-[260px] pl-8"
+                  value={busqueda}
+                  onChange={(e) => {
+                    setBusqueda(e.target.value);
+                    setPage(1);
+                  }}
+                />
+              </div>
               <Select value={intentFilter} onValueChange={(v) => resetFilter(setIntentFilter, v)}>
                 <SelectTrigger className="w-[150px]">
                   <SelectValue placeholder="Intención" />
@@ -126,13 +163,20 @@ function LeadsPage() {
                 </SelectContent>
               </Select>
               <Select value={agentFilter} onValueChange={(v) => resetFilter(setAgentFilter, v)}>
-                <SelectTrigger className="w-[160px]">
+                <SelectTrigger className="w-[180px]">
                   <SelectValue placeholder="Agente" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Todos los agentes</SelectItem>
                   <SelectItem value="mios">Mis leads</SelectItem>
                   <SelectItem value="sin">Sin asignar</SelectItem>
+                  {agentes
+                    .filter((a) => a.id !== sesion?.usuario.id)
+                    .map((a) => (
+                      <SelectItem key={a.id} value={String(a.id)}>
+                        {a.nombre}
+                      </SelectItem>
+                    ))}
                 </SelectContent>
               </Select>
               <Select value={opFilter} onValueChange={(v) => resetFilter(setOpFilter, v)}>
