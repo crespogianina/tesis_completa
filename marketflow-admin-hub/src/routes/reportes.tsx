@@ -85,7 +85,7 @@ function ReportesPage() {
   );
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="admin-page space-y-6">
       <div>
         <h2 className="text-2xl font-bold tracking-tight">Reportes y Analíticas</h2>
         <p className="text-sm text-muted-foreground">
@@ -96,23 +96,48 @@ function ReportesPage() {
       {/* KPIs */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <KpiCard title="Total de Leads" value={leads.length} icon={<Users className="h-4 w-4" />} />
-        <KpiCard title="Leads Pendientes" value={pendingCount} icon={<Clock className="h-4 w-4" />} accent="text-amber-600" />
-        <KpiCard title="Leads HOT" value={hotCount} icon={<Flame className="h-4 w-4" />} accent="text-red-600" />
-        <KpiCard title="Sin Agente" value={unassigned} icon={<MapPin className="h-4 w-4" />} accent="text-blue-600" />
+        <KpiCard
+          title="Leads Pendientes"
+          value={pendingCount}
+          icon={<Clock className="h-4 w-4" />}
+          accent="text-amber-600"
+        />
+        <KpiCard
+          title="Leads HOT"
+          value={hotCount}
+          icon={<Flame className="h-4 w-4" />}
+          accent="text-red-600"
+        />
+        <KpiCard
+          title="Sin Agente"
+          value={unassigned}
+          icon={<MapPin className="h-4 w-4" />}
+          accent="text-blue-600"
+        />
       </div>
 
       {/* Fila 1: intención + operación */}
-      <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
+      <div className="grid items-start gap-4 grid-cols-1 xl:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Distribución de Intención</CardTitle>
             <CardDescription>HOT · WARM · COLD</CardDescription>
           </CardHeader>
           <CardContent className="h-72">
-            {loading ? <Spinner /> : (
+            {loading ? (
+              <Spinner />
+            ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={intentData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label>
+                  <Pie
+                    data={intentData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={90}
+                    label
+                  >
                     {intentData.map((e) => (
                       <Cell key={e.name} fill={INTENT_COLORS[e.name as Intent]} />
                     ))}
@@ -131,7 +156,9 @@ function ReportesPage() {
             <CardDescription>Compra · Alquiler · Venta · Consulta general</CardDescription>
           </CardHeader>
           <CardContent className="h-72">
-            {loading ? <Spinner /> : (
+            {loading ? (
+              <Spinner />
+            ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={opData}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
@@ -147,17 +174,27 @@ function ReportesPage() {
       </div>
 
       {/* Fila 2: estado + ubicaciones */}
-      <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
+      <div className="grid items-start gap-4 grid-cols-1 xl:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Estado de Leads</CardTitle>
             <CardDescription>Distribución por estado actual</CardDescription>
           </CardHeader>
           <CardContent className="h-72">
-            {loading ? <Spinner /> : (
+            {loading ? (
+              <Spinner />
+            ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={statusData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={90} label>
+                  <Pie
+                    data={statusData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    outerRadius={90}
+                    label
+                  >
                     {statusData.map((e) => (
                       <Cell key={e.name} fill={STATUS_COLORS[e.name] ?? "#94a3b8"} />
                     ))}
@@ -188,13 +225,18 @@ function ReportesPage() {
                     <li key={loc} className="space-y-1">
                       <div className="flex justify-between text-sm">
                         <span className="font-medium flex items-center gap-2">
-                          <span className="text-xs text-muted-foreground tabular-nums w-5">{i + 1}.</span>
+                          <span className="text-xs text-muted-foreground tabular-nums w-5">
+                            {i + 1}.
+                          </span>
                           {loc}
                         </span>
                         <span className="text-muted-foreground tabular-nums">{count}</span>
                       </div>
                       <div className="h-1.5 rounded-full bg-muted overflow-hidden">
-                        <div className="h-full bg-primary rounded-full" style={{ width: `${(count / max) * 100}%` }} />
+                        <div
+                          className="h-full bg-primary rounded-full"
+                          style={{ width: `${(count / max) * 100}%` }}
+                        />
                       </div>
                     </li>
                   );
@@ -208,7 +250,17 @@ function ReportesPage() {
   );
 }
 
-function KpiCard({ title, value, icon, accent }: { title: string; value: number; icon: React.ReactNode; accent?: string }) {
+function KpiCard({
+  title,
+  value,
+  icon,
+  accent,
+}: {
+  title: string;
+  value: number;
+  icon: React.ReactNode;
+  accent?: string;
+}) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

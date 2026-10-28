@@ -10,15 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ReportesRouteImport } from './routes/reportes'
+import { Route as PropiedadesRouteImport } from './routes/propiedades'
 import { Route as LeadsRouteImport } from './routes/leads'
 import { Route as EquipoRouteImport } from './routes/equipo'
-import { Route as ConfiguracionRouteImport } from './routes/configuracion'
 import { Route as BandejaRouteImport } from './routes/bandeja'
+import { Route as AgentesRouteImport } from './routes/agentes'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PropiedadesIdRouteImport } from './routes/propiedades_.$id'
+import { Route as LeadsIdRouteImport } from './routes/leads_.$id'
 
 const ReportesRoute = ReportesRouteImport.update({
   id: '/reportes',
   path: '/reportes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PropiedadesRoute = PropiedadesRouteImport.update({
+  id: '/propiedades',
+  path: '/propiedades',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LeadsRoute = LeadsRouteImport.update({
@@ -31,14 +39,14 @@ const EquipoRoute = EquipoRouteImport.update({
   path: '/equipo',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ConfiguracionRoute = ConfiguracionRouteImport.update({
-  id: '/configuracion',
-  path: '/configuracion',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const BandejaRoute = BandejaRouteImport.update({
   id: '/bandeja',
   path: '/bandeja',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AgentesRoute = AgentesRouteImport.update({
+  id: '/agentes',
+  path: '/agentes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -46,60 +54,97 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PropiedadesIdRoute = PropiedadesIdRouteImport.update({
+  id: '/propiedades_/$id',
+  path: '/propiedades/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeadsIdRoute = LeadsIdRouteImport.update({
+  id: '/leads_/$id',
+  path: '/leads/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/agentes': typeof AgentesRoute
   '/bandeja': typeof BandejaRoute
-  '/configuracion': typeof ConfiguracionRoute
   '/equipo': typeof EquipoRoute
   '/leads': typeof LeadsRoute
+  '/propiedades': typeof PropiedadesRoute
   '/reportes': typeof ReportesRoute
+  '/leads/$id': typeof LeadsIdRoute
+  '/propiedades/$id': typeof PropiedadesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/agentes': typeof AgentesRoute
   '/bandeja': typeof BandejaRoute
-  '/configuracion': typeof ConfiguracionRoute
   '/equipo': typeof EquipoRoute
   '/leads': typeof LeadsRoute
+  '/propiedades': typeof PropiedadesRoute
   '/reportes': typeof ReportesRoute
+  '/leads/$id': typeof LeadsIdRoute
+  '/propiedades/$id': typeof PropiedadesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/agentes': typeof AgentesRoute
   '/bandeja': typeof BandejaRoute
-  '/configuracion': typeof ConfiguracionRoute
   '/equipo': typeof EquipoRoute
   '/leads': typeof LeadsRoute
+  '/propiedades': typeof PropiedadesRoute
   '/reportes': typeof ReportesRoute
+  '/leads_/$id': typeof LeadsIdRoute
+  '/propiedades_/$id': typeof PropiedadesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/agentes'
     | '/bandeja'
-    | '/configuracion'
     | '/equipo'
     | '/leads'
+    | '/propiedades'
     | '/reportes'
+    | '/leads/$id'
+    | '/propiedades/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/bandeja' | '/configuracion' | '/equipo' | '/leads' | '/reportes'
+  to:
+    | '/'
+    | '/agentes'
+    | '/bandeja'
+    | '/equipo'
+    | '/leads'
+    | '/propiedades'
+    | '/reportes'
+    | '/leads/$id'
+    | '/propiedades/$id'
   id:
     | '__root__'
     | '/'
+    | '/agentes'
     | '/bandeja'
-    | '/configuracion'
     | '/equipo'
     | '/leads'
+    | '/propiedades'
     | '/reportes'
+    | '/leads_/$id'
+    | '/propiedades_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AgentesRoute: typeof AgentesRoute
   BandejaRoute: typeof BandejaRoute
-  ConfiguracionRoute: typeof ConfiguracionRoute
   EquipoRoute: typeof EquipoRoute
   LeadsRoute: typeof LeadsRoute
+  PropiedadesRoute: typeof PropiedadesRoute
   ReportesRoute: typeof ReportesRoute
+  LeadsIdRoute: typeof LeadsIdRoute
+  PropiedadesIdRoute: typeof PropiedadesIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -109,6 +154,13 @@ declare module '@tanstack/react-router' {
       path: '/reportes'
       fullPath: '/reportes'
       preLoaderRoute: typeof ReportesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/propiedades': {
+      id: '/propiedades'
+      path: '/propiedades'
+      fullPath: '/propiedades'
+      preLoaderRoute: typeof PropiedadesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/leads': {
@@ -125,18 +177,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EquipoRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/configuracion': {
-      id: '/configuracion'
-      path: '/configuracion'
-      fullPath: '/configuracion'
-      preLoaderRoute: typeof ConfiguracionRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/bandeja': {
       id: '/bandeja'
       path: '/bandeja'
       fullPath: '/bandeja'
       preLoaderRoute: typeof BandejaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/agentes': {
+      id: '/agentes'
+      path: '/agentes'
+      fullPath: '/agentes'
+      preLoaderRoute: typeof AgentesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -146,16 +198,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/propiedades_/$id': {
+      id: '/propiedades_/$id'
+      path: '/propiedades/$id'
+      fullPath: '/propiedades/$id'
+      preLoaderRoute: typeof PropiedadesIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leads_/$id': {
+      id: '/leads_/$id'
+      path: '/leads/$id'
+      fullPath: '/leads/$id'
+      preLoaderRoute: typeof LeadsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AgentesRoute: AgentesRoute,
   BandejaRoute: BandejaRoute,
-  ConfiguracionRoute: ConfiguracionRoute,
   EquipoRoute: EquipoRoute,
   LeadsRoute: LeadsRoute,
+  PropiedadesRoute: PropiedadesRoute,
   ReportesRoute: ReportesRoute,
+  LeadsIdRoute: LeadsIdRoute,
+  PropiedadesIdRoute: PropiedadesIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

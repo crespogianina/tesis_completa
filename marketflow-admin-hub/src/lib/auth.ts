@@ -65,7 +65,11 @@ function suscribir(f: () => void) {
 /** Sesión actual. En el servidor (SSR) siempre es null; `listo` indica que ya se leyó en el navegador. */
 export function useSesion(): { sesion: Sesion | null; listo: boolean } {
   const sesion = useSyncExternalStore(suscribir, getSesion, () => null);
-  const listo = useSyncExternalStore(suscribir, () => true, () => false);
+  const listo = useSyncExternalStore(
+    suscribir,
+    () => true,
+    () => false,
+  );
   return { sesion, listo };
 }
 
@@ -84,7 +88,10 @@ export async function login(email: string, password: string): Promise<Sesion> {
       body: JSON.stringify({ email, password }),
     });
   } catch (err) {
-    throw new Error("No se pudo conectar con el servidor. Verificá que el sistema esté levantado.", { cause: err });
+    throw new Error(
+      "No se pudo conectar con el servidor. Verificá que el sistema esté levantado.",
+      { cause: err },
+    );
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok || !data?.token) {
@@ -116,11 +123,17 @@ export async function api<T = unknown>(url: string, init: RequestInit = {}): Pro
   const headers = new Headers(init.headers);
   headers.set("Authorization", `Bearer ${s.token}`);
   if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  const requestSignal =
+    init.signal ??
+    ((init.method ?? "GET").toUpperCase() === "GET" ? AbortSignal.timeout(30_000) : undefined);
   let res: Response;
   try {
-    res = await fetch(url, { ...init, headers });
+    res = await fetch(url, { ...init, signal: requestSignal, headers });
   } catch (err) {
-    throw new Error("No se pudo conectar con n8n. Verificá que Docker esté levantado.", { cause: err });
+    if (requestSignal?.aborted) throw err;
+    throw new Error("No se pudo conectar con n8n. Verificá que Docker esté levantado.", {
+      cause: err,
+    });
   }
   const data = await res.json().catch(() => ({}));
   if (res.status === 401) {
@@ -130,7 +143,10 @@ export async function api<T = unknown>(url: string, init: RequestInit = {}): Pro
   if (!res.ok) {
     const msg = (data as { error?: string })?.error;
     throw new Error(
-      msg ?? (res.status === 404 ? "El servicio no está activo en n8n." : `El servidor respondió con error ${res.status}.`),
+      msg ??
+        (res.status === 404
+          ? "El servicio no está activo en n8n."
+          : `El servidor respondió con error ${res.status}.`),
     );
   }
   return data as T;

@@ -166,7 +166,7 @@ if ($Reset) {
   if ($LASTEXITCODE -ne 0) { Detener 'docker compose down -v falló' }
 }
 Paso 'Levantando contenedores'
-& docker compose up -d
+& docker compose up -d --build
 if ($LASTEXITCODE -ne 0) { Detener 'docker compose up falló (revisá el mensaje de arriba).' }
 
 $pgOk = Esperar { (& docker inspect -f '{{.State.Health.Status}}' tesis_postgres) -eq 'healthy' } 120

@@ -1,3 +1,4 @@
+import { usePanelSync } from "@/hooks/useLeadSync";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -6,7 +7,14 @@ import { Loader2, RefreshCw } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { Lead } from "@/lib/leads-data";
 import { atrasado, enCurso, sinContactar } from "@/lib/lead-ui";
 import { fetchAgents, type Agent } from "@/lib/api-agents";
@@ -33,7 +41,13 @@ interface Fila {
   perdidos: number;
 }
 
-function contar(clave: string, nombre: string, detalle: string, inactivo: boolean, leads: Lead[]): Fila {
+function contar(
+  clave: string,
+  nombre: string,
+  detalle: string,
+  inactivo: boolean,
+  leads: Lead[],
+): Fila {
   return {
     clave,
     nombre,
@@ -48,16 +62,23 @@ function contar(clave: string, nombre: string, detalle: string, inactivo: boolea
 }
 
 function EquipoPage() {
-  const { leads, loading, reload } = useAllLeads();
+  const { leads, loading, refreshing, reload } = useAllLeads();
   const { sesion } = useSesion();
   const esAdmin = sesion?.usuario.rol === "admin";
   const [agentes, setAgentes] = useState<Agent[] | null>(null);
+  usePanelSync(
+    async () => {
+      setAgentes(await fetchAgents());
+    },
+    { resources: ["agentes"] },
+  );
 
   useEffect(() => {
     fetchAgents()
       .then(setAgentes)
       .catch((err) => {
-        if (!(err instanceof SesionVencidaError)) toast.error(err instanceof Error ? err.message : "No se pudo cargar el equipo.");
+        if (!(err instanceof SesionVencidaError))
+          toast.error(err instanceof Error ? err.message : "No se pudo cargar el equipo.");
         setAgentes([]);
       });
   }, []);
@@ -77,7 +98,13 @@ function EquipoPage() {
       // Los inactivos sin leads no aportan nada a la vista.
       .filter((f) => !f.inactivo || f.sinContactar + f.enCurso + f.cerrados + f.perdidos > 0)
       .sort((a, b) => b.sinContactar + b.enCurso - (a.sinContactar + a.enCurso));
-    const sinAsignar = contar("sin", "Sin asignar", "Leads sin responsable", false, leads.filter((l) => l.agentId == null));
+    const sinAsignar = contar(
+      "sin",
+      "Sin asignar",
+      "Leads sin responsable",
+      false,
+      leads.filter((l) => l.agentId == null),
+    );
     return [sinAsignar, ...porAgente];
   }, [agentes, leads]);
 
@@ -93,7 +120,7 @@ function EquipoPage() {
   const maxAbiertos = Math.max(1, ...filas.map((f) => f.sinContactar + f.enCurso));
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="admin-page space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Equipo</h2>
@@ -101,7 +128,7 @@ function EquipoPage() {
             Carga de trabajo y resultados de cada agente, para repartir los leads de forma pareja.
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={() => reload()} disabled={loading}>
+        <Button variant="outline" size="sm" onClick={() => void reload()} disabled={refreshing}>
           <RefreshCw className="h-3.5 w-3.5 mr-1" /> Actualizar
         </Button>
       </div>
@@ -110,7 +137,8 @@ function EquipoPage() {
         <CardHeader>
           <CardTitle className="text-base">Leads por agente</CardTitle>
           <CardDescription>
-            Ordenado por cantidad de leads abiertos. Hacé clic en un agente para ver sus leads en la lista.
+            Ordenado por cantidad de leads abiertos. Hacé clic en un agente para ver sus leads en la
+            lista.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -119,8 +147,8 @@ function EquipoPage() {
               <Loader2 className="h-5 w-5 animate-spin" /> Cargando...
             </div>
           ) : (
-            <div className="rounded-md border overflow-x-auto">
-              <Table>
+            <div className="table-scroll">
+              <Table className="min-w-[850px]">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Agente</TableHead>
@@ -166,7 +194,10 @@ function EquipoPage() {
                         <TableCell className="text-right tabular-nums">{f.sinContactar}</TableCell>
                         <TableCell className="text-right">
                           {f.atrasados > 0 ? (
-                            <Badge variant="outline" className="border-red-300 text-red-600 tabular-nums">
+                            <Badge
+                              variant="outline"
+                              className="border-red-300 text-red-600 tabular-nums"
+                            >
                               {f.atrasados}
                             </Badge>
                           ) : (
@@ -191,8 +222,8 @@ function EquipoPage() {
             </div>
           )}
           <p className="mt-3 text-xs text-muted-foreground">
-            Tasa de cierre = cerrados ÷ (cerrados + perdidos). Atrasado: sin contactar después de 1 h (prioridad alta),
-            24 h (media) o 72 h (baja).
+            Tasa de cierre = cerrados ÷ (cerrados + perdidos). Atrasado: sin contactar después de 1
+            h (prioridad alta), 24 h (media) o 72 h (baja).
           </p>
         </CardContent>
       </Card>

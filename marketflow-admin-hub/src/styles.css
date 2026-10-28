@@ -63,13 +63,13 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
+  --background: oklch(0.978 0.006 250);
   --foreground: oklch(0.129 0.042 264.695);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
-  --primary: oklch(0.208 0.042 265.755);
+  --primary: oklch(0.48 0.145 255);
   --primary-foreground: oklch(0.984 0.003 247.858);
   --secondary: oklch(0.968 0.007 247.896);
   --secondary-foreground: oklch(0.208 0.042 265.755);
@@ -81,18 +81,18 @@
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --ring: oklch(0.48 0.145 255);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar: oklch(1 0 0);
   --sidebar-foreground: oklch(0.129 0.042 264.695);
   --sidebar-primary: oklch(0.208 0.042 265.755);
   --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-accent: oklch(0.95 0.025 255);
+  --sidebar-accent-foreground: oklch(0.43 0.14 255);
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
 }
@@ -140,5 +140,123 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+  }
+}
+
+@layer base {
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: oklch(0.9 0.05 255);
+  }
+}
+
+@layer components {
+  .admin-page {
+    width: 100%;
+    min-height: 100%;
+    flex: 1 0 auto;
+    padding: clamp(1rem, 1.5vw, 1.5rem);
+  }
+  .admin-page > :first-child h2 {
+    font-size: clamp(1.5rem, 2vw, 2rem);
+    font-weight: 750;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+  }
+  .admin-page .admin-card-header {
+    background: linear-gradient(
+      110deg,
+      var(--card),
+      color-mix(in oklch, var(--primary) 4%, var(--card))
+    );
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+  }
+  .admin-page .admin-card-title {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+  }
+  .admin-page .admin-card-title::before {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 0.85em;
+    margin-right: 0.5rem;
+    border-radius: 3px;
+    background: var(--primary);
+    flex-shrink: 0;
+  }
+  .admin-page th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--foreground);
+    background: color-mix(in oklch, var(--primary) 7%, var(--card));
+  }
+  .admin-page > :first-child p {
+    margin-top: 0.5rem;
+    max-width: 70ch;
+    line-height: 1.6;
+  }
+  .admin-page .grid > * {
+    min-width: 0;
+  }
+  .admin-page p,
+  .admin-page a,
+  .admin-page h2 {
+    overflow-wrap: anywhere;
+  }
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    width: 100%;
+  }
+  .filter-grid > .relative {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .filter-grid input,
+  .filter-grid [data-slot="select-trigger"],
+  .filter-grid > button,
+  .filter-grid button[role="combobox"] {
+    width: 100%;
+    min-width: 0;
+  }
+  @media (min-width: 1280px) {
+    .filter-grid {
+      grid-template-columns: minmax(240px, 2fr) repeat(4, minmax(0, 1fr));
+    }
+    .filter-grid > .relative {
+      grid-column: auto;
+    }
+  }
+  .table-scroll {
+    max-width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

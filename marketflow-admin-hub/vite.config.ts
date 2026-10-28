@@ -17,7 +17,16 @@ export default defineConfig({
   vite: {
     server: {
       proxy: {
-        "/webhook": { target: process.env.N8N_PROXY_TARGET ?? "http://localhost:5679", changeOrigin: true },
+        "/api/events": {
+          target: process.env.REALTIME_URL ?? "http://127.0.0.1:5680",
+          changeOrigin: true,
+          timeout: 0,
+          proxyTimeout: 0,
+        },
+        "/webhook": {
+          target: process.env.N8N_PROXY_TARGET ?? "http://localhost:5679",
+          changeOrigin: true,
+        },
       },
     },
   },

@@ -1,3 +1,4 @@
+import { usePanelSync } from "@/hooks/useLeadSync";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -8,7 +9,14 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Loader2, AlertCircle } from "lucide-react";
 import { type Agent, fetchAgents } from "@/lib/api-agents";
 
@@ -20,11 +28,26 @@ interface Props {
   onSelect: (agent: Agent) => Promise<void>;
 }
 
-export function AgentPickerDialog({ open, onOpenChange, leadName, agenteActualId, onSelect }: Props) {
+export function AgentPickerDialog({
+  open,
+  onOpenChange,
+  leadName,
+  agenteActualId,
+  onSelect,
+}: Props) {
   const [agents, setAgents] = useState<Agent[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [assigning, setAssigning] = useState<number | null>(null);
+  usePanelSync(
+    async () => {
+      if (open) {
+        setAgents((await fetchAgents()).filter((a) => a.activo));
+        setError(null);
+      }
+    },
+    { resources: ["agentes"] },
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -32,7 +55,9 @@ export function AgentPickerDialog({ open, onOpenChange, leadName, agenteActualId
     setLoading(true);
     fetchAgents()
       .then((a) => setAgents(a.filter((x) => x.activo)))
-      .catch((err) => setError(err instanceof Error ? err.message : "No se pudieron cargar los agentes."))
+      .catch((err) =>
+        setError(err instanceof Error ? err.message : "No se pudieron cargar los agentes."),
+      )
       .finally(() => setLoading(false));
   }, [open]);
 
@@ -54,8 +79,8 @@ export function AgentPickerDialog({ open, onOpenChange, leadName, agenteActualId
         <DialogHeader>
           <DialogTitle>Asignar agente</DialogTitle>
           <DialogDescription>
-            Lead: <span className="font-medium text-foreground">{leadName}</span>. Los agentes con menos leads activos
-            aparecen primero.
+            Lead: <span className="font-medium text-foreground">{leadName}</span>. Los agentes con
+            menos leads activos aparecen primero.
           </DialogDescription>
         </DialogHeader>
 
@@ -93,13 +118,21 @@ export function AgentPickerDialog({ open, onOpenChange, leadName, agenteActualId
                   </TableRow>
                 ) : (
                   [...agents]
-                    .sort((a, b) => a.leads_activos - b.leads_activos || a.nombre.localeCompare(b.nombre))
+                    .sort(
+                      (a, b) =>
+                        a.leads_activos - b.leads_activos || a.nombre.localeCompare(b.nombre),
+                    )
                     .map((agent) => (
                       <TableRow key={agent.id}>
                         <TableCell>
                           <div className="flex items-center gap-2">
                             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-primary text-xs font-semibold">
-                              {agent.nombre.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase()}
+                              {agent.nombre
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")
+                                .slice(0, 2)
+                                .toUpperCase()}
                             </div>
                             <span className="font-medium">{agent.nombre}</span>
                             {agent.rol === "admin" && <Badge variant="outline">admin</Badge>}
@@ -141,7 +174,19 @@ export function AgentPickerDialog({ open, onOpenChange, leadName, agenteActualId
 
 function WorkloadBadge({ count }: { count: number }) {
   if (count === 0) return <span className="text-sm text-muted-foreground">0</span>;
-  if (count <= 5) return <Badge className="bg-green-100 text-green-800 border-transparent hover:bg-green-100">{count}</Badge>;
-  if (count <= 10) return <Badge className="bg-yellow-100 text-yellow-800 border-transparent hover:bg-yellow-100">{count}</Badge>;
-  return <Badge className="bg-red-100 text-red-800 border-transparent hover:bg-red-100">{count}</Badge>;
+  if (count <= 5)
+    return (
+      <Badge className="bg-green-100 text-green-800 border-transparent hover:bg-green-100">
+        {count}
+      </Badge>
+    );
+  if (count <= 10)
+    return (
+      <Badge className="bg-yellow-100 text-yellow-800 border-transparent hover:bg-yellow-100">
+        {count}
+      </Badge>
+    );
+  return (
+    <Badge className="bg-red-100 text-red-800 border-transparent hover:bg-red-100">{count}</Badge>
+  );
 }

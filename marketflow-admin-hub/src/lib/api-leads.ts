@@ -104,14 +104,20 @@ export async function fetchLeadDetail(leadId: string): Promise<LeadDetalle> {
 }
 
 /** Todos los leads, paginando WF-6. */
-export async function fetchAllLeads(): Promise<Lead[]> {
+export async function fetchAllLeads(signal?: AbortSignal): Promise<Lead[]> {
+  const timeout = AbortSignal.timeout(30_000);
+  const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
   const LIMIT = 200;
-  const all: Lead[] = [];
+  const all = new Map<string, Lead>();
   for (let offset = 0; ; offset += LIMIT) {
-    const data = await api<{ leads?: ApiLead[] }>(`${WEBHOOKS.obtenerLeads}?limit=${LIMIT}&offset=${offset}`);
-    const batch = (data.leads ?? []).map(mapApiLeadToLead);
-    all.push(...batch);
-    if (batch.length < LIMIT) return all;
+    const data = await api<{ leads?: ApiLead[] }>(
+      `${WEBHOOKS.obtenerLeads}?limit=${LIMIT}&offset=${offset}`,
+      { signal: requestSignal, cache: "no-store" },
+    );
+    if (!Array.isArray(data.leads)) throw new Error("Respuesta inválida al sincronizar los leads.");
+    const batch = data.leads.map(mapApiLeadToLead);
+    batch.forEach((lead) => all.set(lead.id, lead));
+    if (batch.length < LIMIT) return [...all.values()];
   }
 }
 

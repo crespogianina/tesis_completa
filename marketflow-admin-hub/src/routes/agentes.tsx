@@ -1,3 +1,4 @@
+import { usePanelSync } from "@/hooks/useLeadSync";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -8,18 +9,45 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { fetchAgents, saveAgent, type Agent, type AgentInput } from "@/lib/api-agents";
 import { SesionVencidaError, useSesion, type Rol } from "@/lib/auth";
 
-export const Route = createFileRoute("/configuracion")({
+export const Route = createFileRoute("/agentes")({
   head: () => ({ meta: [{ title: "Agentes · MarketFlow" }] }),
   component: AgentesPage,
 });
 
-const VACIO: AgentInput = { nombre: "", email: "", telefono: "", rol: "agente", activo: true, password: "" };
+const VACIO: AgentInput = {
+  nombre: "",
+  email: "",
+  telefono: "",
+  rol: "agente",
+  activo: true,
+  password: "",
+};
 
 function AgentesPage() {
   const { sesion } = useSesion();
@@ -28,12 +56,20 @@ function AgentesPage() {
   const [cargando, setCargando] = useState(true);
   const [editando, setEditando] = useState<AgentInput | null>(null);
 
+  usePanelSync(
+    async () => {
+      setAgentes(await fetchAgents());
+    },
+    { resources: ["agentes"] },
+  );
+
   const cargar = useCallback(async () => {
     setCargando(true);
     try {
       setAgentes(await fetchAgents());
     } catch (err) {
-      if (!(err instanceof SesionVencidaError)) toast.error(err instanceof Error ? err.message : "No se pudieron cargar los agentes.");
+      if (!(err instanceof SesionVencidaError))
+        toast.error(err instanceof Error ? err.message : "No se pudieron cargar los agentes.");
     } finally {
       setCargando(false);
     }
@@ -44,12 +80,15 @@ function AgentesPage() {
   }, [cargar]);
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="admin-page space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Agentes</h2>
           <p className="text-sm text-muted-foreground">
-            Personas que reciben y gestionan los leads. {esAdmin ? "Como administrador podés crear usuarios y asignar leads a cualquiera." : "Solo un administrador puede crear o editar usuarios."}
+            Personas que reciben y gestionan los leads.{" "}
+            {esAdmin
+              ? "Como administrador podés crear usuarios y asignar leads a cualquiera."
+              : "Solo un administrador puede crear o editar usuarios."}
           </p>
         </div>
         {esAdmin && (
@@ -62,11 +101,13 @@ function AgentesPage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Equipo comercial</CardTitle>
-          <CardDescription>{cargando ? "Cargando..." : `${agentes.length} usuario(s)`}</CardDescription>
+          <CardDescription>
+            {cargando ? "Cargando..." : `${agentes.length} usuario(s)`}
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border overflow-x-auto">
-            <Table>
+          <div className="table-scroll">
+            <Table className="min-w-[850px]">
               <TableHeader>
                 <TableRow>
                   <TableHead>Nombre</TableHead>
@@ -111,7 +152,15 @@ function AgentesPage() {
                             size="sm"
                             variant="outline"
                             onClick={() =>
-                              setEditando({ id: a.id, nombre: a.nombre, email: a.email, telefono: a.telefono ?? "", rol: a.rol, activo: a.activo, password: "" })
+                              setEditando({
+                                id: a.id,
+                                nombre: a.nombre,
+                                email: a.email,
+                                telefono: a.telefono ?? "",
+                                rol: a.rol,
+                                activo: a.activo,
+                                password: "",
+                              })
                             }
                           >
                             <Pencil className="h-3.5 w-3.5 mr-1" /> Editar
@@ -156,7 +205,8 @@ function AgenteDialog({
   const [f, setF] = useState<AgentInput>(inicial);
   const [guardando, setGuardando] = useState(false);
   const nuevo = !inicial.id;
-  const set = <K extends keyof AgentInput>(k: K, v: AgentInput[K]) => setF((x) => ({ ...x, [k]: v }));
+  const set = <K extends keyof AgentInput>(k: K, v: AgentInput[K]) =>
+    setF((x) => ({ ...x, [k]: v }));
 
   async function guardar(e: React.FormEvent) {
     e.preventDefault();
@@ -170,7 +220,8 @@ function AgenteDialog({
       toast.success(nuevo ? "Agente creado. Ya puede iniciar sesión." : "Cambios guardados.");
       onSaved();
     } catch (err) {
-      if (!(err instanceof SesionVencidaError)) toast.error(err instanceof Error ? err.message : "No se pudo guardar.");
+      if (!(err instanceof SesionVencidaError))
+        toast.error(err instanceof Error ? err.message : "No se pudo guardar.");
       setGuardando(false);
     }
   }
@@ -182,20 +233,37 @@ function AgenteDialog({
           <DialogHeader>
             <DialogTitle>{nuevo ? "Nuevo agente" : "Editar agente"}</DialogTitle>
             <DialogDescription>
-              {nuevo ? "Va a poder iniciar sesión con este email y contraseña." : "Dejá la contraseña vacía para no cambiarla."}
+              {nuevo
+                ? "Va a poder iniciar sesión con este email y contraseña."
+                : "Dejá la contraseña vacía para no cambiarla."}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
             <Label htmlFor="ag-nombre">Nombre y apellido</Label>
-            <Input id="ag-nombre" required value={f.nombre} onChange={(e) => set("nombre", e.target.value)} />
+            <Input
+              id="ag-nombre"
+              required
+              value={f.nombre}
+              onChange={(e) => set("nombre", e.target.value)}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="ag-email">Email</Label>
-            <Input id="ag-email" type="email" required value={f.email} onChange={(e) => set("email", e.target.value)} />
+            <Input
+              id="ag-email"
+              type="email"
+              required
+              value={f.email}
+              onChange={(e) => set("email", e.target.value)}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="ag-tel">Teléfono</Label>
-            <Input id="ag-tel" value={f.telefono ?? ""} onChange={(e) => set("telefono", e.target.value)} />
+            <Input
+              id="ag-tel"
+              value={f.telefono ?? ""}
+              onChange={(e) => set("telefono", e.target.value)}
+            />
           </div>
           <div className="space-y-2">
             <Label htmlFor="ag-pass">{nuevo ? "Contraseña" : "Nueva contraseña"}</Label>
@@ -212,7 +280,11 @@ function AgenteDialog({
           <div className="flex items-center justify-between gap-4">
             <div className="space-y-2">
               <Label>Rol</Label>
-              <Select value={f.rol} onValueChange={(v) => set("rol", v as Rol)} disabled={esUnoMismo}>
+              <Select
+                value={f.rol}
+                onValueChange={(v) => set("rol", v as Rol)}
+                disabled={esUnoMismo}
+              >
                 <SelectTrigger className="w-[170px]">
                   <SelectValue />
                 </SelectTrigger>
@@ -223,7 +295,12 @@ function AgenteDialog({
               </Select>
             </div>
             <div className="flex items-center gap-2 pt-6">
-              <Switch id="ag-activo" checked={f.activo} onCheckedChange={(v) => set("activo", v)} disabled={esUnoMismo} />
+              <Switch
+                id="ag-activo"
+                checked={f.activo}
+                onCheckedChange={(v) => set("activo", v)}
+                disabled={esUnoMismo}
+              />
               <Label htmlFor="ag-activo">Activo</Label>
             </div>
           </div>

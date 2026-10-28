@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -104,6 +105,8 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { LeadSyncProvider } from "@/components/LeadSyncProvider";
+import { LeadSyncStatus } from "@/components/LeadSyncStatus";
 import { AppSidebar } from "@/components/AppSidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { LoginScreen } from "@/components/LoginScreen";
@@ -112,6 +115,20 @@ import { Loader2 } from "lucide-react";
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const section = pathname.startsWith("/leads/")
+    ? "Ficha del lead"
+    : pathname.startsWith("/propiedades/")
+      ? "Detalle de la propiedad"
+      : ({
+          "/": "Resumen general",
+          "/bandeja": "Mi bandeja",
+          "/leads": "Leads",
+          "/propiedades": "Propiedades",
+          "/equipo": "Equipo",
+          "/reportes": "Reportes",
+          "/agentes": "Agentes",
+        }[pathname] ?? "Panel de gestión");
   const { sesion, listo } = useSesion();
 
   if (!listo) {
@@ -132,21 +149,33 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <SidebarProvider>
-        <div className="min-h-screen flex w-full bg-background">
-          <AppSidebar />
-          <div className="flex-1 flex flex-col min-w-0">
-            <header className="h-14 flex items-center gap-3 border-b bg-card px-4 sticky top-0 z-10">
-              <SidebarTrigger />
-              <h1 className="text-sm font-semibold text-foreground">MarketFlow · Panel de gestión</h1>
-            </header>
-            <main className="flex-1 min-w-0">
-              <Outlet />
-            </main>
+      <LeadSyncProvider key={sesion.token} sessionKey={`${sesion.usuario.id}:${sesion.expira}`}>
+        <SidebarProvider>
+          <div className="min-h-dvh flex w-full bg-background">
+            <a
+              href="#contenido"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:p-3"
+            >
+              Saltar al contenido
+            </a>
+            <AppSidebar />
+            <div className="flex-1 flex flex-col min-w-0">
+              <header className="h-16 shrink-0 flex items-center gap-3 border-b bg-card/95 px-4 sm:px-6 sticky top-0 z-20 backdrop-blur">
+                <SidebarTrigger />
+                <div className="h-5 w-px bg-border" />
+                <h1 className="min-w-0 truncate text-sm font-semibold text-foreground">
+                  {section}
+                </h1>
+                <LeadSyncStatus />
+              </header>
+              <main id="contenido" tabIndex={-1} className="flex flex-1 min-w-0 flex-col">
+                <Outlet />
+              </main>
+            </div>
           </div>
-        </div>
-        <Toaster />
-      </SidebarProvider>
+          <Toaster />
+        </SidebarProvider>
+      </LeadSyncProvider>
     </QueryClientProvider>
   );
 }

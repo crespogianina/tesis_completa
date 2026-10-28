@@ -15,4 +15,11 @@ export const WEBHOOKS = {
   asignarLead: `${W}/asignar-lead`, // WF-8
   obtenerAgentes: `${W}/obtener-agentes`, // WF-7
   guardarAgente: `${W}/agentes/guardar`, // WF-7 (solo admin)
+  propiedades: `${W}/propiedades`, // WF-9
+  guardarPropiedad: `${W}/propiedades/guardar`, // WF-9 (solo admin)
+  propiedadesSugeridas: `${W}/propiedades/sugeridas`, // WF-9
+  subirFoto: `${W}/propiedades/fotos/subir`, // WF-9 (solo admin)
+  editarFoto: `${W}/propiedades/fotos/editar`, // WF-9 (solo admin): borrar o hacer portada
+  verFoto: `${W}/propiedades/foto`, // WF-9 (público: lo usan <img> y los links al cliente)
+  conversacionLead: `${W}/leads/conversacion`, // WF-9: mensajes del cliente y emails de seguimiento
 } as const;

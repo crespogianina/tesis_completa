@@ -12,7 +12,7 @@ let serverEntryPromise: Promise<ServerEntry> | undefined;
 async function getServerEntry(): Promise<ServerEntry> {
   if (!serverEntryPromise) {
     serverEntryPromise = import("@tanstack/react-start/server-entry").then(
-      (m) => ((m as { default?: ServerEntry }).default ?? (m as unknown as ServerEntry)),
+      (m) => (m as { default?: ServerEntry }).default ?? (m as unknown as ServerEntry),
     );
   }
   return serverEntryPromise;
@@ -69,6 +69,28 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      if (new URL(request.url).pathname === "/api/events") {
+        if (request.method !== "GET" || new URL(request.url).search)
+          return new Response(null, { status: 405 });
+        const runtime = env as { REALTIME_URL?: string } | undefined;
+        const origin = runtime?.REALTIME_URL ?? process.env.REALTIME_URL;
+        if (!origin) return new Response("Realtime service is not configured", { status: 503 });
+        const upstream = await fetch(new URL("/api/events", origin), {
+          headers: {
+            Authorization: request.headers.get("authorization") ?? "",
+            Accept: "text/event-stream",
+          },
+          signal: request.signal,
+        });
+        return new Response(upstream.body, {
+          status: upstream.status,
+          headers: {
+            "Content-Type": upstream.headers.get("content-type") ?? "application/json",
+            "Cache-Control": "no-cache, no-transform",
+            "X-Accel-Buffering": "no",
+          },
+        });
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);

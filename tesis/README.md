@@ -1,5 +1,7 @@
 # MarketFlow — núcleo (n8n + PostgreSQL)
 
+Canal del panel en tiempo real: ver [SSE y reconexión](realtime/README.md).
+
 Sistema de gestión automatizada de leads inmobiliarios para PyMEs: recibe consultas por formulario web y
 WhatsApp, extrae los datos con IA (Google Gemini), puntúa y prioriza cada lead, programa el seguimiento,
 avisa al equipo y expone una API para el panel de administración.

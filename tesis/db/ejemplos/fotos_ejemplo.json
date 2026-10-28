@@ -1,0 +1,348 @@
+{
+ "fachada": [
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/LJ515CPAKI.jpg",
+   "titulo": "House Home",
+   "autor": "Binyamin Mellish",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/house-home-LJ515CPAKI"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/L9VZ6SOGBB.jpg",
+   "titulo": "House Home",
+   "autor": "Binyamin Mellish",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/house-home-L9VZ6SOGBB"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/582053B25E.jpg",
+   "titulo": "Woodpaneling House",
+   "autor": "Jay Mantri",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/woodpaneling-house-582053B25E"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/WPY64BDB7K.jpg",
+   "titulo": "House Home",
+   "autor": "Evelyn Paris",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/house-home-WPY64BDB7K"
+  }
+ ],
+ "edificio": [
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/VWKJCVGD8F.jpg",
+   "titulo": "Apartment Building",
+   "autor": "Matt Bango",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/apartment-building-VWKJCVGD8F"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/BNH9766JSL.jpg",
+   "titulo": "Apartment Condo",
+   "autor": "Jimmy Chang",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/apartment-condo-BNH9766JSL"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/P4XQ42OMNY.jpg",
+   "titulo": "Buildings Houses",
+   "autor": "Vikram Mudaliar",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/buildings-houses-P4XQ42OMNY"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/DVE0MEACPS.jpg",
+   "titulo": "Apartments Condos",
+   "autor": "Martin Vorel",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/apartments-condos-DVE0MEACPS"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/XVS8FFEABO.jpg",
+   "titulo": "Architecture Buildings",
+   "autor": "J%E1n%20Jakub%20Nani%u0161ta",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/architecture-buildings-XVS8FFEABO"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/3BOWW4BZHZ.jpg",
+   "titulo": "Building Architecture",
+   "autor": "Matthew Henry",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/building-architecture-3BOWW4BZHZ"
+  }
+ ],
+ "living": [
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/BI0P6D3WL9.jpg",
+   "titulo": "Living Room",
+   "autor": "Dan Gold",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/living-room-BI0P6D3WL9"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/87ONRC5PWV.jpg",
+   "titulo": "Home House",
+   "autor": "Breather",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/home-house-87ONRC5PWV"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/6KJ12UWOKQ.jpg",
+   "titulo": "House Home",
+   "autor": "Mike Birdy",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/house-home-6KJ12UWOKQ"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/HIH67XC5G0.jpg",
+   "titulo": "Interior Design",
+   "autor": "Kristin Hardwick",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/interior-design-HIH67XC5G0"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/NF6P1OX124.jpg",
+   "titulo": "House Interior",
+   "autor": "Justin Schüler",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/house-interior-NF6P1OX124"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/6SMA09U7Y8.jpg",
+   "titulo": "Interior Living",
+   "autor": "Jaros%u0142aw%20Ceborski",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/interior-living-6SMA09U7Y8"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/8JQITZ05LX.jpg",
+   "titulo": "Coffee Table",
+   "autor": "Kristin Hardwick",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/coffee-table-8JQITZ05LX"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/TQNWBTLHLY.jpg",
+   "titulo": "Couch Furniture",
+   "autor": "Kristin Hardwick",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/couch-furniture-TQNWBTLHLY"
+  }
+ ],
+ "cocina": [
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/APBDJIC32G.jpg",
+   "titulo": "House Interior",
+   "autor": "NeONBRAND",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/house-interior-APBDJIC32G"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/9G5X445AP9.jpg",
+   "titulo": "House Home",
+   "autor": "WDnet Studio",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/house-home-9G5X445AP9"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/T79SNT9MGV.jpg",
+   "titulo": "Kitchen Stove",
+   "autor": "Jordan Sanchez",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/kitchen-stove-T79SNT9MGV"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/5SBBBGM9KH.jpg",
+   "titulo": "Kitchen Stove",
+   "autor": "Jens Johnsson",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/kitchen-stove-5SBBBGM9KH"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/VO57T4JVJU.jpg",
+   "titulo": "Kitchen Sink",
+   "autor": "Jim DiGritz",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/kitchen-sink-VO57T4JVJU"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/QSX4WH8BDB.jpg",
+   "titulo": "Farmhouse Kitchen",
+   "autor": "Matt Bango",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/farmhouse-kitchen-QSX4WH8BDB"
+  }
+ ],
+ "dormitorio": [
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/OE0F9BHXJQ.jpg",
+   "titulo": "Bedroom Clean",
+   "autor": "Burst",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/bedroom-clean-OE0F9BHXJQ"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/12B5400E80.jpg",
+   "titulo": "Bedroom Bed",
+   "autor": "Jay Mantri",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/bedroom-bed-12B5400E80"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/XWI13131WH.jpg",
+   "titulo": "Bedroom Bed",
+   "autor": "Mary Whitney",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/bedroom-bed-XWI13131WH"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/9R85GU3I2P.jpg",
+   "titulo": "Bedroom Bed",
+   "autor": "Mary Whitney",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/bedroom-bed-9R85GU3I2P"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/UJCTKDCTXC.jpg",
+   "titulo": "Bed Bedroom",
+   "autor": "Kelly Ishmael",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/bed-bedroom-UJCTKDCTXC"
+  }
+ ],
+ "bano": [
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/D3901L7G93.jpg",
+   "titulo": "Bathroom Sink",
+   "autor": "Dan Watson",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/bathroom-sink-D3901L7G93"
+  }
+ ],
+ "patio": [
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/3HC5EH2ITW.jpg",
+   "titulo": "Swimming Pool",
+   "autor": "Jason Briscoe",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/swimming-pool-3HC5EH2ITW"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/CLD6T4J9VZ.jpg",
+   "titulo": "House Home",
+   "autor": "Joshua Ness",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/house-home-CLD6T4J9VZ"
+  }
+ ],
+ "local": [
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/LTUSULGJLM.jpg",
+   "titulo": "Shop Store",
+   "autor": "Sergio Rola",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/shop-store-LTUSULGJLM"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/CYWVWT28TI.jpg",
+   "titulo": "Coffee Shop",
+   "autor": "Jordan Sanchez",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/coffee-shop-CYWVWT28TI"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/XDBV4DKSFN.jpg",
+   "titulo": "Book Shop",
+   "autor": "Tuur Tisseghem",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/book-shop-XDBV4DKSFN"
+  }
+ ],
+ "terreno": [
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/CA2BR3JS31.jpg",
+   "titulo": "Vineyard Farm",
+   "autor": "Tim Mossholder",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/vineyard-farm-CA2BR3JS31"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/0OMFG21GUB.jpg",
+   "titulo": "Wine Vineyard",
+   "autor": "Matt Bango",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/wine-vineyard-0OMFG21GUB"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/8XESEZRYBV.jpg",
+   "titulo": "Wine Vineyard",
+   "autor": "Matt Bango",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/wine-vineyard-8XESEZRYBV"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/L6FECK4JP0.jpg",
+   "titulo": "Wine Vineyard",
+   "autor": "Matt Bango",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/wine-vineyard-L6FECK4JP0"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/VEY9TVBZEN.jpg",
+   "titulo": "Ojai California",
+   "autor": "Jay Mantri",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/ojai-california-VEY9TVBZEN"
+  },
+  {
+   "url": "https://cdn.stocksnap.io/img-thumbs/960w/0D03C4C679.jpg",
+   "titulo": "Vineyard Farm",
+   "autor": "Jay Mantri",
+   "licencia": "cc0",
+   "version": "1.0",
+   "fuente": "https://stocksnap.io/photo/vineyard-farm-0D03C4C679"
+  }
+ ]
+}
