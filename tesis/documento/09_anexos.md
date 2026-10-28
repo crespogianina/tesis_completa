@@ -124,7 +124,7 @@ Rules:
 - urgencia and intencion must be exactly one of these four values: 0.1, 0.4, 0.7 or 1.0 (pick the closest level of the classification guide; never use any other number).
 ```
 
-**C.3 Entorno de ejecución.** El experimento se ejecutó con n8n 2.12.2 y PostgreSQL 15.19, en contenedores Docker. WF-2 utilizó el modelo `gemini-3.5-flash` en los dos intentos, con temperatura 0,1 y un límite de 4096 tokens de salida. El script de arranque registra estos datos y un resumen SHA-256 de los workflows y de la base en el archivo `experimento/entorno.txt` antes de cada corrida.
+**C.3 Entorno de ejecución.** El experimento se ejecutó con n8n 2.12.2 y PostgreSQL 15.19, en contenedores Docker. WF-2 utilizó el modelo `gemini-3.5-flash` en los dos intentos, con temperatura 0,1 y un límite de 4096 tokens de salida. Según la descripción del modelo publicada por la API (consultada el 27 de octubre de 2026), ese identificador corresponde a la versión `3.5-flash-05-2026`. Los mensajes de límite de cuota de la API nombran `gemini-3.6-flash`. Como el identificador invocado está fijado en los nodos y la API describe ambos como modelos distintos, se interpreta que ese es el nombre bajo el cual se contabiliza el cupo gratuito. Esta interpretación no pudo verificarse: n8n no conserva el campo `modelVersion` de cada respuesta. El script de arranque registra estos datos y un resumen SHA-256 de los workflows y de la base en el archivo `experimento/entorno.txt` antes de cada corrida.
 
 > PENDIENTE: al cerrar el experimento, agregar el commit y la huella SHA-256 de la versión usada, y las fechas de cada tanda del Escenario B.
 

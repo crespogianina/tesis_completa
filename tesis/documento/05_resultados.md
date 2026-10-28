@@ -1,44 +1,137 @@
-# Capítulo 5. Avance de implementación y estrategia de validación
+# Capítulo 5. Resultados
 
-El presente capítulo expone la estructura del diseño experimental definido para evaluar el desempeño del sistema propuesto. Dado que el proyecto se encuentra en la fase de finalización del despliegue del Producto Mínimo Viable (MVP), el enfoque de este capítulo se centra en establecer el protocolo metodológico riguroso que guiará la obtención de resultados empíricos, garantizando que la futura recolección de datos permita contrastar formalmente las hipótesis de investigación.
+Este capítulo presenta los resultados del experimento descrito en el Capítulo 3. Primero se informa cómo se ejecutó cada escenario y qué desvíos hubo respecto del procedimiento previsto (sección 5.1); luego, los resultados de cada hipótesis específica (secciones 5.2 a 5.6), la decisión sobre cada una según el criterio de la Tabla 8 (sección 5.7) y los análisis secundarios (sección 5.8). Todos los valores provienen de la ejecución de scripts/analisis_estadistico.py sobre la planilla consolidada; la interpretación de los resultados se reserva para el Capítulo 6.
 
-## 5.1 Estrategia de evaluación
+## 5.1 Ejecución del experimento y desvíos del procedimiento
 
-Para garantizar la validez de los resultados y dar respuesta a las hipótesis planteadas (H1-H5), se ha diseñado un experimento basado en el procesamiento de una muestra de control de 100 casos de prueba. Esta muestra está compuesta por leads simulados representativos de la casuística real del sector inmobiliario.
+La Tabla 12 resume la ejecución de cada escenario.
 
-Estos 100 casos serán procesados y evaluados bajo dos escenarios comparativos:
+**Tabla 12**
 
-Escenario A (Línea Base / Actual): Simula la gestión manual tradicional de los leads, sin la intervención de flujos automatizados ni procesamiento mediante inteligencia artificial.
+*Ejecución de los escenarios*
 
-Escenario B (Sistema Propuesto): Procesamiento de los mismos 100 leads a través de la arquitectura desarrollada, utilizando los flujos de orquestación en n8n, el procesamiento de lenguaje natural y la persistencia estructurada en la base de datos PostgreSQL.
+| Aspecto | Escenario A (manual) | Escenario B (automatizado) |
+|---|---|---|
+| Fechas de ejecución | [COMPLETAR] | Corrida 1: del 22 de octubre de 2026 al [COMPLETAR]. Corridas 2 y 3: [COMPLETAR] |
+| Ejecutado por | [COMPLETAR: perfil del evaluador, sin datos que lo identifiquen] | n8n 2.12.2 y PostgreSQL 15.19 en Docker; WF-2 con `gemini-3.5-flash` (versión 3.5-flash-05-2026) |
+| Sesiones o tandas | [COMPLETAR: cantidad de sesiones y casos por sesión] | [COMPLETAR: cantidad de tandas y casos por tanda] |
+| Casos procesados | [COMPLETAR] / 100 | [COMPLETAR] / 100 por corrida |
+| Casos fallidos | — | [COMPLETAR] |
 
-## 5.2 Configuración del entorno y fuentes de evidencia
+*Nota.* Versión de los workflows: commit [COMPLETAR], huella SHA-256 en el Anexo C.
 
-Para asegurar la objetividad y trazabilidad de los resultados empíricos durante la ejecución del Escenario B, se ha descartado el uso de estimaciones. Todos los valores cuantitativos serán extraídos directamente de las herramientas de la arquitectura:
+Durante la ejecución se registraron los siguientes desvíos respecto del procedimiento de la sección 3.7:
 
-1. Logs de n8n: Se utilizarán los registros de ejecución de los nodos para medir tiempos de procesamiento, latencia en la captura y tasa de éxito en la automatización de tareas.
-2. Base de datos PostgreSQL: Se consultarán las tablas de registros y estados para validar la correcta extracción de entidades, la precisión del modelo de scoring y la correcta detección de registros duplicados.
+1. Ejecución del Escenario B por tandas. El procedimiento preveía procesar cada corrida de forma continua. Como el experimento se ejecutó con el nivel gratuito de la API de Gemini, limitado a 20 solicitudes diarias por modelo, cada corrida se procesó en tandas sucesivas, de una por día. La base de datos se recreó al inicio de la corrida y no entre tandas, de modo que los duplicados del corpus siempre encontraron su caso original. El orden de envío y la espera entre casos fueron los previstos. El fraccionamiento no afecta la medición del tiempo, que se registra caso por caso, pero sí implica que los casos de una misma corrida se procesaron en días distintos.
+2. Casos interrumpidos por la cuota. Cuando la cuota diaria se agotó durante el procesamiento de un caso, el modelo no respondió en ninguno de los intentos previstos. Ese caso no se contó como fallido: el script de ejecución eliminó el lead incompleto y el caso se volvió a enviar al comienzo de la tanda siguiente. El criterio es que el agotamiento de una cuota de prueba es una restricción del entorno experimental y no un error del sistema evaluado: en un despliegue con facturación ese límite no existe. Los casos reenviados por este motivo fueron [COMPLETAR: lista de identificadores], uno por tanda. Un fallo por otra causa —error del workflow, tiempo de espera agotado o salida inválida— se trató como fallido, según la sección 3.7.
+3. Nombre del modelo en los mensajes de cuota. Los mensajes de límite de cuota de la API nombran `gemini-3.6-flash`, aunque WF-2 invoca `gemini-3.5-flash` en las dos llamadas (Anexo C, sección C.3). n8n no conserva la versión del modelo informada en cada respuesta, por lo que esa versión no se verificó caso por caso.
 
-## 5.3 Matriz de resultados y contraste de hipótesis
+> PENDIENTE: agregar cualquier otro desvío anotado en la bitácora (por ejemplo, sesiones del Escenario A interrumpidas o reprogramadas) y, si no se realizan las tres corridas o la medida del anotador externo, declararlo aquí.
 
-A continuación, se presenta la matriz formal de recolección de métricas. Esta estructura vincula cada uno de los indicadores definidos con su respectiva hipótesis, detallando la fuente de evidencia empírica. Los valores finales se incorporarán tras la ejecución completa de los 100 casos en el entorno de pruebas definitivo.
+## 5.2 Tiempo de respuesta (H1)
 
-**Tabla 4**
+**Tabla 13**
 
-| Hipótesis | Indicador Evaluado | Escenario A (Gestión Manual) | Escenario B (n8n + PostgreSQL) | Fuente de Evidencia Empírica |
+*Tiempo de respuesta inicial por escenario*
+
+| Medida | Escenario A | Escenario B |
+|---|---|---|
+| Mediana (s) | [COMPLETAR] | [COMPLETAR] |
+| Rango intercuartílico (s) | [COMPLETAR] | [COMPLETAR] |
+| Reducción relativa mediana por caso | — | [COMPLETAR] % (IC 95 % bootstrap: [COMPLETAR]) |
+| Prueba de Wilcoxon | — | W = [COMPLETAR], p = [COMPLETAR], r biserial = [COMPLETAR] |
+
+*Nota.* n = [COMPLETAR] casos no duplicados. Los casos fallidos de B se incluyen con t_B = t_A (sección 3.7).
+
+> PENDIENTE: un párrafo que describa el resultado sin interpretarlo (cuánto se redujo el tiempo y si el límite inferior del intervalo alcanza la meta del 60 %).
+
+## 5.3 Precisión de extracción (H2)
+
+**Tabla 14**
+
+*Precisión de extracción por campo y global*
+
+| Campo | Escenario A | Escenario B | p ajustado (Holm) |
+|---|---|---|---|
+| Nombre | [COMPLETAR] % | [COMPLETAR] % | [COMPLETAR] |
+| Zona | [COMPLETAR] % | [COMPLETAR] % | [COMPLETAR] |
+| Tipo de operación | [COMPLETAR] % | [COMPLETAR] % | [COMPLETAR] |
+| Presupuesto | [COMPLETAR] % | [COMPLETAR] % | [COMPLETAR] |
+| Urgencia | [COMPLETAR] % | [COMPLETAR] % | [COMPLETAR] |
+| Intención | [COMPLETAR] % | [COMPLETAR] % | [COMPLETAR] |
+| Global | [COMPLETAR] % | [COMPLETAR] % (IC 95 % bootstrap: [COMPLETAR]) | Wilcoxon por caso: p = [COMPLETAR] |
+
+*Nota.* La comparación por campo (McNemar mid-p) es exploratoria (sección 3.9). Los campos de texto libre se evaluaron de forma ciega (sección 3.5).
+
+> PENDIENTE: un párrafo con el resultado global, los campos con más errores en cada escenario y un ejemplo de error típico de B, si lo hay.
+
+## 5.4 Precisión de clasificación (H3)
+
+**Tabla 15**
+
+*Precisión de clasificación por escenario*
+
+| Medida | Escenario A | Escenario B |
+|---|---|---|
+| Casos con prioridad correcta | [COMPLETAR] % (IC 95 % Wilson: [COMPLETAR]) | [COMPLETAR] % (IC 95 % Wilson: [COMPLETAR]) |
+| Diferencia B − A | — | [COMPLETAR] pp (IC 95 % Newcombe: [COMPLETAR]) |
+| Prueba de McNemar mid-p | — | p = [COMPLETAR] |
+
+**Tabla 16**
+
+*Matrices de confusión de la prioridad*
+
+| Ground truth | A: baja | A: media | A: alta | B: baja | B: media | B: alta | B: sin prioridad |
+|---|---|---|---|---|---|---|---|
+| Baja | | | | | | | |
+| Media | | | | | | | |
+| Alta | | | | | | | |
+
+*Nota.* «Sin prioridad» corresponde a casos que B derivó a revisión manual o no terminó.
+
+> PENDIENTE: un párrafo con el resultado y el tipo de error más frecuente (por ejemplo, si B tiende a sobrestimar la prioridad).
+
+## 5.5 Eficiencia operativa (H4)
+
+En el Escenario B, [COMPLETAR] de los [COMPLETAR] casos completaron el flujo sin intervención humana ([COMPLETAR] %; IC 95 % Wilson: [COMPLETAR]). Los casos restantes se distribuyeron así: [COMPLETAR: revisión manual, errores de workflow, tiempo agotado].
+
+## 5.6 Detección de duplicados (H5)
+
+**Tabla 17**
+
+*Detección de duplicados por escenario*
+
+| Medida | Escenario A | Escenario B |
+|---|---|---|
+| Sensibilidad | [COMPLETAR] (IC 95 % Wilson: [COMPLETAR]) | [COMPLETAR] (IC 95 % Wilson: [COMPLETAR]) |
+| Falsos positivos | [COMPLETAR] (IC 95 % Wilson: [COMPLETAR]) | [COMPLETAR] (IC 95 % Wilson: [COMPLETAR]) |
+
+*Nota.* Por el tamaño del subgrupo de duplicados, H5 puede alcanzar como máximo el nivel «compatible con la meta» (sección 3.3.2).
+
+## 5.7 Decisión sobre las hipótesis
+
+**Tabla 18**
+
+*Decisión sobre las hipótesis específicas según el criterio de la Tabla 8*
+
+| Hipótesis | Meta | Estimación (IC 95 %) | p ajustado (Holm) | Decisión |
 |---|---|---|---|---|
-| H1 | Tiempo de respuesta promedio | [Ejecución pendiente] | [Ejecución pendiente] | Logs de ejecución (n8n) |
-| H2 | Precisión de extracción de datos | [Ejecución pendiente] | [Ejecución pendiente] | Comparación PostgreSQL vs. Ground truth |
-| H3 | Precisión de calificación | [Ejecución pendiente] | [Ejecución pendiente] | Tablas de estado (PostgreSQL) |
-| H4 | Eficiencia operativa | [Ejecución pendiente] | [Ejecución pendiente] | Registro del proceso (n8n) |
-| H5 | Detección de duplicados | [Ejecución pendiente] | [Ejecución pendiente] | Tabla de leads (PostgreSQL) |
+| H1 | Reducción mediana ≥ 60 % | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] |
+| H2 | ≥ 85 % | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] |
+| H3 | ≥ 80 % | [COMPLETAR] | [COMPLETAR] | [COMPLETAR] |
+| H4 | ≥ 70 % | [COMPLETAR] | No aplica | [COMPLETAR] |
+| H5 | Sensibilidad ≥ 90 % | [COMPLETAR] | No aplica | [COMPLETAR] |
 
-_Nota: Las celdas marcadas como [Ejecución pendiente] serán completadas con los valores numéricos exactos una vez finalizada la batería de pruebas de los 100 casos._
+*Nota.* Cuando la decisión es «compatible con la meta», se indica qué condición no se cumplió.
 
-## 5.4 Discusión y proyecciones
+## 5.8 Análisis secundarios
 
-Desde una perspectiva académica, la definición de este protocolo experimental aporta el marco de rigor necesario para validar la arquitectura propuesta. La estructura de la matriz (Sección 5.3) asegura que, una vez ejecutadas las pruebas, se cuente con los datos empíricos necesarios para confirmar o refutar las mejoras en estandarización, reducción de tiempos y trazabilidad.
+Los análisis de esta sección son exploratorios y no tienen carácter confirmatorio (sección 3.9).
 
-Durante la fase de desarrollo del MVP se realizaron pruebas de integración que verificaron el funcionamiento del endpoint de ingesta, la ejecución de nodos en n8n y la escritura de registros en las tablas de PostgreSQL bajo casos de prueba individuales. Estas pruebas tuvieron por objetivo confirmar la viabilidad técnica de los componentes principales de la arquitectura y no constituyen la evaluación cuantitativa formal del sistema, la cual dependerá de la ejecución integral de la muestra de 100 casos sobre ambos escenarios tal como se describe en las secciones 5.1 y 5.2. El contraste formal de las hipótesis H1 a H5 queda condicionado a dicha ejecución completa.
+Precisión de clasificación por categoría de caso. [COMPLETAR: tabla o párrafo con completos, parciales y ambiguos para A y B, con intervalos de Wilson.]
 
-Se prevé que el principal desafío durante dicha ejecución será la estabilización de los tiempos de respuesta del modelo de lenguaje, lo cual requerirá un monitoreo exhaustivo a través de los logs de n8n documentados en la matriz.
+Estabilidad del Escenario B entre corridas. [COMPLETAR: proporción de casos con la misma prioridad en las tres corridas, kappa de Fleiss y desvío estándar del score por caso.]
+
+Origen de los errores de clasificación de B. [COMPLETAR: cuántos errores se corrigen al sustituir la intención, la urgencia o la completitud por su valor de referencia.]
+
+Acuerdo con el anotador externo. [COMPLETAR: kappa de Cohen para la prioridad, la urgencia y la intención, o eliminar este párrafo si la medida no se realizó y declararlo en la sección 5.1.]

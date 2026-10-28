@@ -328,4 +328,6 @@ def main():
 
 
 if __name__ == '__main__':
+    # En Windows, al redirigir la salida a un archivo se usa cp1252 y falla con «−» o «≥»
+    sys.stdout.reconfigure(encoding='utf-8')
     main()
