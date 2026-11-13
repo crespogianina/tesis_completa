@@ -26,6 +26,8 @@ import {
   atrasado,
   estadoBadgeClass,
   formatearActividad,
+  formatPresupuesto,
+  formatTelefono,
   intentBadgeClass,
   linkWhatsApp,
   PRIORIDAD_LABEL,
@@ -56,6 +58,7 @@ import { OtrasConsultas } from "@/components/ficha/OtrasConsultas";
 import { armarHistorial, EnQueQuedo, LineaDeTiempo } from "@/components/ficha/Historial";
 import { RegistrarActividad } from "@/components/ficha/RegistrarActividad";
 import { PropiedadesSugeridas } from "@/components/ficha/PropiedadesSugeridas";
+import { DesgloseScore } from "@/components/ficha/DesgloseScore";
 
 export const Route = createFileRoute("/leads_/$id")({
   head: () => ({
@@ -186,7 +189,7 @@ function FichaLead() {
   const telefonoWa = linkWhatsApp(lead.phone);
   const resumenIa = detalle.lead.resumen_ia;
   const presupuesto =
-    lead.budgetText ||
+    formatPresupuesto(lead.budgetText) ||
     (lead.budget != null ? `$${lead.budget.toLocaleString("es-AR")}` : "Sin especificar");
 
   async function cambiarEtapa(destino: string, etapa: EtapaInfo) {
@@ -372,7 +375,7 @@ function FichaLead() {
               <Dato
                 icon={<Phone className="h-4 w-4" />}
                 label="Teléfono"
-                value={lead.phone || "—"}
+                value={formatTelefono(lead.phone) || "—"}
               />
               <Dato icon={<Mail className="h-4 w-4" />} label="Email" value={lead.email || "—"} />
             </section>
@@ -489,6 +492,7 @@ function FichaLead() {
                   </p>
                 </section>
               </div>
+              <DesgloseScore lead={detalle.lead} />
             </TabsContent>
             <TabsContent
               value="propiedades"

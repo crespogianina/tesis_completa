@@ -2,10 +2,17 @@
 chcp 65001 >nul
 cd /d "%~dp0marketflow-admin-hub"
 title MarketFlow - Panel de gestion
-if exist node_modules\.bin\vite.cmd goto dev
-echo Instalando dependencias (solo la primera vez, puede tardar unos minutos)...
+rem Reinstala las dependencias si faltan o si cambió package-lock.json (por ejemplo, después de actualizar).
+if not exist node_modules\.bin\vite.cmd goto instalar
+if not exist node_modules\.mf_lock goto instalar
+fc /b package-lock.json node_modules\.mf_lock >nul 2>&1
+if errorlevel 1 goto instalar
+goto dev
+:instalar
+echo Instalando dependencias, puede tardar unos minutos...
 call npm ci --no-audit --no-fund
 if errorlevel 1 goto fallo
+copy /Y package-lock.json node_modules\.mf_lock >nul
 :dev
 echo.
 echo ================================================================

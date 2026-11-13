@@ -79,7 +79,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all();\nconst params = $('WF6 · Validar parámetros').first().json;\n\n// Si no hay filas, no hay total_count devuelto por la ventana -> 0\nconst total = items.length > 0 ? Number(items[0].json.total_count) : 0;\n\nconst leads = items.map(item => {\n  const { total_count, ...lead } = item.json;\n  return lead;\n});\n\nreturn [{\n  json: {\n    leads,\n    pagination: {\n      total,\n      limit: params.limit,\n      offset: params.offset\n    }\n  }\n}];"
+        "jsCode": "// «Consultar leads» tiene alwaysOutputData: sin filas devuelve un ítem vacío que no es un lead.\nconst items = $input.all().filter(i => i.json && i.json.id != null);\nconst params = $('WF6 · Validar parámetros').first().json;\n\n// Si no hay filas, no hay total_count devuelto por la ventana -> 0\nconst total = items.length > 0 ? (Number(items[0].json.total_count) || 0) : 0;\n\nconst leads = items.map(item => {\n  const { total_count, ...lead } = item.json;\n  return lead;\n});\n\nreturn [{\n  json: {\n    leads,\n    pagination: {\n      total,\n      limit: params.limit,\n      offset: params.offset\n    }\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

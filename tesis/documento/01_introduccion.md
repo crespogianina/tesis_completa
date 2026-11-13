@@ -62,7 +62,7 @@ El alcance tiene las siguientes limitaciones, que se retoman en el Capítulo 3 (
 - El escenario manual lo ejecuta una sola persona, cuya velocidad y criterio no representan a todos los operadores posibles.
 - El sistema depende de servicios externos —en particular, la API del modelo de lenguaje— cuya disponibilidad, cuota y comportamiento no controla. Los resultados corresponden a una versión y una fecha determinadas del modelo.
 - El sistema no se integra con CRM corporativos ni con portales inmobiliarios.
-- El prototipo no incluye todas las medidas de seguridad que requeriría un uso productivo, como la limitación de tasa en el punto de entrada público (Capítulo 4, sección 4.7).
+- El prototipo no incluye todas las medidas de seguridad que requeriría un uso productivo, como el cifrado de la comunicación con el panel o la protección contra envíos automatizados más allá del límite por origen (Capítulo 4, sección 4.7).
 - El estudio mide si el sistema clasifica los leads conforme a su propia regla de scoring; no mide si esa regla predice la conversión comercial, lo que requeriría datos de operaciones reales.
 
 Estas limitaciones no invalidan la propuesta, pero delimitan el alcance de sus conclusiones.

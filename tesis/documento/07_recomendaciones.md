@@ -4,9 +4,10 @@ A partir del desarrollo realizado y de las limitaciones identificadas, se propon
 
 ## 7.1 Corto plazo (0 a 6 meses)
 
+- **Estimación de la intención.** Es el punto de mejora con más impacto según el experimento: 29 de los 34 errores de clasificación del sistema se originan en ese componente (sección 5.8). Se propone agregar al prompt de WF-2 ejemplos resueltos de cada nivel de la rúbrica y repetir la evaluación con el modelo previsto en la metodología y con modelos locales de mayor tamaño, sobre el mismo corpus y con el mismo plan de análisis, para separar el efecto del prompt del efecto del modelo.
+- **Vigencia de las credenciales externas.** Durante el experimento, la autorización de Gmail en n8n venció y obligó a descartar y repetir una ejecución del Escenario B (sección 5.1). Se propone que el sistema verifique al arrancar y una vez por día la validez de las credenciales de Gmail y Discord, y avise al equipo antes de que venzan.
 - **Condiciones para un uso con datos reales.** Antes de procesar consultas de clientes reales, el sistema debe informar a cada persona qué datos se recogen y que se procesan mediante un servicio con infraestructura en el exterior, obtener su consentimiento, formalizar la transferencia internacional con el proveedor y utilizar la modalidad paga de la API, conforme a lo analizado en la sección 4.8.
-- **Seguridad del punto de entrada público.** Ubicar el webhook del formulario detrás de un servicio con limitación de tasa y protección contra envíos automatizados, y cifrar la comunicación con el panel (sección 4.7).
-- **Componentes del score en el panel.** Mostrar por separado la intención, la urgencia y la completitud de cada lead, para que el equipo pueda auditar la prioridad asignada.
+- **Seguridad del punto de entrada público.** Complementar el límite de envíos por origen con un servicio de protección contra envíos automatizados distribuidos, y cifrar la comunicación con el panel (sección 4.7).
 - **Canal de WhatsApp productivo.** Reemplazar el entorno de prueba de Twilio por un número de WhatsApp Business aprobado y alojar el sistema en un servidor con dirección estable, en lugar del túnel utilizado durante el desarrollo.
 
 ## 7.2 Mediano plazo (6 a 18 meses)

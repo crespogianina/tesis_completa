@@ -32,7 +32,7 @@ import { useAllLeads } from "@/hooks/useAllLeads";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Dashboard · MarketFlow" },
+      { title: "Resumen · MarketFlow" },
       {
         name: "description",
         content: "Panel de administración de leads inmobiliarios MarketFlow.",
@@ -283,7 +283,7 @@ function DashboardPage() {
         <QuickLink
           to="/reportes"
           title="Reportes"
-          description="Intención, operaciones, estados y zonas"
+          description="Prioridad, operaciones, estados y zonas"
           icon={<BarChart3 className="h-5 w-5" />}
         />
       </div>

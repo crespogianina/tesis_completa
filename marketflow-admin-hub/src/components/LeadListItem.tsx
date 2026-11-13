@@ -8,6 +8,8 @@ import {
   atrasado,
   estadoBadgeClass,
   haceCuanto,
+  formatPresupuesto,
+  formatTelefono,
   intentBadgeClass,
   PRIORIDAD_LABEL,
 } from "@/lib/lead-ui";
@@ -38,7 +40,7 @@ export function LeadListItem({ lead, accion }: { lead: Lead; accion?: ReactNode 
             </p>
             <NewLeadBadge id={lead.id} />
             <p className="mt-1 break-all text-xs text-muted-foreground">
-              {lead.phone || lead.email || "Sin contacto informado"}
+              {formatTelefono(lead.phone) || lead.email || "Sin contacto informado"}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               {lead.channel === "whatsapp" ? "WhatsApp" : "Formulario web"}
@@ -49,7 +51,9 @@ export function LeadListItem({ lead, accion }: { lead: Lead; accion?: ReactNode 
           <p className="text-sm font-medium">
             {lead.operationType} · {lead.location}
           </p>
-          {lead.budgetText && <p className="text-xs text-muted-foreground">{lead.budgetText}</p>}
+          {lead.budgetText && (
+            <p className="text-xs text-muted-foreground">{formatPresupuesto(lead.budgetText)}</p>
+          )}
           <p className="text-xs text-muted-foreground">
             {lead.agent ?? "Sin responsable"} · Ingresó {haceCuanto(lead.createdAt)}
           </p>

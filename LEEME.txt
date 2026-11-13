@@ -8,8 +8,11 @@ Qué hay
   marketflow-admin-hub\   Panel de gestión (con login).
   documentos\             Capítulo 3 y guía para crear Twilio/ngrok.
 
-  EJECUTAR.cmd            Borra todo, levanta el sistema de cero y lo prueba.
-  PROBAR.cmd              Actualiza y prueba sin borrar nada.
+  INICIAR.cmd             USO NORMAL: deja el sistema funcionando (panel, landing, WhatsApp) sin
+                          pruebas automáticas y sin borrar datos. Es el que se usa para la demo.
+  DETENER.cmd             Apaga PostgreSQL, n8n y el modelo local (los datos se conservan).
+  PROBAR.cmd              Actualiza y corre la prueba automática (deja la base como estaba).
+  EJECUTAR.cmd            CUIDADO: borra toda la base, levanta de cero y prueba. Pide confirmación.
   PANEL.cmd               Abre el panel en http://localhost:8080
   LANDING.cmd             Abre la landing en http://localhost:8081
   WHATSAPP_SIMULADO.cmd   Chatear con el bot de WhatsApp desde la compu.
@@ -74,6 +77,35 @@ Con Docker andando:
    Los leads nuevos aparecen solos cada 30 segundos, o con el botón Actualizar.
 
 Las ventanas negras del panel y de la landing tienen que quedar abiertas mientras se usan.
+
+
+USO DIARIO / DEMOSTRACIÓN
+-------------------------
+Doble clic en INICIAR.cmd. Levanta Docker (PostgreSQL + n8n), carga los workflows y credenciales del
+.env, abre NGROK.cmd si NGROK_URL es un dominio de ngrok, y abre el panel (8080) y la landing (8081).
+No crea leads de prueba ni borra nada. PostgreSQL y n8n quedan corriendo de fondo aunque cierres la
+ventana; las ventanas del panel, la landing y ngrok tienen que quedar abiertas mientras se usan.
+Para apagar: DETENER.cmd.
+
+
+IA LOCAL Y GRATIS (SIN GEMINI)
+------------------------------
+Para probar sin gastar tokens ni tener límite de pedidos, el sistema puede usar un modelo de lenguaje
+que corre en tu propia PC (Ollama). En tesis\.env:
+    LLM_LOCAL=true
+    OLLAMA_URL=http://ollama:11434
+    OLLAMA_MODELO=qwen2.5:3b
+y doble clic en INICIAR.cmd. La primera vez descarga el modelo (unos 2 GB, puede tardar varios minutos);
+después queda guardado. Funciona sin internet y GEMINI_API_KEY puede quedar vacía.
+- Lo usan la clasificación de leads (WF-2) y el bot de WhatsApp. Los archivos de los workflows no cambian:
+  el reemplazo se hace al importarlos. Para volver a Gemini: LLM_LOCAL=false e INICIAR.cmd.
+- Con el procesador, cada respuesta tarda entre 10 y 60 segundos según la PC (la primera, más).
+- Si tenés placa de video NVIDIA o mucha RAM, conviene instalar Ollama en Windows (https://ollama.com),
+  abrir una terminal y correr  ollama pull qwen2.5:7b , y en .env poner
+      OLLAMA_URL=http://host.docker.internal:11434
+      OLLAMA_MODELO=qwen2.5:7b
+  Así usa la placa de video y es más rápido y más preciso.
+- Para la tesis: los resultados dependen del modelo. El experimento tiene que informar cuál se usó.
 
 
 WHATSAPP CON UN CELULAR DE VERDAD

@@ -53,14 +53,36 @@ services:
       # Destinatario de los avisos por email al equipo (WF-5) y clave de los webhooks del panel/admin.
       EMAIL_EQUIPO_COMERCIAL: ${EMAIL_EQUIPO_COMERCIAL:-}
       PANEL_API_KEY: ${PANEL_API_KEY:-}
+      # Límite de envíos al webhook de ingesta (WF-1); ver .env.example.
+      INGESTA_LIMITE: ${INGESTA_LIMITE:-on}
+      INGESTA_VENTANA_MIN: ${INGESTA_VENTANA_MIN:-10}
+      INGESTA_MAX_POR_ORIGEN: ${INGESTA_MAX_POR_ORIGEN:-20}
+      INGESTA_MAX_SIN_ORIGEN: ${INGESTA_MAX_SIN_ORIGEN:-100}
       N8N_CORS_ENABLE: "true"
+      # Modelo de lenguaje local (Ollama) en lugar de Gemini: ver LLM_LOCAL en .env.example.
+      LLM_LOCAL: ${LLM_LOCAL:-false}
       N8N_CORS_ALLOW_ORIGIN: "http://localhost:8081"
     volumes:
       - n8n_data:/home/node/.n8n
       - ./n8n/workflows:/home/node/.n8n/workflows
+    # Permite llegar a un Ollama instalado directamente en Windows (OLLAMA_URL=http://host.docker.internal:11434).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       postgres:
         condition: service_healthy
+
+  # Modelo de lenguaje local, gratis y sin límite de uso. Solo se levanta con el perfil «llm-local»
+  # (scripts/levantar.ps1 lo activa cuando LLM_LOCAL=true y OLLAMA_URL apunta a este contenedor).
+  ollama:
+    image: ollama/ollama:${OLLAMA_VERSION:-latest}
+    container_name: tesis_ollama
+    restart: always
+    profiles: ["llm-local"]
+    environment:
+      OLLAMA_KEEP_ALIVE: 24h
+    volumes:
+      - ollama_data:/root/.ollama
 
   realtime:
     build: ./realtime
@@ -87,3 +109,4 @@ services:
 volumes:
   tesis_postgres_data:
   n8n_data:
+  ollama_data:

@@ -47,6 +47,7 @@ _Tablas del modelo de datos_
 | workflow_errors | Errores de ejecución de cualquier workflow | id | N → 0..1 lead |
 | agentes | Usuarios del panel (agentes y administradores), con contraseña cifrada | id | 1 agente → N leads |
 | wa_sessions y wa_mensajes | Estado de cada conversación de WhatsApp y cola de mensajes pendientes | id | Por teléfono |
+| ingesta_limites | Cantidad de pedidos de cada origen por ventana de tiempo, para el límite de envíos del formulario | clave y ventana | Ninguna |
 
 _Nota._ Las claves foráneas de `lead_interactions`, `lead_events` y `seguimientos` se eliminan en cascada con el lead. Elaboración propia.
 
@@ -109,6 +110,8 @@ Antes de usar la respuesta, WF-2 la valida: comprueba que sea un objeto JSON, qu
 
 Si la segunda llamada también falla, el lead pasa a estado `revision_manual` y el equipo recibe un aviso por Discord y por correo electrónico. El sistema nunca asigna valores por defecto a un lead que el modelo no pudo procesar: es preferible que una persona lo revise a que se lo clasifique con datos inventados. El evento `ia_procesado` registra para cada lead si hizo falta la segunda llamada, de modo que el número de reintentos queda disponible para el análisis (Capítulo 3, sección 3.4).
 
+Como alternativa a la API, el sistema puede usar un modelo de lenguaje local servido por Ollama, en la misma computadora o en un contenedor incluido en Docker. Se activa con la variable `LLM_LOCAL` del archivo de configuración: al arrancar, el script de puesta en marcha reemplaza los nodos de Gemini de WF-2 y del chatbot por nodos de Ollama con el modelo indicado en la variable `OLLAMA_MODELO` (en el experimento, `qwen2.5:7b`), con la misma temperatura y con la salida restringida a JSON. El prompt, la validación, el reintento y la derivación a revisión manual no cambian. Esta opción elimina el costo por consulta y el límite de cuota, y evita enviar los mensajes de los clientes a un servicio externo, a cambio de requerir una computadora con recursos suficientes para ejecutar el modelo. Fue la configuración usada en el experimento (sección 5.1).
+
 ## 4.5 Implementación del modelo de scoring
 
 WF-2 calcula el score con la función definida en la sección 2.7:
@@ -150,7 +153,7 @@ Este mecanismo reconoce las variaciones de formato en el teléfono, el email, la
 - El webhook de WhatsApp verifica la firma HMAC que Twilio agrega a cada solicitud y rechaza las que no la tienen o no coinciden.
 - Los webhooks que ejecutan seguimientos y reportes a demanda exigen una clave de API en el encabezado de la solicitud.
 - El panel requiere iniciar sesión. Las contraseñas se almacenan cifradas con bcrypt mediante la extensión pgcrypto de PostgreSQL. Al iniciar sesión, el sistema emite un token firmado con HMAC-SHA256 que vence a las 12 horas. Cinco contraseñas incorrectas seguidas bloquean la cuenta durante 15 minutos. Las acciones de administración, como crear agentes, requieren el rol de administrador.
-- El webhook de ingesta del formulario web es público, porque lo invoca el navegador de cualquier visitante. Valida el contenido de cada solicitud, pero no limita la cantidad de solicitudes por origen. Esta es una limitación del prototipo: en un despliegue productivo, ese punto de entrada debe ubicarse detrás de un servicio con limitación de tasa y protección contra envíos automatizados (Capítulo 7).
+- El webhook de ingesta del formulario web es público, porque lo invoca el navegador de cualquier visitante. Además de validar el contenido de cada solicitud, limita la cantidad de solicitudes por origen: cuenta los pedidos de cada dirección IP en ventanas de 10 minutos y, si superan el máximo configurado (20 por defecto), responde con el código 429 sin procesar la consulta ni invocar al modelo de lenguaje. La dirección se toma de la cabecera que agrega el proxy más cercano, porque las anteriores pueden ser falsificadas por el cliente; si el sistema se ejecuta sin proxy, todos los pedidos comparten un máximo común. Los scripts autorizados —como el del experimento— quedan exentos al identificarse con la clave del sistema. Este mecanismo frena el envío masivo desde un mismo origen, pero no un ataque distribuido desde muchas direcciones, que requiere un servicio de protección externo (Capítulo 7).
 
 **Observabilidad.** Cada workflow tiene un manejador de errores que registra el workflow, el nodo, el mensaje y, cuando corresponde, el lead afectado en la tabla `workflow_errors`. Junto con los eventos de `lead_events`, esto permite reconstruir qué ocurrió con cada lead y en qué paso falló un procesamiento.
 
@@ -158,7 +161,7 @@ Este mecanismo reconoce las variaciones de formato en el teléfono, el email, la
 
 **Escalabilidad.** Como se explicó en la sección 4.1, la orquestación centralizada en una sola instancia de n8n prioriza la trazabilidad por sobre la escalabilidad. El sistema puede crecer verticalmente —con más recursos para el contenedor— y n8n admite un modo de ejecución con colas y varios procesos de trabajo (n8n GmbH, 2025), pero ese modo no se configuró ni se evaluó en este trabajo.
 
-**Interfaz para el equipo comercial.** El panel de administración es una aplicación web desarrollada con React, TypeScript y Vite, que consume la API de los workflows WF-6, WF-7 y WF-8. Permite listar los leads, ver el detalle de cada uno —mensaje original, resumen, score, prioridad, historial de eventos y seguimientos—, asignar un agente, registrar notas y cambiar el estado comercial. Así, quienes trabajan con los leads pueden contrastar la prioridad asignada con el mensaje que la originó, que es la transparencia que justificó la elección de un modelo de scoring basado en reglas (sección 2.7). El panel no muestra todavía los tres componentes del score por separado; incorporarlos facilitaría esa auditoría y se propone como mejora en el Capítulo 7.
+**Interfaz para el equipo comercial.** El panel de administración es una aplicación web desarrollada con React, TypeScript y Vite, que consume la API de los workflows WF-6, WF-7 y WF-8. Permite listar los leads, ver el detalle de cada uno —mensaje original, resumen, score, prioridad, historial de eventos y seguimientos—, asignar un agente, registrar notas y cambiar el estado comercial. El detalle incluye además el desglose del score: el valor de la intención, la urgencia y la completitud, el peso de cada una y su aporte al resultado, junto con los umbrales de prioridad. Así, quienes trabajan con los leads pueden ver por qué un lead recibió su prioridad y contrastarla con el mensaje que la originó, que es la transparencia que justificó la elección de un modelo de scoring basado en reglas (sección 2.7).
 
 ## 4.8 Consideraciones éticas, legales y protección de datos
 
@@ -180,7 +183,7 @@ El experimento de este trabajo utiliza exclusivamente datos sintéticos: los nom
 
 La implementación se verificó con dos tipos de pruebas automatizadas, independientes del experimento del Capítulo 3. Estas pruebas comprueban que el sistema hace lo que su diseño establece; no miden su desempeño frente al ground truth, que es el objeto del experimento.
 
-- **Pruebas de la lógica de los workflows** (`tests/wf_logic.test.js`). Ejecutan el código JavaScript de los nodos de n8n fuera del motor, con entradas preparadas, y comprueban 125 condiciones: la normalización de teléfonos y la huella de duplicados, el cálculo de la completitud y del score, la conversión de los niveles de urgencia e intención, el tratamiento de las respuestas inválidas y de los errores de la API, la cola de WhatsApp y los permisos del panel, entre otras. Todas se cumplen en la versión utilizada en el experimento.
+- **Pruebas de la lógica de los workflows** (`tests/wf_logic.test.js`). Ejecutan el código JavaScript de los nodos de n8n fuera del motor, con entradas preparadas, y comprueban 133 condiciones: la normalización de teléfonos y la huella de duplicados, el cálculo de la completitud y del score, la conversión de los niveles de urgencia e intención, el tratamiento de las respuestas inválidas y de los errores de la API, la cola de WhatsApp, el límite de envíos y los permisos del panel, entre otras. Todas se cumplen en la versión utilizada en el experimento.
 - **Prueba de punta a punta** (`scripts/levantar.ps1`). Levanta el entorno completo y envía consultas reales a los webhooks: un lead nuevo que recorre WF-1 a WF-4, un duplicado, seguimientos vencidos y futuros, el resumen diario, el inicio de sesión y los permisos del panel, la asignación de agentes, los cambios de estado y una conversación completa por WhatsApp. Al finalizar, informa el resultado de cada verificación y elimina los datos de prueba.
 
 Los resultados del procesamiento de los 100 casos del corpus se presentan en el Capítulo 5.

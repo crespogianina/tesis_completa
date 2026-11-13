@@ -70,10 +70,10 @@ class Planilla(unittest.TestCase):
         db = [{'lead_id': '10', 'nombre_cliente': 'Ana', 'zona_interes': 'Godoy Cruz, Mendoza', 'tipo_operacion': 'alquiler',
                'presupuesto': 'ARS 400.000', 'presupuesto_monto': '400000.00', 'presupuesto_moneda': 'ARS',
                'urgencia': '0.70', 'intencion': '1.00', 'completitud': '1.00', 'score': '0.91', 'prioridad': 'alta',
-               'seg_hasta_clasificar': '6.5', 'flujo_completo_b': '1'},
+               'seg_hasta_clasificar': '6.5', 'flujo_completo_b': '1', 'flujo_completo_b_estricto': '1'},
               {'lead_id': '11', 'nombre_cliente': '', 'zona_interes': '', 'tipo_operacion': '', 'presupuesto': '',
                'presupuesto_monto': '', 'presupuesto_moneda': '', 'urgencia': '', 'intencion': '', 'completitud': '',
-               'score': '', 'prioridad': '', 'seg_hasta_clasificar': '', 'flujo_completo_b': '0'}]
+               'score': '', 'prioridad': '', 'seg_hasta_clasificar': '', 'flujo_completo_b': '0', 'flujo_completo_b_estricto': '0'}]
         self.args = ['--corpus', escribir(d, 'corpus.csv', corpus), '--gt', escribir(d, 'gt.csv', gt),
                      '--a', escribir(d, 'a.csv', a), '--runB', escribir(d, 'runB.csv', runB),
                      '--dbB', escribir(d, 'db.csv', db)]

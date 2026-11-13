@@ -28,6 +28,8 @@ import {
   atrasado,
   estadoBadgeClass,
   haceCuanto,
+  formatPresupuesto,
+  formatTelefono,
   intentBadgeClass,
   PRIORIDAD_LABEL,
 } from "@/lib/lead-ui";
@@ -432,7 +434,7 @@ function LeadsPage() {
                               <NewLeadBadge id={lead.id} />
                             </span>
                             <div className="mt-1 break-all text-xs text-muted-foreground">
-                              {lead.phone || "Sin teléfono"}
+                              {formatTelefono(lead.phone) || "Sin teléfono"}
                             </div>
                             {lead.email && (
                               <div className="mt-0.5 break-all text-xs text-muted-foreground">
@@ -445,7 +447,7 @@ function LeadsPage() {
                             <p className="mt-1 text-xs text-muted-foreground">{lead.location}</p>
                             {lead.budgetText && (
                               <p className="mt-1 text-xs text-muted-foreground">
-                                {lead.budgetText}
+                                {formatPresupuesto(lead.budgetText)}
                               </p>
                             )}
                           </TableCell>

@@ -71,6 +71,11 @@ function Esperar([scriptblock]$Condicion, [int]$Segundos) {
 
 # Ejecuta SQL en el contenedor de PostgreSQL y devuelve la salida (sin encabezados).
 # Las consultas no usan comillas dobles para evitar problemas de escape en Windows PowerShell.
+# Espera a que n8n termine las ejecuciones en curso (antes de borrar datos de prueba, para que un aviso
+# que todavía se está registrando no choque contra un lead ya borrado).
+function EsperarEjecuciones {
+  $null = Esperar { (Sql "select count(*) from execution_entity where status in ('running','new')") -eq '0' } 90
+}
 function Sql([string]$Consulta) {
   $out = & docker exec tesis_postgres psql -U $script:PgUser -d $script:PgDb -X -q -A -t -v ON_ERROR_STOP=1 -c $Consulta 2>&1
   if ($LASTEXITCODE -ne 0) { throw "SQL falló: $out" }
@@ -136,7 +141,17 @@ foreach ($linea in Get-Content '.env') {
 foreach ($k in 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB') {
   if (-not $envVars[$k]) { Detener "Falta $k en .env" }
 }
-if (-not $envVars['GEMINI_API_KEY']) { Detener 'Falta GEMINI_API_KEY en .env. Sin la key, WF-2 no puede extraer entidades ni calcular el score.' }
+# Modelo de lenguaje: Gemini (por defecto) u Ollama local (LLM_LOCAL=true, gratis y sin límite de pedidos).
+$llmLocal = ($envVars['LLM_LOCAL'] -eq 'true')
+$ollamaUrl = $(if ($envVars['OLLAMA_URL']) { $envVars['OLLAMA_URL'].TrimEnd('/') } else { 'http://ollama:11434' })
+$ollamaModelo = $(if ($envVars['OLLAMA_MODELO']) { $envVars['OLLAMA_MODELO'] } else { 'qwen2.5:3b' })
+$ollamaEnDocker = $llmLocal -and ($ollamaUrl -match '^https?://ollama(:|/|$)')
+# El contenedor de Ollama solo se levanta con el perfil llm-local (docker compose lo lee de esta variable).
+# Nombre del modelo en uso, para los mensajes de la prueba.
+$nombreIA = $(if ($llmLocal) { "el modelo local ($ollamaModelo en Ollama)" } else { 'Gemini' })
+$pistaIA = $(if ($llmLocal) { '¿Está abierto Ollama y descargado el modelo?' } else { '¿API key, cuota o modelo?' })
+if ($ollamaEnDocker) { $env:COMPOSE_PROFILES = 'llm-local' } else { Remove-Item Env:COMPOSE_PROFILES -ErrorAction SilentlyContinue }
+if (-not $llmLocal -and -not $envVars['GEMINI_API_KEY']) { Detener 'Falta GEMINI_API_KEY en .env. Sin la key, WF-2 no puede extraer entidades ni calcular el score. (Alternativa gratis: LLM_LOCAL=true, ver .env.example.)' }
 if (-not $envVars['PANEL_API_KEY']) {
   # Clave de los webhooks del panel/admin: se genera una vez y queda en .env (no se sube a GitHub).
   $envVars['PANEL_API_KEY'] = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
@@ -216,7 +231,9 @@ $creds.Add(@{ id = 'YhzN0n1yayDFJvHa'; name = 'Postgres account'; type = 'postgr
     data = @{ host = 'postgres'; port = 5432; database = $envVars['POSTGRES_DB']; user = $envVars['POSTGRES_USER']
       password = $envVars['POSTGRES_PASSWORD']; ssl = 'disable' } })
 $creds.Add(@{ id = 'g7S7sfTCTQlOoPLK'; name = 'Gemini API'; type = 'googlePalmApi'
-    data = @{ host = 'https://generativelanguage.googleapis.com'; apiKey = $envVars['GEMINI_API_KEY'] } })
+    data = @{ host = 'https://generativelanguage.googleapis.com'; apiKey = $(if ($envVars['GEMINI_API_KEY']) { $envVars['GEMINI_API_KEY'] } else { 'sin-configurar' }) } })
+# Ollama (modelo local). Se carga siempre; los workflows solo la usan con LLM_LOCAL=true.
+$creds.Add(@{ id = 'OllamaLocalMktF1'; name = 'Ollama local'; type = 'ollamaApi'; data = @{ baseUrl = $ollamaUrl } })
 if ($envVars['DISCORD_WEBHOOK_URL']) {
   foreach ($id in 'T0C0zIDeUUhvPHTI', 'jzm3fGASPfsZFzjZ') {
     $creds.Add(@{ id = $id; name = "Discord ($id)"; type = 'discordWebhookApi'; data = @{ webhookUri = $envVars['DISCORD_WEBHOOK_URL'] } })
@@ -261,8 +278,74 @@ $emailSimulacion = ($envVars['EMAIL_SIMULACION'] -eq 'true')
 if ($emailSimulacion) { Aviso 'Emails en modo simulación (EMAIL_SIMULACION=true): WF-4 y WF-5 no envían emails; el seguimiento se registra igual. Para la demo con clientes reales, ponerlo en false.' }
 
 # ---------------------------------------------------------------- 5. Workflows
+if ($llmLocal) {
+  Paso "Modelo de lenguaje local: Ollama ($ollamaModelo en $ollamaUrl)"
+  if ($ollamaEnDocker) {
+    $okOl = Esperar { (& docker exec tesis_ollama ollama list 2>$null) -ne $null -and $LASTEXITCODE -eq 0 } 90
+    if (-not $okOl) { Falla 'El contenedor tesis_ollama no responde (docker logs tesis_ollama).' }
+    else {
+      $lista = ((& docker exec tesis_ollama ollama list 2>&1) | Out-String)
+      if ($lista -match [regex]::Escape($ollamaModelo)) { Ok "Modelo $ollamaModelo ya descargado" }
+      else {
+        Write-Host "  Descargando $ollamaModelo (solo la primera vez; puede tardar varios minutos)..." -ForegroundColor Yellow
+        & docker exec tesis_ollama ollama pull $ollamaModelo
+        if ($LASTEXITCODE -eq 0) { Ok "Modelo $ollamaModelo descargado" } else { Falla "No se pudo descargar $ollamaModelo (¿internet? ¿nombre del modelo?)" }
+      }
+    }
+  } else {
+    # Ollama instalado en Windows: si no responde, se abre la app (igual que INICIAR.cmd).
+    if ($ollamaUrl -match 'host\.docker\.internal|localhost|127\.0\.0\.1') {
+      $respondeOl = { try { (Invoke-WebRequest -UseBasicParsing 'http://127.0.0.1:11434/api/tags' -TimeoutSec 3).StatusCode -eq 200 } catch { $false } }
+      if (-not (& $respondeOl)) {
+        $appOl = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama app.exe'
+        if (Test-Path $appOl) { Start-Process $appOl }
+        elseif (Get-Command ollama -ErrorAction SilentlyContinue) { Start-Process ollama -ArgumentList 'serve' -WindowStyle Hidden }
+        if (Esperar $respondeOl 45) { Ok 'Ollama no estaba abierto: se abrió solo' }
+      }
+    }
+    $leerTags = { (& docker exec tesis_n8n node -e "fetch('$ollamaUrl/api/tags').then(r=>r.text()).then(t=>console.log(t)).catch(e=>{console.error(e.message);process.exit(1)})" 2>$null | Out-String) }
+    $okOl = Esperar { (& $leerTags) -match 'models' } 20
+    if (-not $okOl) { Falla "n8n no llega a Ollama en $ollamaUrl. ¿Está abierto Ollama en Windows? Probá también OLLAMA_URL=http://ollama:11434 (contenedor incluido)." }
+    else {
+      $tags = & $leerTags
+      if ($tags -match [regex]::Escape($ollamaModelo)) { Ok "Ollama responde y tiene $ollamaModelo" }
+      else { Falla "Ollama responde pero no tiene $ollamaModelo. En una terminal de Windows: ollama pull $ollamaModelo" }
+    }
+  }
+}
+
 Paso 'Importando y activando workflows'
-$out = & docker exec tesis_n8n n8n import:workflow --separate --input=/home/node/.n8n/workflows/ 2>&1
+$dirImport = '/home/node/.n8n/workflows/'
+if ($llmLocal) {
+  # Copia de los workflows con los nodos de Gemini reemplazados por Ollama (los archivos del repo no se tocan).
+  $tmpLocal = Join-Path $env:TEMP ('marketflow_wf_local_' + [guid]::NewGuid().ToString('N'))
+  New-Item -ItemType Directory -Path $tmpLocal | Out-Null
+  $reemplazados = 0
+  foreach ($f in Get-ChildItem 'n8n/workflows' -Filter '*.json') {
+    $wf = Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($n in $wf.nodes) {
+      if ($n.type -eq '@n8n/n8n-nodes-langchain.lmChatGoogleGemini') {
+        $temp = 0.1
+        if ($n.parameters.options -and $null -ne $n.parameters.options.temperature) { $temp = [double]$n.parameters.options.temperature }
+        $n.type = '@n8n/n8n-nodes-langchain.lmChatOllama'
+        $n.typeVersion = 1
+        $n.parameters = [pscustomobject]@{ model = $ollamaModelo
+          options = [pscustomobject]@{ temperature = $temp; format = 'json'; numCtx = 8192; numPredict = 1024; keepAlive = '24h' } }
+        $n.credentials = [pscustomobject]@{ ollamaApi = [pscustomobject]@{ id = 'OllamaLocalMktF1'; name = 'Ollama local' } }
+        $reemplazados++
+      }
+    }
+    $json = $wf | ConvertTo-Json -Depth 100
+    [System.IO.File]::WriteAllText((Join-Path $tmpLocal $f.Name), $json, (New-Object System.Text.UTF8Encoding($false)))
+  }
+  & docker exec -u root tesis_n8n rm -rf /tmp/wf_local 2>&1 | Out-Null
+  & docker cp $tmpLocal 'tesis_n8n:/tmp/wf_local' | Out-Null
+  & docker exec -u root tesis_n8n chown -R node /tmp/wf_local 2>&1 | Out-Null
+  Remove-Item $tmpLocal -Recurse -Force -ErrorAction SilentlyContinue
+  $dirImport = '/tmp/wf_local/'
+  Ok "Modelo local: $reemplazados nodos de Gemini reemplazados por Ollama ($ollamaModelo) en WF-2 y WF-WA"
+}
+$out = & docker exec tesis_n8n n8n import:workflow --separate "--input=$dirImport" 2>&1
 if ($LASTEXITCODE -eq 0) { Ok 'Workflows importados' } else { Detener "import:workflow falló: $out" }
 
 # n8n 2.x: los workflows se activan "publicándolos" (publish:workflow, uno por uno).
@@ -337,8 +420,13 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
 $modelos = foreach ($wf in @(@{ Archivo = '7zbUYYpe0woZtTr4.json'; Nombre = 'WF-2' }, @{ Archivo = 'VmpfHSgmz4BU548S.json'; Nombre = 'WF-WA' })) {
   $json = Get-Content (Join-Path $Root "n8n/workflows/$($wf.Archivo)") -Raw -Encoding UTF8 | ConvertFrom-Json
   foreach ($n in $json.nodes | Where-Object { $_.type -like '*lmChatGoogleGemini*' } | Sort-Object name) {
-    '  {0} · {1}: {2} | temperatura {3} | maxOutputTokens {4}' -f $wf.Nombre, $n.name, $n.parameters.modelName,
-      $n.parameters.options.temperature, $n.parameters.options.maxOutputTokens
+    if ($llmLocal) {
+      '  {0} · {1}: Ollama {2} (local, {3}) | temperatura {4} | formato JSON | numCtx 8192 | numPredict 1024' -f $wf.Nombre, $n.name,
+        $ollamaModelo, $ollamaUrl, $n.parameters.options.temperature
+    } else {
+      '  {0} · {1}: {2} | temperatura {3} | maxOutputTokens {4}' -f $wf.Nombre, $n.name, $n.parameters.modelName,
+        $n.parameters.options.temperature, $n.parameters.options.maxOutputTokens
+    }
   }
 }
 # Huella de la versión: un solo SHA-256 sobre los workflows, el esquema y las migraciones. Identifica lo
@@ -383,7 +471,7 @@ if (-not $SinPrueba) {
   }
 
   # 7.1 Ingesta (WF-1)
-  $r = Http 'POST' '/webhook/leads/ingest' $lead
+  $r = Http 'POST' '/webhook/leads/ingest' $lead $clave   # con la clave, el límite de envíos no aplica
   if ($r.Status -eq 200) { Ok 'WF-1 recibió el lead (HTTP 200)' } else { Falla "WF-1 respondió HTTP $($r.Status): $($r.Body)" }
   $leadId = ''
   $hayLead = Esperar { $script:leadIdTmp = Sql "select id from leads where telefono_cliente='$tel' order by id limit 1"; [bool]$script:leadIdTmp } 20
@@ -395,7 +483,7 @@ if (-not $SinPrueba) {
     $fila = Sql "select estado, coalesce(prioridad,'-'), coalesce(score::text,'-'), coalesce(zona_interes,'-'), coalesce(tipo_operacion,'-'), coalesce(presupuesto,'-'), coalesce(intencion::text,'-'), coalesce(urgencia::text,'-') from leads where id=$leadId"
     $c = $fila.Split('|')
     if (-not $clasificado) { Falla 'WF-2 no clasificó el lead en 4 minutos (revisá la ejecución en n8n y workflow_errors)' }
-    elseif ($c[0] -eq 'revision_manual') { Falla "WF-2 mandó el lead a revisión manual: Gemini no devolvió una salida válida (¿API key o modelo?)" }
+    elseif ($c[0] -eq 'revision_manual') { Falla "WF-2 mandó el lead a revisión manual: $nombreIA no devolvió una salida válida ($pistaIA)" }
     else {
       Ok ("WF-2 extrajo y puntuó: zona={0}, operación={1}, presupuesto={2}, intención={3}, urgencia={4}" -f $c[3], $c[4], $c[5], $c[6], $c[7])
       Ok ("Score {0} -> prioridad {1} (estado: {2})" -f $c[2], $c[1], $c[0])
@@ -439,7 +527,7 @@ if (-not $SinPrueba) {
 
     # 7.4 Duplicado (WF-1, hash v2): mismo teléfono en otro formato, mismo mensaje con otras mayúsculas
     $dup = $lead.Clone(); $dup.telefono = '+54 9 ' + $tel.Substring(0, 3) + ' ' + $tel.Substring(3); $dup.mensaje = $lead.mensaje.ToUpper()
-    $r = Http 'POST' '/webhook/leads/ingest' $dup
+    $r = Http 'POST' '/webhook/leads/ingest' $dup $clave
     Start-Sleep -Seconds 4
     $nLeads = Sql "select count(*) from leads where telefono_cliente='$tel'"
     $nDup = Sql "select count(*) from lead_events where lead_id=$leadId and tipo_evento='duplicado_detectado'"
@@ -559,7 +647,7 @@ if (-not $SinPrueba) {
     if ($notifS) { Ok ('WF-5 avisó al equipo: ' + (Sql "select tipo || ' / ' || canal_notif || ' / ' || estado || ' / ' || coalesce(destinatario,'-') from notificaciones where lead_id=$leadS order by id limit 1")) }
     else { Falla 'WF-5 no registró el aviso al equipo del seguimiento enviado' }
   } else { Falla "WF-4 /webhook/seguimientos/procesar con clave respondió HTTP $($r.Status)" }
-  if (-not $ConservarPrueba) { Sql "delete from notificaciones where lead_id in ($leadS, $leadSinMail); delete from leads where id in ($leadS, $leadSinMail)" | Out-Null }
+  if (-not $ConservarPrueba) { EsperarEjecuciones; Sql "delete from notificaciones where lead_id in ($leadS, $leadSinMail); delete from leads where id in ($leadS, $leadSinMail)" | Out-Null }
 
   # 7.7 WhatsApp (WF-WA): conversación completa hasta crear el lead
   if ($twilioOk -or $waSimulacion) {
@@ -609,8 +697,8 @@ if (-not $SinPrueba) {
         Sql "delete from leads where id=$leadWa; delete from customers where telefono like '%$($telWa.Substring(3))'" | Out-Null
       }
     } elseif ($sinIA) {
-      Falla ("WF-WA: Gemini no respondió en el mensaje $turnos (cuota o saturación). El bot avisó al cliente y " +
-        'reintenta solo; a la tercera falla crea el lead para revisión manual. Revisá la cuota de GEMINI_API_KEY.')
+      Falla ("WF-WA: $nombreIA no respondió en el mensaje $turnos. El bot avisó al cliente y " +
+        "reintenta solo; a la tercera falla crea el lead para revisión manual. $pistaIA")
     } else {
       $hist = Sql "select historial::text from wa_sessions where telefono='$telWa'"
       Falla "WF-WA: después de $turnos mensajes no se creó el lead. Conversación: $hist"
@@ -645,6 +733,7 @@ if (-not $SinPrueba) {
 
   # 7.9 Limpieza
   if ($leadId -and -not $ConservarPrueba) {
+    EsperarEjecuciones
     Sql "delete from notificaciones where lead_id in (select id from leads where telefono_cliente='$tel'); delete from leads where telefono_cliente='$tel'; delete from customers where telefono='$tel'" | Out-Null
     Sql "delete from agentes where email='agente.$tel@example.com'" | Out-Null
     Ok 'Lead y agente de prueba borrados (usar -ConservarPrueba para dejarlos)'

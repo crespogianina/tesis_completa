@@ -16,6 +16,8 @@ export interface ApiLead {
   presupuesto: string | null;
   urgencia: string | null;
   intencion: string | null;
+  /** Solo en el detalle (WF-7): proporción de los seis campos presentes, la que usó WF-2 en el score. */
+  completitud?: string | null;
   score: string | null;
   prioridad: string | null;
   resumen_ia: string | null;
@@ -115,9 +117,12 @@ export async function fetchAllLeads(signal?: AbortSignal): Promise<Lead[]> {
       { signal: requestSignal, cache: "no-store" },
     );
     if (!Array.isArray(data.leads)) throw new Error("Respuesta inválida al sincronizar los leads.");
-    const batch = data.leads.map(mapApiLeadToLead);
+    // WF-6 puede devolver un ítem vacío (p. ej. un "{}" cuando la consulta no trae filas):
+    // sin id no es un lead y aparecería como "Sin nombre" en todas las vistas.
+    const crudos = data.leads.filter((l) => l && l.id != null && String(l.id) !== "");
+    const batch = crudos.map(mapApiLeadToLead);
     batch.forEach((lead) => all.set(lead.id, lead));
-    if (batch.length < LIMIT) return [...all.values()];
+    if (data.leads.length < LIMIT) return [...all.values()];
   }
 }
 
@@ -147,8 +152,15 @@ export function parsePresupuesto(texto: string | null): number | null {
   return valor > 0 ? Math.round(valor) : null;
 }
 
+/** Número finito o null: evita que un id vacío o mal formado termine como NaN en filtros y totales. */
+function aNumero(v: number | string | null | undefined): number | null {
+  if (v == null || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
 export function mapApiLeadToLead(api: ApiLead): Lead {
-  const score = api.score != null && api.score !== "" ? Number(api.score) : null;
+  const score = aNumero(api.score);
   return {
     id: String(api.id),
     name: api.nombre_cliente || "Sin nombre",
@@ -163,9 +175,9 @@ export function mapApiLeadToLead(api: ApiLead): Lead {
     estado: api.estado,
     channel: api.canal,
     agent: api.agente_nombre ?? null,
-    agentId: api.agente_id != null ? Number(api.agente_id) : null,
-    score: score != null && Number.isFinite(score) ? score : null,
+    agentId: aNumero(api.agente_id),
+    score,
     notes: api.resumen_ia ?? api.mensaje ?? "",
-    createdAt: api.fecha_creacion,
+    createdAt: api.fecha_creacion ?? "",
   };
 }

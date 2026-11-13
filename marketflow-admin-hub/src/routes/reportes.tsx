@@ -17,6 +17,13 @@ import { Users, Clock, Flame, MapPin, Loader2 } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { type Intent, type OperationType } from "@/lib/leads-data";
+
+const PRIORIDAD_CORTA: Record<Intent, string> = {
+  HOT: "Alta",
+  WARM: "Media",
+  COLD: "Baja",
+  "SIN CLASIFICAR": "Sin clasificar",
+};
 import { useAllLeads } from "@/hooks/useAllLeads";
 
 export const Route = createFileRoute("/reportes")({
@@ -50,8 +57,8 @@ function ReportesPage() {
     const counts: Record<Intent, number> = { HOT: 0, WARM: 0, COLD: 0, "SIN CLASIFICAR": 0 };
     leads.forEach((l) => counts[l.intent]++);
     return (Object.keys(counts) as Intent[])
-      .map((k) => ({ name: k, value: counts[k] }))
-      .filter((d) => d.name !== "SIN CLASIFICAR" || d.value > 0);
+      .map((k) => ({ key: k, name: PRIORIDAD_CORTA[k], value: counts[k] }))
+      .filter((d) => d.key !== "SIN CLASIFICAR" || d.value > 0);
   }, [leads]);
 
   const opData = useMemo(() => {
@@ -103,7 +110,7 @@ function ReportesPage() {
           accent="text-amber-600"
         />
         <KpiCard
-          title="Leads HOT"
+          title="Prioridad alta"
           value={hotCount}
           icon={<Flame className="h-4 w-4" />}
           accent="text-red-600"
@@ -116,12 +123,12 @@ function ReportesPage() {
         />
       </div>
 
-      {/* Fila 1: intención + operación */}
+      {/* Fila 1: prioridad + operación */}
       <div className="grid items-start gap-4 grid-cols-1 xl:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Distribución de Intención</CardTitle>
-            <CardDescription>HOT · WARM · COLD</CardDescription>
+            <CardTitle className="text-base">Distribución por prioridad</CardTitle>
+            <CardDescription>Alta · Media · Baja (según el score)</CardDescription>
           </CardHeader>
           <CardContent className="h-72">
             {loading ? (
@@ -139,7 +146,7 @@ function ReportesPage() {
                     label
                   >
                     {intentData.map((e) => (
-                      <Cell key={e.name} fill={INTENT_COLORS[e.name as Intent]} />
+                      <Cell key={e.key} fill={INTENT_COLORS[e.key]} />
                     ))}
                   </Pie>
                   <Tooltip />

@@ -86,6 +86,10 @@ def estado(m):
     return lead, '', int(errores)
 
 
+# Con la clave del sistema, WF-1 no le aplica el límite de envíos por origen al script.
+cabeceras = {'Content-Type': 'application/json'}
+if env.get('PANEL_API_KEY'): cabeceras['X-API-Key'] = env['PANEL_API_KEY']
+
 with open(a.corpus, newline='', encoding='utf-8') as f:
     casos = list(csv.DictReader(f))
 marcas()   # falla acá, antes de enviar nada, si la base no responde
@@ -107,7 +111,7 @@ with open(salida, 'a', newline='', encoding='utf-8') as out:
         body = {k: (c.get(k) or '') for k in ('nombre', 'email', 'telefono', 'mensaje')}
         body['canal'] = c.get('canal') or 'web'
         req = urllib.request.Request(a.url, data=json.dumps(body).encode(),
-                                     headers={'Content-Type': 'application/json'}, method='POST')
+                                     headers=cabeceras, method='POST')
         m = marcas()
         t0 = time.time(); ts = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())
         try:

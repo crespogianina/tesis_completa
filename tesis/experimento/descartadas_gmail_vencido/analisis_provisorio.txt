@@ -1,0 +1,58 @@
+Casos: 100 (no duplicados: 90, duplicados: 10)
+Semilla bootstrap: 20260927; remuestreos: 10000
+
+AVISO H1: 1 casos sin tiempo en algún escenario; revisar antes de reportar.
+H1 · Tiempo de respuesta (s)
+  A: mediana 59.0 (RIC 48.0–72.0)
+  B: mediana 3.2 (RIC 2.7–3.7)
+  Reducción relativa mediana por caso: 94.6 %  IC95% bootstrap [93.7 %; 94.9 %]
+  Wilcoxon: W = 0.0, p = 2.6e-16, r biserial = 1.00
+
+H2 · Precisión de extracción (campos correctos / campos evaluados)
+  A: 93.1 %   B: 79.8 %  IC95% bootstrap por caso [76.9 %; 82.8 %]
+  Wilcoxon sobre exactitud por caso: W = 335.5, p = 1.3e-10, r biserial = -0.87
+  Por campo (exploratorio, McNemar mid-p con Holm):
+    nombre          A  98.9 %  B 100.0 %  discordantes B+/A- 1, A+/B- 0  p_Holm = 1
+    zona            A  98.9 %  B  96.7 %  discordantes B+/A- 1, A+/B- 3  p_Holm = 1
+    tipo_operacion  A  94.4 %  B  84.4 %  discordantes B+/A- 3, A+/B- 12  p_Holm = 0.085
+    presupuesto     A  96.7 %  B  98.9 %  discordantes B+/A- 3, A+/B- 1  p_Holm = 1
+    urgencia        A  92.2 %  B  65.6 %  discordantes B+/A- 3, A+/B- 27  p_Holm = 2.3e-05
+    intencion       A  77.8 %  B  33.3 %  discordantes B+/A- 8, A+/B- 48  p_Holm = 1.6e-07
+
+H3 · Precisión de clasificación
+  A: 82.2 % [73.1 %; 88.8 %]   B: 63.3 % [53.0 %; 72.6 %]
+  Tabla pareada: ambos 49, solo B 8, solo A 25, ninguno 8
+  Diferencia B − A: -18.9 pp  IC95% Newcombe [-30.4 %; -6.8 %];  McNemar mid-p p = 0.0029
+  Matriz de confusión A (filas = ground truth baja/media/alta; columnas = asignada baja/media/alta/sin prioridad):
+    baja   [9 0 0 0]
+    media  [ 6 16  2  0]
+    alta   [ 0  8 49  0]
+  Matriz de confusión B (filas = ground truth baja/media/alta; columnas = asignada baja/media/alta/sin prioridad):
+    baja   [9 0 0 0]
+    media  [ 2 17  5  0]
+    alta   [ 2 24 31  0]
+  Errores de B: 33. Se corrigen al sustituir por el valor de referencia: {'intencion': 28, 'urgencia': 6, 'completitud': 2}
+
+H4 · Casos completados sin intervención humana (escenario B)
+  69/100 = 69.0 %  IC95% Wilson [59.4 %; 77.2 %]
+
+H5 · Detección de duplicados
+  A: sensibilidad 10/10 = 100.0 % [72.2 %; 100.0 %]; falsos positivos 0/90 = 0.0 % [0.0 %; 4.1 %]
+  B: sensibilidad 7/10 = 70.0 % [39.7 %; 89.2 %]; falsos positivos 0/90 = 0.0 % [0.0 %; 4.1 %]
+
+Decisión (criterio de la sección 3.9)
+  H1: estimación 94.6 % IC95% [93.7 %; 94.9 %] meta ≥ 60.0 %  p_Holm = 7.8e-16 → Respaldada
+  H2: estimación 79.8 % IC95% [76.9 %; 82.8 %] meta ≥ 85.0 %  p_Holm = 2.5e-10 → No respaldada
+  H3: estimación 63.3 % IC95% [53.0 %; 72.6 %] meta ≥ 80.0 %  p_Holm = 0.0029 → No respaldada
+  H4: estimación 69.0 % IC95% [59.4 %; 77.2 %] meta ≥ 70.0 % → No respaldada
+  H5: estimación 70.0 % IC95% [39.7 %; 89.2 %] meta ≥ 90.0 % → No respaldada
+
+Estabilidad entre 3 corridas del escenario B
+  Casos con la misma prioridad en las 3 corridas: 89/90 = 98.9 % [94.0 %; 99.8 %]
+  Kappa de Fleiss (corridas como evaluadores): 0.99
+  DE del score por caso: mediana 0.000, máximo 0.104
+
+Precisión de clasificación por categoría (descriptivo)
+  completo  n= 30  A 90.0 % [74.4 %; 96.5 %]  B 50.0 % [33.2 %; 66.8 %]
+  parcial   n= 40  A 77.5 % [62.5 %; 87.7 %]  B 67.5 % [52.0 %; 79.9 %]
+  ambiguo   n= 20  A 80.0 % [58.4 %; 91.9 %]  B 75.0 % [53.1 %; 88.8 %]

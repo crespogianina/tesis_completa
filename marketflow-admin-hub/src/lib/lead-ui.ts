@@ -52,13 +52,18 @@ export const HORAS_MAX_SIN_CONTACTO: Record<Intent, number> = {
   COLD: 72,
 };
 
-export const horasDesde = (iso: string) => (Date.now() - new Date(iso).getTime()) / 3_600_000;
+/** Horas transcurridas; 0 si la fecha falta o no se puede leer (así no aparece "NaN" ni cuenta como atrasado). */
+export const horasDesde = (iso: string) => {
+  const t = new Date(iso).getTime();
+  return Number.isFinite(t) ? (Date.now() - t) / 3_600_000 : 0;
+};
 
 export const atrasado = (l: Lead) =>
   sinContactar(l) && horasDesde(l.createdAt) > HORAS_MAX_SIN_CONTACTO[l.intent];
 
 /** "hace 5 min", "hace 3 h", "hace 2 días". */
 export function haceCuanto(iso: string): string {
+  if (!Number.isFinite(new Date(iso).getTime())) return "fecha desconocida";
   const h = horasDesde(iso);
   if (h < 1) return `hace ${Math.max(1, Math.round(h * 60))} min`;
   if (h < 24) return `hace ${Math.floor(h)} h`;
@@ -229,4 +234,41 @@ export function linkWhatsApp(telefono: string): string {
   // El "15" de celular va después del código de área (2 a 4 dígitos): se quita si sobra.
   if (d.length === 12) d = d.replace(/^(\d{2,4}?)15(\d{6,8})$/, "$1$2");
   return d.length === 10 ? `549${d}` : d;
+}
+
+/**
+ * Teléfono legible para la ficha y la lista. "5492615557788" → "+54 9 261 555-7788";
+ * "2615557788" → "261 555-7788". Si el número no tiene un formato argentino reconocible
+ * se muestra tal cual llegó.
+ */
+export function formatTelefono(telefono: string | null | undefined): string {
+  if (!telefono) return "";
+  let d = telefono.replace(/\D/g, "");
+  let prefijo = "";
+  if (d.startsWith("549") && d.length === 13) {
+    prefijo = "+54 9 ";
+    d = d.slice(3);
+  } else if (d.startsWith("54") && d.length === 12) {
+    prefijo = "+54 ";
+    d = d.slice(2);
+  } else if (d.startsWith("0") && d.length === 11) {
+    d = d.slice(1);
+  }
+  if (d.length !== 10) return telefono.trim();
+  // Buenos Aires usa código de área de 2 dígitos; el resto del país (Mendoza: 261), de 3.
+  const local = d.startsWith("11")
+    ? `11 ${d.slice(2, 6)}-${d.slice(6)}`
+    : `${d.slice(0, 3)} ${d.slice(3, 6)}-${d.slice(6)}`;
+  return prefijo + local;
+}
+
+/**
+ * Presupuesto con separador de miles argentino, sin cambiar el texto que extrajo Gemini:
+ * "ARS 450000" → "ARS 450.000"; "USD 120.000" queda igual.
+ */
+export function formatPresupuesto(texto: string | null | undefined): string {
+  if (!texto) return "";
+  return texto.replace(/(?<![\d.,])\d{4,}(?![\d.,]*\d)/g, (n) =>
+    Number(n).toLocaleString("es-AR", { maximumFractionDigits: 0 }),
+  );
 }

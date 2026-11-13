@@ -75,6 +75,21 @@ El script hace lo siguiente:
 **Después del primer `-Reset`**, hay que autorizar Gmail una vez: en http://localhost:5679 ir a Credentials → *Gmail account* → *Sign in with Google*.
 La app de Google en modo prueba vence cada 7 días.
 
+**Prueba de punta a punta multiplataforma** (sobre el sistema levantado, 27 verificaciones):
+```bash
+python3 tests/e2e.py                     # lee .env; usa docker exec para consultar la base
+python3 tests/e2e.py --sin-whatsapp      # omite la conversación de WhatsApp
+```
+`tests/mock_gemini.py` simula la API de Gemini **solo para pruebas** (apuntando la credencial de n8n a
+`http://host:8765`): sirve para probar los flujos sin gastar cuota. Con `MOCK_GEMINI_FALLA=principal` o
+`=todos` se prueban el modelo de respaldo y la derivación a revisión manual. No se usa en el experimento.
+
+**Modelo de lenguaje local (gratis, sin límite):** con `LLM_LOCAL=true` en `.env`, `levantar.ps1` levanta el
+contenedor `tesis_ollama` (perfil `llm-local`), descarga `OLLAMA_MODELO` (por defecto `qwen2.5:3b`) y, al importar,
+reemplaza los nodos de Gemini de WF-2 y WF-WA por nodos *Ollama Chat Model* (formato JSON, `numCtx` 8192). Los JSON
+del repo no cambian. Con un Ollama instalado en Windows: `OLLAMA_URL=http://host.docker.internal:11434`.
+`tests/mock_ollama.py` simula la API de Ollama para probar el cableado sin descargar el modelo.
+
 **Pruebas sin Docker** (ejecutan el código real de los nodos):
 ```bash
 node tests/wf_logic.test.js              # deduplicación, completitud, WhatsApp, errores de Gemini

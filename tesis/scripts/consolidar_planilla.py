@@ -189,11 +189,15 @@ def planilla(a):
         vb = valores_B(dbf)
         if not clasificado:
             fallidos.append(f'{i} ({resB})')
-        tA = decimal(va['t_A_seg'])
+        # Tiempo de A perdido (la planilla no registró t1): queda vacío y el caso sale de H1 (n < 90).
+        tA = decimal(va['t_A_seg']) if str(va.get('t_A_seg', '')).strip() else ''
         f.update({'t_A_seg': tA, 't_B_seg': dbf.get('seg_hasta_clasificar') if clasificado and dbf.get('seg_hasta_clasificar') else tA,
                   'prio_gt': g['prioridad'], 'prio_A': va['prioridad'].strip().lower(),
                   'prio_B': dbf.get('prioridad', '') if clasificado else '',
-                  'flujo_completo_B': int(dbf.get('flujo_completo_b', '0') in ('1', 't', 'true')) if clasificado else 0,
+                  # H4 según la sección 3.4: sin ningún error en workflow_errors (variante estricta, que incluye
+                  # los errores de notificación). La variante que solo mira la clasificación queda como secundaria.
+                  'flujo_completo_B': int(dbf.get('flujo_completo_b_estricto', '0') in ('1', 't', 'true')) if clasificado else 0,
+                  'flujo_clasif_B': int(dbf.get('flujo_completo_b', '0') in ('1', 't', 'true')) if clasificado else 0,
                   'int_gt': g['intencion'], 'urg_gt': g['urgencia'], 'comp_gt': g['completitud'],
                   'int_B': dbf.get('intencion', ''), 'urg_B': dbf.get('urgencia', ''), 'comp_B': dbf.get('completitud', ''),
                   'score_B_r1': dbf.get('score', '')})
