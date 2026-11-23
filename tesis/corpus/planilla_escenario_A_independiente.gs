@@ -150,8 +150,12 @@ function col(nombre) {
 // Proyecto independiente (no está dentro de la planilla): se abre la planilla por su ID y el control de
 // cada edición corre con un disparador instalable que crea configurar(). Así funciona igual que un script
 // pegado con Extensiones → Apps Script.
-const ID_PLANILLA = '1FKwymXBqEJ4cwBEAkr1guocPnR6KWH2x6zcr3aTR2kw';
-function libro() { return SpreadsheetApp.openById(ID_PLANILLA); }
+// Si el script se pega con Extensiones → Apps Script, usa la planilla donde está pegado y ID_PLANILLA
+// queda vacío. Solo en un proyecto independiente hay que poner acá el ID de la planilla nueva.
+const ID_PLANILLA = '';
+function libro() {
+  return ID_PLANILLA ? SpreadsheetApp.openById(ID_PLANILLA) : SpreadsheetApp.getActiveSpreadsheet();
+}
 
 function configurar() {
   const ss = libro();
