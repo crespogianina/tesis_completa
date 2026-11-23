@@ -27,7 +27,7 @@ flowchart TB
 
   subgraph Servicios["Persistencia y servicios externos"]
     direction LR
-    Gemini["Google Gemini<br/>(modelo principal y de respaldo)"]
+    Gemini["Modelo de lenguaje<br/>API de Google Gemini (principal y respaldo)<br/>u Ollama local, p. ej. qwen2.5:7b (LLM_LOCAL=true)"]
     PG[("PostgreSQL 15 (Docker)<br/>leads, eventos, seguimientos,<br/>agentes, errores<br/>(la usan todos los workflows)")]
     Avisos["Gmail y Discord<br/>(emails a clientes,<br/>avisos al equipo)"]
   end

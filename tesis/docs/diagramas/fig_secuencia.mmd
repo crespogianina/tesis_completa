@@ -7,7 +7,7 @@ sequenceDiagram
   participant W1 as WF-1 Ingesta
   participant DB as PostgreSQL
   participant W2 as WF-2 Procesamiento IA
-  participant G as Google Gemini
+  participant G as Modelo de lenguaje (Gemini u Ollama)
   participant W3 as WF-3 Scoring y seguimiento
   participant W4 as WF-4 Seguimiento
   participant EQ as Equipo (Discord / Gmail)
@@ -19,9 +19,9 @@ sequenceDiagram
     W1-->>F: HTTP 400 con los errores
   else Payload válido
     W1->>W1: Hash SHA-256 (identidad normalizada + mensaje normalizado)
-    W1->>DB: Buscar lead con el mismo hash
-    alt Duplicado
-      W1->>DB: Evento duplicado_detectado en el lead original
+    W1->>DB: Buscar lead con el mismo hash, o del mismo contacto en 24 h que no contradiga la consulta
+    alt Duplicado (mismo mensaje o misma consulta reformulada)
+      W1->>DB: Evento duplicado_detectado y mensaje en el historial del lead original
       W1->>EQ: Aviso si el lead original requiere atención
       W1-->>F: HTTP 200
     else Lead nuevo

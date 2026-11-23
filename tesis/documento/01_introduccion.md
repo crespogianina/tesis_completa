@@ -54,7 +54,7 @@ Diseñar, implementar y evaluar un sistema automatizado para la gestión del cic
 
 ## 1.6 Alcance y limitaciones
 
-El trabajo comprende el diseño, la implementación, la documentación y la evaluación de un prototipo funcional que se ejecuta en contenedores en un entorno local. El prototipo integra n8n como motor de orquestación, PostgreSQL como base de datos, la API de Google Gemini para la extracción de información, Twilio para el canal de WhatsApp, y correo electrónico y Discord para los seguimientos y las notificaciones al equipo. Incluye además un formulario web de contacto y un panel de administración para el equipo comercial. El sistema cubre el flujo completo desde la recepción del lead hasta su clasificación, su seguimiento automático y la gestión posterior por parte de un agente.
+El trabajo comprende el diseño, la implementación, la documentación y la evaluación de un prototipo funcional que se ejecuta en contenedores en un entorno local. El prototipo integra n8n como motor de orquestación, PostgreSQL como base de datos, un modelo de lenguaje para la extracción de información —la API de Google Gemini o un modelo local servido por Ollama—, Twilio para el canal de WhatsApp, y correo electrónico y Discord para los seguimientos y las notificaciones al equipo. Incluye además un formulario web de contacto y un panel de administración para el equipo comercial. El sistema cubre el flujo completo desde la recepción del lead hasta su clasificación, su seguimiento automático y la gestión posterior por parte de un agente.
 
 El alcance tiene las siguientes limitaciones, que se retoman en el Capítulo 3 (sección 3.11):
 
