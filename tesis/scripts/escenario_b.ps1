@@ -92,6 +92,16 @@ function Campo($v) {
 
 $casos = Import-Csv 'corpus/corpus.csv' -Encoding UTF8
 $null = Marcas   # falla acá, antes de enviar nada, si la base no responde
+
+# Todas las corridas usan la misma configuración de emails (Cap. 3, 3.7): simulación, porque los emails
+# del corpus son ficticios. Con envío real, los errores de Gmail entran en workflow_errors y cambian H4.
+# Se lee del contenedor (lo que usan los workflows), no de .env, que no llega al contenedor hasta recrearlo.
+$emailSim = (& docker exec tesis_n8n printenv EMAIL_SIMULACION 2>$null | Out-String).Trim().ToLower()
+if ($emailSim -ne 'true') {
+  Write-Host "El contenedor n8n tiene EMAIL_SIMULACION='$emailSim'. Las corridas del experimento van con EMAIL_SIMULACION=true." -ForegroundColor Red
+  Write-Host 'Poné EMAIL_SIMULACION=true en .env y volvé a ejecutar ESCENARIO_B.cmd (levantar.ps1 recrea el contenedor con ese valor).' -ForegroundColor Red
+  exit 1
+}
 New-Item -ItemType Directory -Force 'experimento' | Out-Null
 $salida = Join-Path $Root "experimento/resultados_B_r$Corrida.csv"
 $campos = 'id', 'categoria', 'enviado_utc', 'http_status', 'latencia_ms', 'respuesta', 'lead_id', 'resultado', 'espera_seg', 'errores_workflow'

@@ -20,7 +20,7 @@ Este trabajo diseñó, implementó y evaluó un sistema automatizado para la ges
 
 ## 6.2 Respuesta a la pregunta de investigación
 
-La pregunta de investigación indagaba en qué medida el sistema mejora la eficiencia y la calidad del procesamiento inicial de leads frente a un proceso manual equivalente. Los resultados dan una respuesta dividida.
+La pregunta de investigación indagaba en qué medida el sistema mejora la eficiencia y la calidad del procesamiento inicial de leads frente a un proceso manual equivalente. Según la regla por dimensiones de la sección 3.2, la hipótesis general resultó parcialmente respaldada: las dimensiones de tiempo de respuesta y de eficiencia operativa quedaron respaldadas, y la de precisión del procesamiento no, con un desempeño significativamente inferior al del proceso manual (Tabla 18).
 
 En eficiencia temporal, la mejora es grande y clara. El sistema registró la prioridad de cada caso en una mediana de 3,3 segundos, frente a 59 segundos del proceso manual, con una reducción mediana por caso del 94,6 % y sin superposición entre escenarios (sección 5.2). Además, el 97 % de los casos completó el flujo sin intervención humana ni errores —todos los casos originales fueron clasificados y tuvieron su seguimiento programado—, con resultados prácticamente idénticos entre corridas (sección 5.5).
 

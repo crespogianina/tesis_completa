@@ -74,7 +74,7 @@ Preguntar el precio de una propiedad incluye pedir la tasación de la propia, pe
 
 > PENDIENTE (decisión del equipo): el repositorio es privado. Para que el estudio sea reproducible por un tercero hay dos opciones: hacerlo público y citar su dirección aquí, o entregar una copia como material digital junto con la tesis. En cualquiera de los dos casos, citar la versión exacta (commit) usada en el experimento.
 
-**C.2 Instrucciones del modelo de lenguaje.** WF-2 envía a Gemini el mensaje del cliente junto con las siguientes instrucciones, que se reproducen sin cambios. En la segunda llamada (sección 4.4), el último bloque de reglas se reemplaza por esta línea: `IMPORTANT: Previous attempt failed validation. Ensure urgencia and intencion are exactly one of 0.1, 0.4, 0.7 or 1.0, tipo_operacion is one of: compra|alquiler|venta|consulta_general.`
+**C.2 Instrucciones del modelo de lenguaje.** WF-2 envía a Gemini el mensaje del cliente junto con las siguientes instrucciones, que se reproducen sin cambios. En la segunda llamada (sección 4.4), se envían las mismas instrucciones con esta línea agregada al final: `IMPORTANT: Previous attempt failed validation. Ensure urgencia and intencion are exactly one of 0.1, 0.4, 0.7 or 1.0, tipo_operacion is one of: compra|alquiler|venta|consulta_general.`
 
 ```
 You are a data extraction assistant for a real estate CRM in Argentina.
@@ -83,6 +83,8 @@ Your ONLY task is to extract structured information from the user message.
 
 Rules:
 - Respond ONLY with a valid JSON object. No markdown, no backticks, no explanation.
+- Do NOT wrap the JSON in any key like "output", "result", or "data".
+- The response must start with { and end with }. Nothing before, nothing after.
 - All field values must be in Spanish.
 - If a field cannot be inferred, use null — never invent data.
 - urgencia and intencion must be exactly one of these four values: 0.1, 0.4, 0.7 or 1.0 (pick the closest level of the classification guide; never use any other number).
@@ -119,16 +121,6 @@ Classification guide for intencion. Apply the FIRST condition that holds, in thi
   0.4 → states at least one of: property type, zone or operation
   0.1 → none of the above
 'consultando precios' is an urgency expression (0.4), not a price question: the same phrase does not count for both urgencia and intencion.
-
-
-Your ONLY task is to extract structured information from the user message.
-Rules:
-- Respond ONLY with a valid JSON object. No markdown, no backticks, no explanation.
-- Do NOT wrap the JSON in any key like "output", "result", or "data".
-- The response must start with { and end with }. Nothing before, nothing after.
-- All field values must be in Spanish.
-- If a field cannot be inferred, use null — never invent data.
-- urgencia and intencion must be exactly one of these four values: 0.1, 0.4, 0.7 or 1.0 (pick the closest level of the classification guide; never use any other number).
 ```
 
 **C.3 Entorno de ejecución.** Las tres corridas del Escenario B se ejecutaron el 11 de noviembre de 2026 con n8n 2.12.2 y PostgreSQL 15.17, en contenedores Docker. En WF-2, el script de arranque reemplazó los dos nodos de Gemini (`gemini-3.5-flash`, la configuración prevista) por el modelo local `qwen2.5:7b`, servido por Ollama en la misma computadora, con temperatura 0,1, salida restringida a JSON, ventana de contexto de 8192 tokens y un límite de 1024 tokens de salida; el prompt, la validación, el reintento y la derivación a revisión manual no cambiaron (sección 5.1, desvío 1). El script de arranque registra estos datos y un resumen SHA-256 de los workflows y de la base en el archivo `experimento/entorno.txt` antes de cada corrida. La copia del sistema usada no estaba bajo control de versiones, por lo que la versión se identifica por su huella SHA-256: `d98b820a42f66c3f1287a4815fbfbcacd192ff3ba9cf6f5f62fd1f86dbffd24d`. Horarios de las corridas válidas (UTC−3): corrida 1 de 22:14 a 22:26, corrida 2 de 22:27 a 22:38 y corrida 3 de 22:39 a 22:51. Una ejecución anterior del mismo día se descartó por la credencial de Gmail vencida (sección 5.1, desvío 4); sus archivos se conservan en `experimento/descartadas_gmail_vencido`.

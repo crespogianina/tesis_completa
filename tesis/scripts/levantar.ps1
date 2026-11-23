@@ -274,7 +274,10 @@ if (-not $envVars['EMAIL_EQUIPO_COMERCIAL']) { Aviso 'Sin EMAIL_EQUIPO_COMERCIAL
 $waSimulacion = ($envVars['WA_SIMULACION'] -eq 'true')
 if (-not $twilioOk -and $waSimulacion) { Aviso 'WhatsApp en modo simulación (sin TWILIO_*): el bot conversa y crea leads, pero no envía mensajes reales.' }
 elseif (-not $twilioOk) { Aviso 'WhatsApp desactivado: faltan TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN (o WA_SIMULACION=true para probarlo sin Twilio).' }
-$emailSimulacion = ($envVars['EMAIL_SIMULACION'] -eq 'true')
+# Se lee del contenedor y no de .env: es el valor que usan los workflows (WF-2, WF-4, WF-5), y un .env
+# editado no llega al contenedor hasta que se recrea. Así entorno.txt registra lo que realmente corrió.
+$emailSimulacion = ((& docker exec tesis_n8n printenv EMAIL_SIMULACION 2>$null | Out-String).Trim() -eq 'true')
+if ($emailSimulacion -ne ($envVars['EMAIL_SIMULACION'] -eq 'true')) { Aviso 'EMAIL_SIMULACION del contenedor n8n no coincide con .env: se registra el del contenedor, que es el que usan los workflows.' }
 if ($emailSimulacion) { Aviso 'Emails en modo simulación (EMAIL_SIMULACION=true): WF-4 y WF-5 no envían emails; el seguimiento se registra igual. Para la demo con clientes reales, ponerlo en false.' }
 
 # ---------------------------------------------------------------- 5. Workflows

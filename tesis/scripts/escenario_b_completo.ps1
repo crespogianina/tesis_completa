@@ -18,6 +18,9 @@ foreach ($n in 1, 2, 3) {
   if (-not (Test-Path "experimento/resultados_B_r$n.csv")) {
     & (Join-Path $PSScriptRoot 'levantar.ps1') -SoloPrueba -LimpiarDatos -SinPrueba
     if ($LASTEXITCODE -ne 0) { Write-Host "El arranque falló antes de la corrida ${n}: revisá el mensaje de arriba." -ForegroundColor Red; exit 1 }
+    # levantar.ps1 reescribe entorno.txt en cada arranque: se guarda una copia por corrida como evidencia
+    # de la configuración con la que corrió cada una (modelo, emails, commit, huella).
+    Copy-Item 'experimento/entorno.txt' "experimento/entorno_B_r$n.txt" -Force
   }
   & (Join-Path $PSScriptRoot 'escenario_b.ps1') -Corrida $n
   if ($LASTEXITCODE -ne 0) { Write-Host "La corrida $n no terminó. Volvé a ejecutar ESCENARIO_B.cmd para seguir." -ForegroundColor Yellow; exit $LASTEXITCODE }

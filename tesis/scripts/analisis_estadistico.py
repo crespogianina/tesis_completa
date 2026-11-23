@@ -134,6 +134,31 @@ def decision(est, li, meta, contraste_ok=True):
         'Compatible con la meta, sin diferencia significativa frente a A'
 
 
+# Dimensiones de la hipótesis general (Cap. 3, 3.2). Se fijó después de las corridas piloto y antes de las
+# definitivas. H5 entra con «compatible con la meta», que es lo máximo que puede alcanzar con n = 10 (3.3.2).
+DIMENSIONES_HG = {
+    'Tiempo de respuesta': ['H1'],
+    'Eficiencia operativa': ['H4'],
+    'Precisión del procesamiento': ['H2', 'H3', 'H5'],
+}
+
+
+def decision_hg(decisiones, desfavorables=()):
+    """decisiones: {'H1': 'Respaldada', ...} (textos de decision()); desfavorables: hipótesis cuyo contraste
+    es significativo a favor de A. Devuelve (decisión de la HG, {dimensión: (respaldada, desfavorable)})."""
+    dims = {}
+    for dim, hs in DIMENSIONES_HG.items():
+        if any(h not in decisiones for h in hs):
+            return 'No evaluable (faltan hipótesis específicas)', dims
+        ok = all(decisiones[h] == 'Respaldada' or (h == 'H5' and decisiones[h].startswith('Compatible'))
+                 for h in hs)
+        dims[dim] = (ok, any(h in desfavorables for h in hs))
+    n_ok = sum(ok for ok, _ in dims.values())
+    if n_ok == len(dims):
+        return 'Respaldada', dims
+    return ('Parcialmente respaldada' if n_ok else 'No respaldada'), dims
+
+
 # ---------------------------------------------------------------- carga
 def cargar(path):
     with open(path, newline='', encoding='utf-8') as f:
@@ -297,12 +322,22 @@ def main():
     claves = ['H1', 'H2', 'H3']
     adj = dict(zip(claves, holm([pvals[k] for k in claves])))
     print('Decisión (criterio de la sección 3.9)')
+    decisiones, desfavorables = {}, set()
     for k in [k for k in ['H1', 'H2', 'H3', 'H4', 'H5'] if k in resultados]:
         est, lo, hi, direccion = resultados[k]
         contraste = (adj[k] < ALFA and direccion) if k in adj else True
+        if k in adj and adj[k] < ALFA and not direccion:
+            desfavorables.add(k)
+        decisiones[k] = decision(est, lo, METAS[k], contraste)
         extra = f'  p_Holm = {adj[k]:.2g}' if k in adj else ''
         print(f'  {k}: estimación {pct(est)} IC95% {ic(lo, hi)} meta ≥ {pct(METAS[k])}{extra}'
-              f' → {decision(est, lo, METAS[k], contraste)}')
+              f' → {decisiones[k]}' + ('  (significativa a favor de A)' if k in desfavorables else ''))
+    hg, dims = decision_hg(decisiones, desfavorables)
+    print('  Hipótesis general (regla por dimensiones, sección 3.2):')
+    for dim, (ok, desf) in dims.items():
+        print(f'    {dim}: {"respaldada" if ok else "no respaldada"}'
+              + (', con contraste significativo a favor de A' if desf else ''))
+    print(f'  HG → {hg}')
     print()
 
     # Estabilidad del escenario B entre corridas (si hay datos)
