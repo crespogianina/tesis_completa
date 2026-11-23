@@ -232,6 +232,19 @@ def main():
     print(f'  A: {pct(cA.mean())} {ic(*wilson(int(cA.sum()), n90))}   B: {pct(pB3)} {ic(lo, hi)}')
     print(f'  Tabla pareada: ambos {n11}, solo B {n10}, solo A {n01}, ninguno {n00}')
     print(f'  Diferencia B − A: {d*100:+.1f} pp  IC95% Newcombe {ic(dlo, dhi)};  McNemar mid-p p = {p3:.2g}')
+    # Línea de base de clase mayoritaria (agregada después del registro previo; descriptiva, no entra en
+    # la decisión ni en el ajuste de Holm). Asigna a todos los casos la prioridad más frecuente del ground
+    # truth, lo que supone conocer esa distribución: es un piso, no un competidor realista. Un clasificador
+    # que no la supera no aporta información sobre la prioridad más allá de la composición del corpus.
+    mayoritaria = max(NIVELES, key=gt.count)
+    cM = np.array([g == mayoritaria for g in gt])
+    print(f'  Línea de base (todos «{mayoritaria}», clase mayoritaria del ground truth; descriptiva): '
+          f'{pct(cM.mean())} {ic(*wilson(int(cM.sum()), n90))}')
+    for nombre, c in (('A', cA), ('B', cB)):
+        b10, b01 = int((c & ~cM).sum()), int((~c & cM).sum())
+        dd, dlo_, dhi_ = newcombe_pareado(int((c & cM).sum()), b10, b01, int((~c & ~cM).sum()))
+        print(f'    {nombre} − línea de base: {dd*100:+.1f} pp  IC95% Newcombe {ic(dlo_, dhi_)};'
+              f'  McNemar mid-p p = {mcnemar_midp(b10, b01):.2g}')
     for nombre, pr in (('A', 'prio_A'), ('B', 'prio_B')):
         # Cuarta columna: casos sin prioridad (fallidos: revisión manual, error o sin terminar; Cap. 3, 3.7).
         m = np.zeros((3, 4), int)

@@ -28,7 +28,7 @@ _Diagrama entidad-relación del modelo de datos_
 
 ![Diagrama entidad-relación](docs/diagramas/fig_er.png)
 
-_Nota._ Se muestran los atributos principales. Elaboración propia a partir de `db/init/01_schema.sql` y `db/migrations/`.
+_Nota._ Se muestran los atributos principales. Se omiten las tablas auxiliares `workflow_errors`, `wa_sessions`, `wa_mensajes` e `ingesta_limites`, que se describen en la Tabla 9. Elaboración propia a partir de `db/init/01_schema.sql` y `db/migrations/`.
 
 La Tabla 9 resume la función de cada tabla y sus relaciones.
 
@@ -45,17 +45,20 @@ _Tablas del modelo de datos_
 | seguimientos | Acciones de seguimiento programadas, con su fecha, estado e intentos fallidos | id | N → 1 lead |
 | notificaciones | Avisos enviados al equipo por Discord y correo electrónico | id | N → 0..1 lead |
 | workflow_errors | Errores de ejecución de cualquier workflow | id | N → 0..1 lead |
-| agentes | Usuarios del panel (agentes y administradores), con contraseña cifrada | id | 1 agente → N leads |
+| agentes | Usuarios del panel (agentes y administradores), con contraseña cifrada | id | 1 agente → N leads; 1 agente → N propiedades |
 | wa_sessions y wa_mensajes | Estado de cada conversación de WhatsApp y cola de mensajes pendientes | id | Por teléfono |
 | ingesta_limites | Cantidad de pedidos de cada origen por ventana de tiempo, para el límite de envíos del formulario | clave y ventana | Ninguna |
+| propiedades | Catálogo de la inmobiliaria: operación, tipo de propiedad, zona, características, precio, moneda, estado y agente responsable | id | 1 propiedad → N fotos; N propiedades → 0..1 agente |
+| propiedad_fotos | Fotos de cada propiedad, con su orden (la primera es la portada) | id | N → 1 propiedad |
+| zonas | Zonas del Gran Mendoza con su departamento, su ubicación aproximada y sus nombres alternativos | id | Ninguna (catálogo de referencia) |
 
-_Nota._ Las claves foráneas de `lead_interactions`, `lead_events` y `seguimientos` se eliminan en cascada con el lead. Elaboración propia.
+_Nota._ Las claves foráneas de `lead_interactions`, `lead_events` y `seguimientos` se eliminan en cascada con el lead, y las de `propiedad_fotos`, con la propiedad. Elaboración propia.
 
 El esquema respeta la tercera forma normal en las tablas de identidad, eventos y seguimientos, con una excepción deliberada: `leads` conserva el nombre, el teléfono y el email tal como llegaron en esa consulta, aunque la identidad de la persona esté en `customers`. Esa redundancia es intencional: el dato de contacto de una consulta puede diferir del registrado antes —un email nuevo, un número escrito con otro formato— y el historial debe conservar lo que efectivamente se recibió. Del mismo modo, la prioridad se guarda junto al score aunque pueda derivarse de él, para que el valor registrado no cambie si en el futuro se modifican los umbrales.
 
 ## 4.3 Diseño de workflows
 
-El procesamiento se distribuye en nueve workflows, cada uno con una responsabilidad única. La Tabla 10 los resume.
+El procesamiento se distribuye en diez workflows, cada uno con una responsabilidad única. La Tabla 10 los resume.
 
 **Tabla 10**
 
@@ -67,11 +70,12 @@ _Workflows del sistema_
 | WF-WA Chatbot de WhatsApp | Webhook de Twilio | Conversa con el cliente hasta obtener nombre, consulta y un medio de contacto; luego llama a WF-1 |
 | WF-2 Procesamiento IA | Llamada desde WF-1 | Extrae las entidades con Gemini, valida la respuesta, calcula completitud, score y prioridad |
 | WF-3 Scoring y seguimiento | Llamada desde WF-2 | Audita el score, define la cadencia de seguimiento según la prioridad y la programa |
-| WF-4 Seguimiento | Llamada desde WF-3; cada 30 minutos | Envía los seguimientos vencidos y gestiona los reintentos |
+| WF-4 Seguimiento | Llamada desde WF-3; cada 30 minutos | Envía los seguimientos vencidos, con propiedades del catálogo que coinciden con la consulta, y gestiona los reintentos |
 | WF-5 Notificación | Llamada desde WF-4; diariamente a las 9:00 | Avisa al equipo de cada seguimiento enviado y envía un resumen diario |
 | WF-6 Obtener leads | Panel | Devuelve el listado paginado de leads |
 | WF-7 API del panel | Panel | Inicio de sesión, gestión de agentes, cambios de estado, notas y detalle del lead |
 | WF-8 Asignar agente | Panel | Asigna un lead a un agente activo |
+| WF-9 API de propiedades y conversación | Panel | Gestión del catálogo de propiedades y de sus fotos, propiedades sugeridas para un lead y conversación completa del lead |
 
 _Nota._ Elaboración propia. Las definiciones completas de los workflows se incluyen en el repositorio del proyecto (Anexo C).
 
@@ -96,6 +100,8 @@ _Diagrama de estados del lead_
 _Nota._ Elaboración propia a partir de la restricción de estados de la tabla `leads` y de los workflows WF-1, WF-2, WF-3 y WF-7.
 
 El canal de WhatsApp (WF-WA) funciona como un paso previo a la ingesta. Un mensaje de WhatsApp rara vez contiene toda la información de una vez: el cliente escribe «hola» y espera una respuesta. Por eso, WF-WA mantiene una conversación breve, también con Gemini, hasta reunir el nombre, la consulta y un medio de contacto —un email o la confirmación de que prefiere seguir por WhatsApp—, y recién entonces envía el lead a WF-1 como cualquier otra consulta. Los mensajes entrantes se encolan en la base de datos, de manera que dos mensajes seguidos del mismo cliente no se procesan en paralelo y ninguno se pierde si el modelo de lenguaje no responde.
+
+El sistema incluye además un catálogo de propiedades (tabla `propiedades`), que se usa en dos lugares. Los correos de seguimiento de WF-4 muestran las propiedades disponibles que coinciden con la consulta: la misma operación, la zona y el tipo de propiedad pedidos, cuando se conocen, y un precio de hasta un 10 % por encima del presupuesto, en la misma moneda; si ninguna coincide, muestran hasta tres propiedades destacadas de la misma operación. En el panel, WF-9 permite cargar el catálogo y sus fotos, y ofrece para cada lead una lista de propiedades sugeridas, ordenadas por la cercanía de su zona a la pedida, la cantidad de dormitorios y el precio. Estas funciones apoyan el trabajo del agente, pero no intervienen en la clasificación del lead y no se evalúan en el experimento.
 
 ## 4.4 Integración con el modelo de lenguaje
 
@@ -163,7 +169,7 @@ La regla es una aproximación por palabras clave y puede equivocarse en los dos 
 
 **Escalabilidad.** Como se explicó en la sección 4.1, la orquestación centralizada en una sola instancia de n8n prioriza la trazabilidad por sobre la escalabilidad. El sistema puede crecer verticalmente —con más recursos para el contenedor— y n8n admite un modo de ejecución con colas y varios procesos de trabajo (n8n GmbH, 2025), pero ese modo no se configuró ni se evaluó en este trabajo.
 
-**Interfaz para el equipo comercial.** El panel de administración es una aplicación web desarrollada con React, TypeScript y Vite, que consume la API de los workflows WF-6, WF-7 y WF-8. Permite listar los leads, ver el detalle de cada uno —mensaje original, resumen, score, prioridad, historial de eventos y seguimientos—, asignar un agente, registrar notas y cambiar el estado comercial. El detalle incluye además el desglose del score: el valor de la intención, la urgencia y la completitud, el peso de cada una y su aporte al resultado, junto con los umbrales de prioridad. Así, quienes trabajan con los leads pueden ver por qué un lead recibió su prioridad y contrastarla con el mensaje que la originó, que es la transparencia que justificó la elección de un modelo de scoring basado en reglas (sección 2.7).
+**Interfaz para el equipo comercial.** El panel de administración es una aplicación web desarrollada con React, TypeScript y Vite, que consume la API de los workflows WF-6 a WF-9. Permite listar los leads, ver el detalle de cada uno —mensaje original, resumen, score, prioridad, historial de eventos y seguimientos, conversación completa y propiedades sugeridas—, asignar un agente, registrar notas, cambiar el estado comercial y administrar el catálogo de propiedades. El detalle incluye además el desglose del score: el valor de la intención, la urgencia y la completitud, el peso de cada una y su aporte al resultado, junto con los umbrales de prioridad. Así, quienes trabajan con los leads pueden ver por qué un lead recibió su prioridad y contrastarla con el mensaje que la originó, que es la transparencia que justificó la elección de un modelo de scoring basado en reglas (sección 2.7).
 
 ## 4.8 Consideraciones éticas, legales y protección de datos
 

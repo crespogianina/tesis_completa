@@ -1,6 +1,6 @@
 # Capítulo 3. Marco metodológico
 
-Este capítulo define cómo se evalúa el sistema propuesto: el tipo de estudio, las hipótesis, el corpus de casos, la operacionalización de las variables, los instrumentos, el procedimiento de ejecución y el plan de análisis estadístico. Todos los procedimientos de análisis se fijaron antes de ejecutar el experimento; cualquier desvío respecto de lo aquí establecido se registra durante la ejecución y se informa en el Capítulo 5.
+Este capítulo define cómo se evalúa el sistema propuesto: el tipo de estudio, las hipótesis, el corpus de casos, la operacionalización de las variables, los instrumentos, el procedimiento de ejecución y el plan de análisis estadístico. Todos los procedimientos de análisis se fijaron antes de ejecutar el experimento, salvo un análisis descriptivo agregado después, que se identifica como tal en la sección 3.9; cualquier desvío respecto de lo aquí establecido se registra durante la ejecución y se informa en el Capítulo 5.
 
 ## 3.1 Tipo, enfoque y diseño de la investigación
 
@@ -90,7 +90,7 @@ El subgrupo de duplicados es el caso extremo. Con 10 casos, una detección perfe
 
 ## 3.4 Variables y operacionalización
 
-La variable independiente es el escenario de procesamiento (A: manual; B: automatizado), una variable intrasujeto: cada caso se observa en ambos niveles. Las variables dependientes se definen a continuación.
+La variable independiente es el escenario de procesamiento (A: manual; B: automatizado), una variable intrasujeto: cada caso se observa en ambos niveles. Las variables dependientes se definen a continuación, y la Tabla 5 resume su operacionalización.
 
 Tiempo de respuesta inicial. Es el intervalo entre la disponibilidad del caso (t₀) y el registro de su prioridad (t₁), en segundos. En el Escenario A, t₀ es el momento en que el evaluador abre el caso y t₁ el momento en que registra la prioridad en la planilla. En el Escenario B, t₀ es la recepción del lead en el webhook de ingesta y t₁ la persistencia de la prioridad en PostgreSQL. La variable mide el tiempo de procesamiento, no el tiempo de espera en cola: en una inmobiliaria real, un lead puede esperar horas antes de que alguien lo lea, y ese tiempo no se incluye. La omisión favorece al escenario manual, por lo que la reducción estimada es conservadora.
 
@@ -170,7 +170,7 @@ Una primera ejecución del Escenario A, realizada por una integrante del equipo 
 
 Antes de comenzar, el evaluador lee la rúbrica del Anexo B —la escala de urgencia e intención, los campos que componen la completitud, la fórmula de score y los umbrales de prioridad— y practica con cinco casos que no forman parte del corpus, con devolución sobre sus respuestas. Durante el experimento no recibe devolución ni tiene acceso al ground truth ni a las salidas del Escenario B.
 
-Para cada caso, el evaluador lee el mensaje, registra los seis campos, asigna urgencia e intención con la escala de cuatro niveles, determina la completitud, calcula el score, asigna la prioridad y decide si el caso es un duplicado consultando sus registros anteriores. Los casos se procesan en el orden definido en 3.7 y en sesiones de hasta 25 casos, con pausas entre sesiones, para limitar el efecto de la fatiga. La planilla registra la marca de tiempo al abrir cada caso y al registrar su prioridad, con resolución de un segundo. Los tiempos del Escenario B se registran en milisegundos, pero todos los tiempos se informan en segundos: la diferencia esperada entre escenarios es de órdenes de magnitud, por lo que la resolución inferior del registro manual no afecta la comparación.
+Para cada caso, el evaluador lee el mensaje, registra los seis campos, asigna urgencia e intención con la escala de cuatro niveles, determina la completitud, calcula el score, asigna la prioridad y decide si el caso es un duplicado consultando sus registros anteriores. Los casos se procesan en el orden definido en 3.7 y en sesiones de hasta 25 casos, con pausas de al menos 15 minutos entre sesiones, para limitar el efecto de la fatiga. La planilla registra la marca de tiempo al abrir cada caso y al registrar su prioridad, con resolución de un segundo. Los tiempos del Escenario B se registran en milisegundos, pero todos los tiempos se informan en segundos: la diferencia esperada entre escenarios es de órdenes de magnitud, por lo que la resolución inferior del registro manual no afecta la comparación.
 
 ## 3.9 Plan de análisis estadístico
 
@@ -220,6 +220,7 @@ Análisis secundarios. Se informan como exploratorios, sin carácter confirmator
 - Estabilidad del Escenario B entre las tres corridas: proporción de casos con la misma prioridad en las tres, coeficiente kappa de Fleiss (1971) tomando las corridas como evaluadores, y desvío estándar del score por caso. Este análisis mide el riesgo de variabilidad de salidas del modelo de lenguaje identificado en la sección 2.5.
 - Descomposición de los errores de clasificación de B: para cada caso mal clasificado se recalcula la prioridad sustituyendo, de a uno, la intención, la urgencia y la completitud por su valor de referencia, a fin de identificar qué componente originó el error.
 - Acuerdo entre el ground truth y el anotador externo (kappa de Cohen), si se realiza la medida de la sección 3.5.
+- Línea de base de clase mayoritaria: precisión de clasificación de una regla que asigna a todos los casos la prioridad más frecuente del ground truth, y diferencia de cada escenario respecto de ella (intervalo de Newcombe y McNemar mid-p, sin ajuste de Holm). Este análisis no formaba parte del plan registrado antes del experimento; se agregó después, al advertir que el ground truth concentra la mayoría de los casos en una sola prioridad, y se informa como descriptivo. Indica si la clasificación de cada escenario aporta información más allá de la composición del corpus.
 - Comparación entre los dos evaluadores manuales (sección 3.8): acuerdo en la prioridad entre la persona externa y la integrante del equipo (kappa de Cohen), y precisión de extracción y de clasificación de cada uno frente al ground truth. Este análisis estima cuánto influye que el evaluador conozca el sistema y los criterios de anotación, un sesgo que favorece al escenario manual en H2 y H3.
 
 ## 3.10 Consideraciones éticas

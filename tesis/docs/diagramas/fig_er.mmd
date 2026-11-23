@@ -9,6 +9,7 @@ erDiagram
   leads ||--o{ seguimientos : "programa"
   leads |o--o{ notificaciones : "origina"
   seguimientos |o--o{ notificaciones : "origina"
+  propiedades ||--o{ propiedad_fotos : "tiene"
 
   customers {
     bigint id PK
@@ -81,4 +82,18 @@ erDiagram
     text zona
     numeric precio
     text moneda
+    text estado "disponible, reservada, ..."
+  }
+  propiedad_fotos {
+    uuid id PK
+    bigint propiedad_id FK
+    int orden "la menor es la portada"
+    text mime
+    bytea datos
+  }
+  zonas {
+    int id PK
+    text nombre UK
+    text departamento
+    text_array alias "nombres alternativos"
   }

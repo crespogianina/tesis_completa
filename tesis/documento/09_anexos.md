@@ -65,9 +65,9 @@ Preguntar el precio de una propiedad incluye pedir la tasación de la propia, pe
 
 **C.1 Repositorio.** El código fuente completo del sistema y del experimento se organiza en un repositorio con la siguiente estructura:
 
-- `tesis/n8n/workflows/`: definición de los nueve workflows en el formato de exportación de n8n.
+- `tesis/n8n/workflows/`: definición de los diez workflows en el formato de exportación de n8n.
 - `tesis/db/`: esquema de la base de datos y migraciones.
-- `tesis/scripts/`: arranque del entorno (`levantar.ps1`), generación del corpus (`generar_corpus.py`), envío de los casos del Escenario B (`run_experiment.py`), consolidación de los resultados (`consolidar_planilla.py`), análisis estadístico (`analisis_estadistico.py`) y cálculo del tamaño muestral (`tamano_muestral.py`).
+- `tesis/scripts/`: arranque del entorno (`levantar.ps1`), generación del corpus (`generar_corpus.py`), envío de los casos del Escenario B (`run_experiment.py` y su versión en PowerShell, `escenario_b.ps1`, que fue la utilizada en las corridas; sección 5.1, desvío 5), consolidación de los resultados (`consolidar_planilla.py`), análisis estadístico (`analisis_estadistico.py`) y cálculo del tamaño muestral (`tamano_muestral.py`).
 - `tesis/corpus/`: corpus, ground truth, planilla del evaluador y submuestra del anotador externo, con el resumen SHA-256 de cada archivo.
 - `tesis/tests/`: pruebas automatizadas de la lógica de los workflows (sección 4.9).
 - `lead-flow-pro/` y `marketflow-admin-hub/`: formulario web y panel de administración.
