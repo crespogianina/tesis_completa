@@ -40,7 +40,7 @@ Fagerland, M. W., Lydersen, S. y Laake, P. (2014). Recommended tests and confide
 
 Fleiss, J. L. (1971). Measuring nominal scale agreement among many raters. *Psychological Bulletin, 76*(5), 378–382. https://doi.org/10.1037/h0031619
 
-Google. (2025). *Gemini API documentation*. https://ai.google.dev/
+Google. (2025). *Gemini API documentation*. Recuperado el 22 de octubre de 2026, de https://ai.google.dev/
 
 Google. (s.f.). *Gemini API additional terms of service*. Recuperado el 22 de octubre de 2026, de https://ai.google.dev/gemini-api/terms
 
@@ -68,7 +68,7 @@ Mayor-Rocher, M., Pozo, C., Melero, N., Martínez, G., Grandury, M. y Reviriego,
 
 McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika, 12*(2), 153–157. https://doi.org/10.1007/BF02295996
 
-n8n GmbH. (2025). *n8n documentation*. https://docs.n8n.io/
+n8n GmbH. (2025). *n8n documentation*. Recuperado el 22 de octubre de 2026, de https://docs.n8n.io/
 
 Newcombe, R. G. (1998). Improved confidence intervals for the difference between binomial proportions based on paired data. *Statistics in Medicine, 17*(22), 2635–2650. https://doi.org/10.1002/(SICI)1097-0258(19981130)17:22<2635::AID-SIM954>3.0.CO;2-C
 
@@ -84,7 +84,7 @@ Peltz, C. (2003). Web services orchestration and choreography. *Computer, 36*(10
 
 Pérez, J. M., Miguel, P. y Cotik, V. (2025). Exploring large language models for hate speech detection in Rioplatense Spanish. En L. Chiruzzo, A. Ritter y L. Wang (Eds.), *Findings of the Association for Computational Linguistics: NAACL 2025* (pp. 7189–7202). Association for Computational Linguistics. https://doi.org/10.18653/v1/2025.findings-naacl.400
 
-PostgreSQL Global Development Group. (2025). *PostgreSQL documentation*. https://www.postgresql.org/docs/
+PostgreSQL Global Development Group. (2025). *PostgreSQL documentation*. Recuperado el 22 de octubre de 2026, de https://www.postgresql.org/docs/
 
 Pratt, J. W. (1959). Remarks on zeros and ties in the Wilcoxon signed rank procedures. *Journal of the American Statistical Association, 54*(287), 655–667. https://doi.org/10.1080/01621459.1959.10501526
 
