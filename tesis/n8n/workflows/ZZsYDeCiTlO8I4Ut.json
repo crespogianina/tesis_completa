@@ -52,9 +52,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id, estado, nombre_cliente, telefono_cliente, \n       email_cliente, canal, fecha_creacion\nFROM leads\nWHERE lead_hash = $1\nORDER BY fecha_creacion DESC\nLIMIT 1;",
+        "query": "SELECT id, estado, nombre_cliente, telefono_cliente,\n       email_cliente, canal, fecha_creacion\nFROM leads\nWHERE id = $1;",
         "options": {
-          "queryReplacement": "={{ [ $('WF1 · Generar hash SHA-256').item.json.lead_hash ] }}"
+          "queryReplacement": "={{ [ $('WF1 · Buscar lead en DB').item.json.id ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -523,9 +523,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "-- Registra el reenvío en lead_events (evento que usa la medición de H5).\nINSERT INTO lead_events (lead_id, tipo_evento, descripcion, created_at)\nSELECT id, 'duplicado_detectado',\n       'Mensaje duplicado desde canal: ' || $1,\n       NOW()\nFROM leads\nWHERE lead_hash = $2\nORDER BY fecha_creacion DESC\nLIMIT 1\nRETURNING lead_id AS id;",
+        "query": "-- Registra el reenvío en el lead original (evento que usa la medición de H5) y guarda el mensaje nuevo en\n-- su historial: si la persona reformuló o agregó datos, el agente los ve en la ficha.\nWITH interaccion AS (\n  INSERT INTO lead_interactions (lead_id, mensaje_raw, created_at)\n  VALUES ($2::bigint, $3, NOW())\n)\nINSERT INTO lead_events (lead_id, tipo_evento, descripcion, created_at)\nVALUES ($2::bigint, 'duplicado_detectado',\n        'Mensaje duplicado desde canal: ' || $1 || CASE WHEN $4::boolean THEN '' ELSE ' (reformulado)' END,\n        NOW())\nRETURNING lead_id AS id;",
         "options": {
-          "queryReplacement": "={{ [   $('Normalizar_datos').item.json.canal,   $('WF1 · Generar hash SHA-256').item.json.lead_hash ] }}"
+          "queryReplacement": "={{ [ $('Normalizar_datos').item.json.canal, $('WF1 · Buscar lead en DB').item.json.id, $('Normalizar_datos').item.json.mensaje, $('WF1 · Buscar lead en DB').item.json.mismo_mensaje === true ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -581,9 +581,9 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT id, estado, nombre_cliente, email_cliente FROM public.leads\nWHERE lead_hash = $1\nAND fecha_creacion > NOW() - INTERVAL '24 hours'\nLIMIT 1;",
+        "query": "-- Duplicado (rúbrica, Anexo B): el mismo contacto reenvía la misma consulta, aunque cambie el formato del\n-- teléfono, agregue un email, use otro canal o reformule el texto. Dentro de 24 h es duplicado:\n--  - el mismo hash (mismo contacto + mismo mensaje normalizado), o\n--  - el mismo contacto (teléfono normalizado o email) con un mensaje que NO contradice la consulta original:\n--    no nombra otra operación, otro tipo de propiedad ni una zona de otro departamento\n--    (consulta_contradice, migración 2026-11-23). Si la contradice, es otra consulta y entra como lead nuevo.\n-- Si hay más de un lead, gana el de mensaje idéntico y después el más reciente.\nSELECT l.id, l.estado, l.nombre_cliente, l.email_cliente, (l.lead_hash = $1) AS mismo_mensaje\nFROM public.leads l\nWHERE l.fecha_creacion > NOW() - INTERVAL '24 hours'\n  AND (\n    l.lead_hash = $1\n    OR (\n      (    (normalizar_telefono($2) IS NOT NULL AND normalizar_telefono(l.telefono_cliente) = normalizar_telefono($2))\n        OR (NULLIF($3, '') IS NOT NULL AND lower(l.email_cliente) = lower($3)) )\n      AND NOT consulta_contradice(\n            $4,\n            concat_ws(' ', l.mensaje, NULLIF(l.tipo_operacion, 'consulta_general'), NULLIF(l.tipo_propiedad, 'otro'), l.zona_interes))\n    )\n  )\nORDER BY (l.lead_hash = $1) DESC, l.fecha_creacion DESC\nLIMIT 1;",
         "options": {
-          "queryReplacement": "={{ [ $json.lead_hash ] }}"
+          "queryReplacement": "={{ [ $json.lead_hash, $json.telefono ?? '', $json.email ?? '', $json.mensaje ?? '' ] }}"
         }
       },
       "type": "n8n-nodes-base.postgres",
@@ -604,7 +604,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// WF-1 · Hash de deduplicación (v2)\n// Definición de \"duplicado\": misma identidad (teléfono normalizado; si no hay, email)\n// + mismo mensaje normalizado (minúsculas, sin tildes ni puntuación, espacios colapsados).\n// Cambios vs v1: (1) el email ya NO entra al hash si hay teléfono (agregar un email\n// no debe crear otro lead), (2) el teléfono se normaliza (+54 9 261..., 0261..., 261...),\n// (3) el mensaje se usa completo, sin cortar a 100 caracteres (evitaba falsos positivos).\nconst crypto = require(\"crypto\");\nconst data = $input.first().json;\n\nconst normTel = (t) => {\n  let d = String(t ?? '').replace(/\\D/g, '');\n  if (d.startsWith('00')) d = d.slice(2);\n  if (d.startsWith('54')) d = d.slice(2);\n  if (d.length === 11 && d.startsWith('9')) d = d.slice(1);\n  if (d.startsWith('0')) d = d.slice(1);\n  return d;\n};\nconst normTexto = (s) => String(s ?? '')\n  .toLowerCase()\n  .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^a-z0-9\\s]/g, ' ')\n  .replace(/\\s+/g, ' ')\n  .trim();\n\nconst tel   = normTel(data.telefono);\nconst email = String(data.email ?? '').toLowerCase().trim();\nconst identidad = tel ? `tel:${tel}` : (email ? `email:${email}` : '');\n\nconst partes = [];\nif (identidad) {\n  partes.push(identidad);\n} else {\n  // Sin identidad: ventana de 5 min por nombre+canal (misma lógica que v1)\n  const nombreLimpio = normTexto(data.nombre ?? 'anonimo') || 'anonimo';\n  const ventana = Math.floor(Date.now() / 300000);\n  partes.push(`anon:${nombreLimpio}|${data.canal ?? 'web'}|${ventana}`);\n}\npartes.push(normTexto(data.mensaje));\n\nconst leadHash = crypto.createHash(\"sha256\").update(partes.join(\"::\")).digest(\"hex\");\n\nreturn [{ json: { ...data, lead_hash: leadHash } }];"
+        "jsCode": "// WF-1 · Hash de deduplicación (v2)\n// El hash identifica el mismo contacto (teléfono normalizado; si no hay, email) con el mismo mensaje\n// normalizado (minúsculas, sin tildes ni puntuación, espacios colapsados). «Buscar lead en DB» además\n// toma como duplicado el mismo contacto con un mensaje reformulado que no contradice la consulta original.\n// Cambios vs v1: (1) el email ya NO entra al hash si hay teléfono (agregar un email\n// no debe crear otro lead), (2) el teléfono se normaliza (+54 9 261..., 0261..., 261...),\n// (3) el mensaje se usa completo, sin cortar a 100 caracteres (evitaba falsos positivos).\nconst crypto = require(\"crypto\");\nconst data = $input.first().json;\n\nconst normTel = (t) => {\n  let d = String(t ?? '').replace(/\\D/g, '');\n  if (d.startsWith('00')) d = d.slice(2);\n  if (d.startsWith('54')) d = d.slice(2);\n  if (d.length === 11 && d.startsWith('9')) d = d.slice(1);\n  if (d.startsWith('0')) d = d.slice(1);\n  return d;\n};\nconst normTexto = (s) => String(s ?? '')\n  .toLowerCase()\n  .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^a-z0-9\\s]/g, ' ')\n  .replace(/\\s+/g, ' ')\n  .trim();\n\nconst tel   = normTel(data.telefono);\nconst email = String(data.email ?? '').toLowerCase().trim();\nconst identidad = tel ? `tel:${tel}` : (email ? `email:${email}` : '');\n\nconst partes = [];\nif (identidad) {\n  partes.push(identidad);\n} else {\n  // Sin identidad: ventana de 5 min por nombre+canal (misma lógica que v1)\n  const nombreLimpio = normTexto(data.nombre ?? 'anonimo') || 'anonimo';\n  const ventana = Math.floor(Date.now() / 300000);\n  partes.push(`anon:${nombreLimpio}|${data.canal ?? 'web'}|${ventana}`);\n}\npartes.push(normTexto(data.mensaje));\n\nconst leadHash = crypto.createHash(\"sha256\").update(partes.join(\"::\")).digest(\"hex\");\n\nreturn [{ json: { ...data, lead_hash: leadHash } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,

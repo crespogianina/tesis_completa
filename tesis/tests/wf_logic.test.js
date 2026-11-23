@@ -193,10 +193,16 @@ const vrj = code(W2, 'WF2 · Validar reintento IA');
 const ctx2 = { 'WF2 · Preparar reintento': { lead_id: 14, mensaje: 'x', nombre: 'A', email: '', telefono: '261', canal: 'web' } };
 const v1 = runN8n(vrj, { error: 'quota' }, {}, ctx2)[0].json;
 check('reintento con error → _reintento_fallido con lead_id (va a revisión manual)', v1._reintento_fallido === true && v1.lead_id === 14);
-const v2 = runN8n(vrj, { text: '{"urgencia":0.9,"intencion":0.8,"tipo_operacion":"compra","zona_interes":"Godoy Cruz"}' }, {}, ctx2)[0].json;
-check('reintento válido → lead_id y valores de la IA (0.9 → nivel 1.0, 0.8 → 0.7)', v2.lead_id === 14 && v2.ai_urgencia === 1.0 && v2.ai_intencion === 0.7 && v2.ai_tipo_operacion === 'compra');
-const v3 = runN8n(vrj, { text: '{"urgencia":7,"tipo_operacion":"compra"}' }, {}, ctx2)[0].json;
-check('reintento con valores inválidos o ausentes → nivel más bajo (0.1), no 0.2', v3.ai_urgencia === 0.1 && v3.ai_intencion === 0.1);
+const v2 = runN8n(vrj, { text: '{"urgencia":0.9,"intencion":0.8,"tipo_operacion":"compra","zona_interes":"Godoy Cruz","resumen":"Busca comprar"}' }, {}, ctx2)[0].json;
+check('reintento válido → lead_id y valores de la IA (0.9 → nivel 1.0, 0.8 → 0.7)', v2.lead_id === 14 && v2.ai_urgencia === 1.0 && v2.ai_intencion === 0.7 && v2.ai_tipo_operacion === 'compra' && !v2._reintento_fallido);
+// Sin valores por defecto (Cap. 4, 4.4): un dato ausente o inválido en el reintento manda el lead a revisión manual.
+const v3 = runN8n(vrj, { text: '{"urgencia":7,"tipo_operacion":"compra","resumen":"x"}' }, {}, ctx2)[0].json;
+check('reintento con urgencia fuera de rango e intención ausente → revisión manual, sin 0.1 por defecto',
+  v3._reintento_fallido === true && v3.lead_id === 14 && /urgencia/.test(v3.motivo) && /intencion/.test(v3.motivo) && v3.ai_urgencia === undefined);
+const v4 = runN8n(vrj, { text: '{"urgencia":0.4,"intencion":0.4,"tipo_operacion":"permuta","resumen":"x"}' }, {}, ctx2)[0].json;
+check('reintento con tipo_operacion inválida → revisión manual, no consulta_general', v4._reintento_fallido === true && /tipo_operacion/.test(v4.motivo));
+const v5 = runN8n(vrj, { text: '{"urgencia":0.4,"intencion":0.4,"tipo_operacion":"compra"}' }, {}, ctx2)[0].json;
+check('reintento sin resumen → revisión manual (misma validación que el primer intento)', v5._reintento_fallido === true && /resumen/.test(v5.motivo));
 
 // ── WF-2: urgencia e intención en la escala de cuatro niveles (Cap. 3, sección 3.4) ──
 console.log('\n== WF-2 (escala de cuatro niveles) ==');

@@ -4,6 +4,12 @@ Este capítulo presenta los resultados del experimento descrito en el Capítulo 
 
 > PENDIENTE: los campos de texto libre (nombre, zona y presupuesto) se evaluaron con la regla automática de la sección 3.4. Falta aplicar la revisión ciega del equipo (sección 3.5; planilla experimento/revision_ciega.csv) y volver a correr el análisis. El cambio esperado en H2 es menor, pero los valores de esos tres campos deben confirmarse antes de la entrega.
 
+> PENDIENTE (23/11): todos los valores de este capítulo corresponden a las corridas del 11/11 con qwen2.5:7b, que pasan a ser corridas piloto. Después de las correcciones 1a y 1b (texto de abajo) se repiten las tres corridas con Gemini, como resultado principal, y con qwen2.5:7b, como comparación, y se reemplazan las tablas 12 a 18. Borrador del desvío a agregar en 5.1:
+>
+> Correcciones después de las corridas piloto. Las corridas piloto —86 casos con `gemini-3.5-flash` en el nivel gratuito, entre el 22 de octubre y el 23 de noviembre, y tres corridas completas con qwen2.5:7b el 11 de noviembre— revelaron dos diferencias entre el sistema y la rúbrica del Anexo B, cerrada el 21 de octubre, antes del experimento. (a) Las instrucciones del modelo no reproducían la regla de intención de la Tabla B3: definían los niveles con descripciones que mezclaban la urgencia, sin el orden de aplicación de las condiciones, y en la urgencia omitían «para este mes» y la regla del nivel mayor. (b) WF-1 reconocía como duplicado solo un mensaje idéntico del mismo contacto, mientras que la rúbrica incluye las reformulaciones. Se corrigieron las instrucciones copiando las reglas de la rúbrica, sin ajustes caso por caso, y WF-1 pasó a reconocer como duplicada la consulta del mismo contacto dentro de 24 horas que no nombra otra operación, otro tipo de propiedad ni una zona de otro departamento (sección 4.6). Las tres corridas de cada modelo se ejecutaron con la versión corregida; los resultados de las corridas piloto se conservan en experimento/ y no entran en el análisis.
+>
+> Escenario A (decisión del 23/11, antes de conocer los resultados de la ejecución externa): el escenario se repite con una persona externa, cuyos datos son los de H1 a H5. La ejecución de la integrante del equipo del 5/11 (experimento/escenario_A_piloto_equipo.csv) pasa al análisis secundario de comparación entre evaluadores (sección 3.9). Reescribir el desvío 2 en ese sentido.
+
 ## 5.1 Ejecución del experimento y desvíos del procedimiento
 
 La Tabla 12 resume la ejecución de cada escenario.

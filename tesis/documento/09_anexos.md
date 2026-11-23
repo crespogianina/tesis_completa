@@ -96,22 +96,29 @@ Required JSON schema:
   "tipo_operacion":  "compra | alquiler | venta | consulta_general",
   "tipo_propiedad":  "departamento | casa | local | terreno | cochera | otro",
   "presupuesto":     "string or null — amount with currency if mentioned",
-  "urgencia":        0.1 | 0.4 | 0.7 | 1.0 — 1.0 = needs it today, 0.1 = just browsing,
-  "intencion":       0.1 | 0.4 | 0.7 | 1.0 — 1.0 = ready to buy/rent, 0.1 = vague inquiry,
+  "urgencia":        0.1 | 0.4 | 0.7 | 1.0 — see the classification guide,
+  "intencion":       0.1 | 0.4 | 0.7 | 1.0 — see the classification guide,
   "resumen":         "string — one sentence summary of the inquiry in Spanish"
 }
 
-Classification guide for urgencia:
-  1.0 → 'necesito urgente', 'para esta semana', 'ya', 'lo antes posible'
+Field rules (the same rubric used to build the reference values):
+- nombre: the name the person gives in the message, if any.
+- zona_interes: the department or neighborhood of interest; if two zones are named, either one.
+- tipo_operacion: compra, alquiler or venta (venta = the person wants to sell their own property), only when the message states or implies it unambiguously. If it could be either of two operations, use consulta_general. In a combined inquiry, use what the person wants to solve first.
+- presupuesto: amount and currency. For a range, use the upper limit. In alquiler, an amount without currency is in pesos (ARS). 'lucas' means thousands of pesos and 'verdes' means US dollars.
+
+Classification guide for urgencia. Only expressions that literally match the list count; a paraphrase such as 'el año que viene' does not set a level. If the message contains expressions of more than one level, use the highest:
+  1.0 → 'urgente', 'para esta semana', 'ya', 'lo antes posible', 'para este mes'
   0.7 → 'en los próximos meses', 'estoy buscando activamente'
   0.4 → 'estoy viendo opciones', 'consultando precios'
-  0.1 → 'curiosidad', 'solo quería saber', vague question
+  0.1 → 'solo por curiosidad', 'solo quería saber', or no time reference at all
 
-Classification guide for intencion:
-  1.0 → asks for price, wants to visit, mentions budget explicitly
-  0.7 → clear property type and zone, asks for available options
-  0.4 → has some preferences but no urgency
-  0.1 → very generic, no specific property interest
+Classification guide for intencion. Apply the FIRST condition that holds, in this order:
+  1.0 → mentions a budget, asks the price of a property (asking for an appraisal of their own property counts; asking about the commission does not) or asks to visit it
+  0.7 → states both the property type and the zone
+  0.4 → states at least one of: property type, zone or operation
+  0.1 → none of the above
+'consultando precios' is an urgency expression (0.4), not a price question: the same phrase does not count for both urgencia and intencion.
 
 
 Your ONLY task is to extract structured information from the user message.

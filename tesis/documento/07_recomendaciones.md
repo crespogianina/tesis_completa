@@ -14,7 +14,7 @@ A partir del desarrollo realizado y de las limitaciones identificadas, se propon
 
 - **Evaluación con datos reales.** Implementar el sistema en una inmobiliaria y medir su efecto sobre indicadores comerciales —tiempo hasta el primer contacto, tasa de contacto efectivo y conversión—, que este trabajo no pudo medir con un corpus sintético.
 - **Calibración del scoring.** Con un historial de leads y su resultado comercial, calibrar los pesos y los umbrales del modelo, y evaluar un modelo híbrido que combine las reglas actuales con un componente predictivo (Wu et al., 2024).
-- **Detección de reformulaciones.** Incorporar una medida de similitud semántica entre consultas recientes del mismo contacto, para reconocer como duplicados las reformulaciones que hoy se registran como leads nuevos (sección 4.6).
+- **Consultas distintas del mismo contacto.** Reemplazar las palabras clave con las que WF-1 decide si una nueva consulta del mismo contacto contradice la anterior por una comparación semántica, por ejemplo con el mismo modelo de lenguaje, para reconocer consultas distintas que no nombran una operación, una propiedad o una zona (sección 4.6).
 - **Nuevas fuentes de entrada.** Integrar los formularios de portales inmobiliarios argentinos y otras redes sociales.
 
 ## 7.3 Largo plazo (más de 18 meses)
