@@ -50,7 +50,7 @@ Diseñar, implementar y evaluar un sistema automatizado para la gestión del cic
 4. Diseñar un modelo de lead scoring basado en reglas explícitas e interpretables para clasificar los leads según su prioridad.
 5. Persistir el historial de estados y eventos de cada lead en una base de datos relacional que permita la trazabilidad y el análisis.
 6. Diseñar y ejecutar una evaluación experimental que compare el sistema con un procedimiento manual sobre un corpus de casos controlado.
-7. Identificar las limitaciones de la solución y proponer líneas de mejora para su evolución hacia un entorno productivo.
+7. Analizar el origen de los errores del sistema y las limitaciones del estudio, y derivar de ese análisis líneas de mejora y de investigación para su evolución hacia un entorno productivo.
 
 ## 1.6 Alcance y limitaciones
 
