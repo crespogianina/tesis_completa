@@ -44,6 +44,8 @@ Google. (2025). *Gemini API documentation*. https://ai.google.dev/
 
 Google. (s.f.). *Gemini API additional terms of service*. Recuperado el 22 de octubre de 2026, de https://ai.google.dev/gemini-api/terms
 
+Grandury, M., Aula-Blasco, J., Falcão, J., Fourrier, C., González Saiz, M., Martínez, G., Santamaria Gomez, G., Agerri, R., Aldama García, N., Chiruzzo, L., Conde, J., Gomez Adorno, H., Guerrero Nieto, M., Ivetta, G., López Fuertes, N., Plaza-del-Arco, F. M., Martín-Valdivia, M.-T., Montoro Zamorano, H., Muñoz Sanz, C., … Zubiaga, I. (2025). La Leaderboard: A large language model leaderboard for Spanish varieties and languages of Spain and Latin America. En W. Che, J. Nabende, E. Shutova y M. T. Pilehvar (Eds.), *Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)* (pp. 32482–32524). Association for Computational Linguistics. https://doi.org/10.18653/v1/2025.acl-long.1561
+
 Hernández-Sampieri, R. y Mendoza, C. P. (2018). *Metodología de la investigación: Las rutas cuantitativa, cualitativa y mixta*. McGraw-Hill.
 
 Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics, 6*(2), 65–70.
@@ -59,6 +61,8 @@ Laudon, K. C. y Laudon, J. P. (2020). *Management information systems: Managing 
 Ley N.º 25.326. Protección de los Datos Personales. (2000). Boletín Oficial de la República Argentina. https://www.argentina.gob.ar/normativa/nacional/ley-25326-2000-64790
 
 Make. (s.f.). *AI automation*. Recuperado el 22 de octubre de 2026, de https://www.make.com/en/ai-automation
+
+Mayor-Rocher, M., Pozo, C., Melero, N., Martínez, G., Grandury, M. y Reviriego, P. (2025). *It's the same but not the same: Do LLMs distinguish Spanish varieties?* [Prepublicación]. arXiv. https://doi.org/10.48550/arXiv.2504.20049
 
 McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika, 12*(2), 153–157. https://doi.org/10.1007/BF02295996
 
@@ -76,6 +80,8 @@ Ouyang, S., Zhang, J. M., Harman, M. y Wang, M. (2025). An empirical study of th
 
 Peltz, C. (2003). Web services orchestration and choreography. *Computer, 36*(10), 46–52. https://doi.org/10.1109/MC.2003.1236471
 
+Pérez, J. M., Miguel, P. y Cotik, V. (2025). Exploring large language models for hate speech detection in Rioplatense Spanish. En L. Chiruzzo, A. Ritter y L. Wang (Eds.), *Findings of the Association for Computational Linguistics: NAACL 2025* (pp. 7189–7202). Association for Computational Linguistics. https://doi.org/10.18653/v1/2025.findings-naacl.400
+
 PostgreSQL Global Development Group. (2025). *PostgreSQL documentation*. https://www.postgresql.org/docs/
 
 Pratt, J. W. (1959). Remarks on zeros and ties in the Wilcoxon signed rank procedures. *Journal of the American Statistical Association, 54*(287), 655–667. https://doi.org/10.1080/01621459.1959.10501526
@@ -89,6 +95,8 @@ Salesforce. (2022). *Sales Cloud Einstein implementation guide* (versión Winter
 Sanchis, R., García-Perales, Ó., Fraile, F. y Poler, R. (2020). Low-code as enabler of digital transformation in manufacturing industry. *Applied Sciences, 10*(1), Artículo 12. https://doi.org/10.3390/app10010012
 
 Shadish, W. R., Cook, T. D. y Campbell, D. T. (2002). *Experimental and quasi-experimental designs for generalized causal inference*. Houghton Mifflin.
+
+Tricoci, G.-A., Oriolo, M.-C. y Stefanoff, G. (2022). Propuesta de nuevo modelo de caracterización de adopción de TIC en pymes argentinas: Comparativa con modelos existentes. *Forum Empresarial, 27*(2), 31–57. https://www.redalyc.org/journal/631/63175250007/html/
 
 Twilio. (s.f.). *Overview of the WhatsApp Business Platform with Twilio*. Recuperado el 23 de noviembre de 2026, de https://www.twilio.com/docs/whatsapp/api
 
