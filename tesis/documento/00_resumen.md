@@ -21,3 +21,15 @@ The evaluation follows a quasi-experimental repeated-measures design: the same 1
 The system reduced response time by 94.6% (median of 3.3 seconds versus 59) and completed 97% of cases without human intervention, but its extraction accuracy (79.4%) and classification accuracy (62.2%) were lower than those of the manual process (93.1% and 82.2%) and did not reach their targets, nor did duplicate detection (7 of 10). Classification errors stem almost entirely from the model's estimation of customer intent. With the evaluated configuration, the system improves response speed but not classification quality, whose main improvement point has been identified.
 
 **Keywords:** real estate leads; automation; artificial intelligence; large language models; information extraction; lead scoring; n8n.
+
+# Declaración sobre el uso de inteligencia artificial
+
+En este trabajo se utilizaron herramientas de inteligencia artificial generativa con tres funciones distintas, que se declaran para que el lector pueda valorar su alcance.
+
+**Como componente del sistema evaluado.** El sistema usa un modelo de lenguaje —la API de Google Gemini o el modelo local qwen2.5:7b— para extraer la información de los mensajes y para conversar con el cliente por WhatsApp. Ese uso es el objeto del estudio y se describe en los Capítulos 3 a 5.
+
+**Como asistencia en el desarrollo.** El equipo utilizó Claude Code, la herramienta de programación de Anthropic basada en el modelo Claude (Anthropic, 2026), para escribir y revisar parte del código: los workflows de n8n, el esquema y las migraciones de la base de datos, los scripts del experimento y del análisis estadístico, las pruebas automatizadas y el generador del corpus (Capítulo 3, sección 3.3.1). El sitio con el formulario de contacto y el panel de administración se desarrollaron con Lovable (Lovable, s.f.), una herramienta que genera aplicaciones web a partir de instrucciones en lenguaje natural, y se modificaron después con Claude Code. Además, un modelo de la familia Gemini se consultó como orientación auxiliar para definir los pesos del modelo de scoring (Anexo A).
+
+**Como asistencia en la redacción.** Claude Code se utilizó también para revisar la redacción de este documento, proponer reformulaciones, controlar la coherencia entre capítulos, buscar antecedentes bibliográficos y hacer una revisión crítica del trabajo antes de su entrega. Las referencias se verificaron contra su fuente: el registro de Crossref, la página del editor o el texto del trabajo citado.
+
+El planteo del problema, las decisiones de diseño, las hipótesis, la ejecución del experimento, la interpretación de los resultados y las conclusiones son responsabilidad del equipo, que revisó todo el contenido producido con asistencia de estas herramientas. Las instrucciones del Escenario A del experimento prohibieron expresamente a la evaluadora usar herramientas de inteligencia artificial.

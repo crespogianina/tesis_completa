@@ -10,6 +10,8 @@ Campbell, D. T. y Stanley, J. C. (1963). *Experimental and quasi-experimental de
 
 Chaffey, D. y Ellis-Chadwick, F. (2019). *Digital marketing: Strategy, implementation and practice* (7.ª ed.). Pearson.
 
+Chiticariu, L., Li, Y. y Reiss, F. R. (2013). Rule-based information extraction is dead! Long live rule-based information extraction systems! En *Proceedings of the 2013 Conference on Empirical Methods in Natural Language Processing* (pp. 827–832). Association for Computational Linguistics. https://aclanthology.org/D13-1079/
+
 Codd, E. F. (1970). A relational model of data for large shared data banks. *Communications of the ACM, 13*(6), 377–387. https://doi.org/10.1145/362384.362685
 
 Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological Measurement, 20*(1), 37–46. https://doi.org/10.1177/001316446002000104
@@ -40,6 +42,8 @@ Fagerland, M. W., Lydersen, S. y Laake, P. (2014). Recommended tests and confide
 
 Fleiss, J. L. (1971). Measuring nominal scale agreement among many raters. *Psychological Bulletin, 76*(5), 378–382. https://doi.org/10.1037/h0031619
 
+González-Flores, L., Rubiano-Moreno, J. y Sosa-Gómez, G. (2025). The relevance of lead prioritization: A B2B lead scoring model based on machine learning. *Frontiers in Artificial Intelligence, 8*, Artículo 1554325. https://doi.org/10.3389/frai.2025.1554325
+
 Google. (2025). *Gemini API documentation*. Recuperado el 22 de octubre de 2026, de https://ai.google.dev/
 
 Google. (s.f.). *Gemini API additional terms of service*. Recuperado el 22 de octubre de 2026, de https://ai.google.dev/gemini-api/terms
@@ -59,6 +63,8 @@ Kerby, D. S. (2014). The simple difference formula: An approach to teaching nonp
 Laudon, K. C. y Laudon, J. P. (2020). *Management information systems: Managing the digital firm* (16.ª ed.). Pearson.
 
 Ley N.º 25.326. Protección de los Datos Personales. (2000). Boletín Oficial de la República Argentina. https://www.argentina.gob.ar/normativa/nacional/ley-25326-2000-64790
+
+Lovable. (s.f.). *Lovable* [Herramienta de desarrollo de aplicaciones web]. Recuperado el 23 de noviembre de 2026, de https://lovable.dev/
 
 Make. (s.f.). *AI automation*. Recuperado el 22 de octubre de 2026, de https://www.make.com/en/ai-automation
 
@@ -96,7 +102,11 @@ Salesforce. (2022). *Sales Cloud Einstein implementation guide* (versión Winter
 
 Sanchis, R., García-Perales, Ó., Fraile, F. y Poler, R. (2020). Low-code as enabler of digital transformation in manufacturing industry. *Applied Sciences, 10*(1), Artículo 12. https://doi.org/10.3390/app10010012
 
+Sarawagi, S. (2008). Information extraction. *Foundations and Trends in Databases, 1*(3), 261–377. https://doi.org/10.1561/1900000003
+
 Shadish, W. R., Cook, T. D. y Campbell, D. T. (2002). *Experimental and quasi-experimental designs for generalized causal inference*. Houghton Mifflin.
+
+Sun, Y., Liu, Y., Song, J., Zhang, C., Zhang, X., Liu, L., Chen, S. y Cao, Y. (2025). *asLLR: LLM based leads ranking in auto sales* [Prepublicación]. arXiv. https://doi.org/10.48550/arXiv.2510.21713
 
 Tricoci, G.-A., Oriolo, M.-C. y Stefanoff, G. (2022). Propuesta de nuevo modelo de caracterización de adopción de TIC en pymes argentinas: Comparativa con modelos existentes. *Forum Empresarial, 27*(2), 31–57. https://www.redalyc.org/journal/631/63175250007/html/
 
@@ -104,7 +114,7 @@ Twilio. (s.f.). *Overview of the WhatsApp Business Platform with Twilio*. Recupe
 
 Wang, R. Y. y Strong, D. M. (1996). Beyond accuracy: What data quality means to data consumers. *Journal of Management Information Systems, 12*(4), 5–33. https://doi.org/10.1080/07421222.1996.11518099
 
-We Are Social y Meltwater. (2024). *Digital 2024: Global overview report*. DataReportal. https://datareportal.com/reports/digital-2024-global-overview-report
+We Are Social y Meltwater. (2025). *Digital 2026: Global overview report*. DataReportal. https://datareportal.com/reports/digital-2026-global-overview-report
 
 Weske, M. (2019). *Business process management: Concepts, languages, architectures* (3.ª ed.). Springer.
 
@@ -119,3 +129,5 @@ Xu, D., Chen, W., Peng, W., Zhang, C., Xu, T., Zhao, X., Wu, X., Zheng, Y., Wang
 Yang, A., Yang, B., Zhang, B., Hui, B., Zheng, B., Yu, B., Li, C., Liu, D., Huang, F., Wei, H., Lin, H., Yang, J., Tu, J., Zhang, J., Yang, J., Yang, J., Zhou, J., Lin, J., Dang, K., … Qiu, Z. (2024). *Qwen2.5 technical report* [Prepublicación]. arXiv. https://doi.org/10.48550/arXiv.2412.15115
 
 Zapier. (s.f.). *Zapier AI*. Recuperado el 22 de octubre de 2026, de https://zapier.com/ai
+
+Zhang, C., Liu, Y., Sun, Y., Zhang, X., Cao, Y., Jiao, J. y Qiao, J. (2026). *Rethinking sales lead scoring with LLM-based hierarchical preference ranking* [Prepublicación]. arXiv. https://doi.org/10.48550/arXiv.2606.04387

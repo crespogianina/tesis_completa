@@ -120,15 +120,21 @@ Como alternativa a la API, el sistema puede usar un modelo de lenguaje local ser
 
 ## 4.5 Implementación del modelo de scoring
 
-WF-2 calcula el score con la función definida en la sección 2.7:
+WF-2 calcula el score con una función de ponderación lineal (sección 2.7):
 
 **Score = 0,40 × intención + 0,30 × urgencia + 0,30 × completitud**
+
+Las tres variables toman valores entre 0 y 1, de modo que el score también queda acotado en ese intervalo. La intención representa el interés comercial explícito del lead; la urgencia, la proximidad temporal de la operación; y la completitud, la proporción de datos de contacto e interés que el lead aporta para su seguimiento.
+
+Los pesos (0,40; 0,30; 0,30) y los umbrales de prioridad son parámetros de inicialización definidos por el equipo, no valores derivados de evidencia empírica. El mayor peso de la intención refleja el criterio de que una consulta con intención explícita justifica la atención inmediata, aun con datos incompletos; la urgencia y la completitud reciben pesos iguales porque refinan la priorización sin determinarla por sí solas. En la definición de los pesos se utilizó, como orientación auxiliar, una consulta a un modelo de lenguaje; ese procedimiento y sus limitaciones se documentan en el Anexo A. Como la misma familia de modelos asigna después la urgencia y la intención en el sistema, los resultados de clasificación no se interpretan como una validación de los pesos (Capítulo 3, sección 3.5).
+
+Con el score calculado, el sistema asigna tres niveles de prioridad: alta, cuando el score es mayor o igual a 0,70; media, cuando se ubica entre 0,40 y 0,69; y baja, cuando es menor a 0,40. Con estos umbrales, la prioridad alta exige combinar una intención explícita con datos suficientes para iniciar el seguimiento, y la prioridad baja agrupa los leads cuya información no alcanza para una acción comercial sin intervención humana. Un lead con intención 0,1 nunca alcanza la prioridad alta, cualesquiera sean su urgencia y su completitud, y uno con intención 1,0 nunca queda en prioridad baja. Con intención 1,0 y urgencia 1,0, la prioridad es alta aunque no haya ningún dato de contacto o de interés registrado; con intención 1,0 y sin indicios de urgencia, la prioridad alta exige los seis datos de completitud. Con intención 0,4, la prioridad alta solo se alcanza con urgencia 1,0 y al menos cinco de los seis datos. Así, la intención explícita es condición casi necesaria para la prioridad alta, y la urgencia y la completitud deciden los casos intermedios.
 
 Intención y urgencia provienen del modelo de lenguaje. La completitud es la proporción de seis campos presentes en el lead: nombre, teléfono, email, zona de interés, tipo de operación (salvo una consulta general) y presupuesto. Para nombre, teléfono y email, el sistema usa primero los datos que el cliente cargó en el formulario o en la conversación de WhatsApp, y solo si faltan recurre a los que el modelo encontró en el texto. Un campo cuenta como presente si contiene información real: respuestas como «no especificado» o «N/A», que el modelo a veces devuelve en lugar de un valor nulo, se consideran ausentes.
 
 Dado que la zona, el tipo de operación y el presupuesto provienen de la extracción, un error del modelo en esos campos se traslada a la completitud y, a través de ella, al score. El Capítulo 3 declara esta dependencia entre la precisión de extracción y la de clasificación, y prevé un análisis que identifica qué componente origina cada error de clasificación (sección 3.9).
 
-El score se redondea a dos decimales y determina la prioridad: alta si es mayor o igual a 0,70, media si se ubica entre 0,40 y 0,69, y baja si es menor a 0,40. WF-3 recalcula el score a partir de los valores guardados en la base y, si difiere del calculado por WF-2 en más de 0,05, registra un evento de discrepancia; este control detecta errores de implementación, no de criterio. Luego, WF-3 define la cadencia de seguimiento según la prioridad, como muestra la Tabla 11.
+El score se redondea a dos decimales antes de aplicar los umbrales. WF-3 recalcula el score a partir de los valores guardados en la base y, si difiere del calculado por WF-2 en más de 0,05, registra un evento de discrepancia; este control detecta errores de implementación, no de criterio. Luego, WF-3 define la cadencia de seguimiento según la prioridad, como muestra la Tabla 11.
 
 **Tabla 11**
 
