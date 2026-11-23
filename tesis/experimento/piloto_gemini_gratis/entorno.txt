@@ -1,0 +1,22 @@
+Fecha: 2026-10-22 15:32:00 -03:00
+n8n: 2.12.2 (imagen n8nio/n8n:2.12.2)
+PostgreSQL: 15.19 (Debian 15.19-1.pgdg13+2)
+Commit: 562447f (con cambios sin commitear)
+Huella de la versión (workflows + db, SHA-256): 5cd31de08c13eb689bd6f9c5a4d4b6a69ebde6975beafe9af31457312b0ba35f
+WhatsApp: Twilio
+Emails: simulados (EMAIL_SIMULACION=true)
+Modelos de Gemini (leídos de los workflows):
+  WF-2 · Google Gemini Chat Model: models/gemini-3.5-flash | temperatura 0,1 | maxOutputTokens 4096
+  WF-2 · Google Gemini Chat Model1: models/gemini-3.5-flash | temperatura 0,1 | maxOutputTokens 4096
+  WF-WA · WA · Gemini Model: models/gemini-3.8-flash | temperatura 0,2 | maxOutputTokens 4096
+  WF-WA · WA · Gemini Model (respaldo): models/gemini-3.5-flash | temperatura 0,2 | maxOutputTokens 4096
+SHA-256 de los workflows:
+  9341BC58249248CE  6JcmAzCZTKcvA3TC.json
+  8701C19F96B89CC9  7yCD1Swxv9whQyAq.json
+  0ADCCC78A097115E  7zbUYYpe0woZtTr4.json
+  1F6E54E351B4E473  J9Q7a8FzsKPi2Mj0.json
+  F8BFC06EFB527D2A  jjrgLXE39s6pNd4w.json
+  254442865AE3CD28  KJSZT9uJXsaMIXos.json
+  C9B643051B4C7129  VmpfHSgmz4BU548S.json
+  FE74BFD76F4385A3  Wf7PanelApiMktF1.json
+  93CA2746E67077EF  ZZsYDeCiTlO8I4Ut.json

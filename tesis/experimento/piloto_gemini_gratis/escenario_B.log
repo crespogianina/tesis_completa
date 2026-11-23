@@ -1,0 +1,99 @@
+0 casos ya registrados; esta tanda: 100 de 100 pendientes
+[1/100] caso L001 -> HTTP 200, clasificado (lead 1), 5.9 s
+[2/100] caso L002 -> HTTP 200, clasificado (lead 2), 7.1 s
+[3/100] caso L003 -> HTTP 200, clasificado (lead 3), 4.7 s
+[4/100] caso L004 -> HTTP 200, clasificado (lead 4), 6.9 s
+[5/100] caso L005 -> HTTP 200, clasificado (lead 5), 5.9 s
+[6/100] caso L006 -> HTTP 200, clasificado (lead 6), 3.7 s
+[7/100] caso L007 -> HTTP 200, clasificado (lead 7), 6.0 s
+[8/100] caso L008 -> HTTP 200, clasificado (lead 8), 5.8 s
+[9/100] caso L009 -> HTTP 200, clasificado (lead 9), 6.9 s
+[10/100] caso L010 -> HTTP 200, clasificado (lead 10), 6.9 s
+[11/100] caso L011 -> HTTP 200, clasificado (lead 11), 5.8 s
+[12/100] caso L012 -> HTTP 200, clasificado (lead 12), 19.3 s
+[13/100] caso L013 -> HTTP 200, clasificado (lead 13), 4.7 s
+[14/100] caso L014 -> HTTP 200, clasificado (lead 14), 5.8 s
+[15/100] caso L015 -> HTTP 200, clasificado (lead 15), 9.2 s
+[16/100] caso L016 -> HTTP 200, clasificado (lead 16), 22.6 s
+[17/100] caso L017 -> HTTP 200, clasificado (lead 17), 4.7 s
+[18/100] caso L018 -> HTTP 200, clasificado (lead 18), 6.9 s
+[19/100] caso L019: Gemini no respondió (cuota agotada o saturación). Se borró el lead 19 y el caso queda pendiente.
+Fin de la tanda: 18 de 100 casos registrados. Repetí el mismo comando cuando se renueve la cuota.
+18 casos ya registrados; esta tanda: 82 de 82 pendientes
+[1/82] caso L019 -> HTTP 200, clasificado (lead 20), 25.7 s
+[2/82] caso L020 -> HTTP 200, clasificado (lead 21), 6.5 s
+[3/82] caso L021 -> HTTP 200, clasificado (lead 22), 8.5 s
+[4/82] caso L022 -> HTTP 200, clasificado (lead 23), 9.8 s
+[5/82] caso L023 -> HTTP 200, clasificado (lead 24), 6.7 s
+[6/82] caso L024 -> HTTP 200, clasificado (lead 25), 5.4 s
+[7/82] caso L025 -> HTTP 200, clasificado (lead 26), 10.1 s
+[8/82] caso L026 -> HTTP 200, clasificado (lead 27), 11.2 s
+[9/82] caso L027 -> HTTP 200, clasificado (lead 28), 7.5 s
+[10/82] caso L028 -> HTTP 200, clasificado (lead 29), 13.2 s
+[11/82] caso L029 -> HTTP 200, clasificado (lead 30), 9.7 s
+[12/82] caso L030 -> HTTP 200, clasificado (lead 31), 6.1 s
+[13/82] caso L031 -> HTTP 200, clasificado (lead 32), 5.0 s
+[14/82] caso L032 -> HTTP 200, clasificado (lead 33), 18.7 s
+[15/82] caso L033 -> HTTP 200, clasificado (lead 34), 7.0 s
+[16/82] caso L034 -> HTTP 200, clasificado (lead 35), 4.8 s
+[17/82] caso L035 -> HTTP 200, clasificado (lead 36), 5.8 s
+[18/82] caso L036 -> HTTP 200, clasificado (lead 37), 16.1 s
+[19/82] caso L037 -> HTTP 200, clasificado (lead 38), 11.5 s
+[20/82] caso L038 -> HTTP 200, clasificado (lead 39), 11.5 s
+[21/82] caso L039 -> HTTP 200, clasificado (lead 40), 16.2 s
+[22/82] caso L040 -> HTTP 200, duplicado (lead 39), 0.2 s
+[23/82] caso L041: Gemini no respondió (cuota agotada o saturación). Se borró el lead 41 y el caso queda pendiente.
+Fin de la tanda: 40 de 100 casos registrados. Repetí el mismo comando cuando se renueve la cuota.
+40 casos ya registrados; esta tanda: 60 de 60 pendientes
+[1/60] caso L041 -> HTTP 200, clasificado (lead 42), 8.8 s
+[2/60] caso L042 -> HTTP 200, clasificado (lead 43), 5.2 s
+[3/60] caso L043 -> HTTP 200, clasificado (lead 44), 8.3 s
+[4/60] caso L044 -> HTTP 200, clasificado (lead 45), 4.8 s
+[5/60] caso L045 -> HTTP 200, clasificado (lead 46), 6.2 s
+[6/60] caso L046 -> HTTP 200, clasificado (lead 47), 6.0 s
+[7/60] caso L047 -> HTTP 200, clasificado (lead 48), 15.4 s
+[8/60] caso L048 -> HTTP 200, clasificado (lead 49), 13.9 s
+[9/60] caso L049 -> HTTP 200, clasificado (lead 50), 7.1 s
+[10/60] caso L050 -> HTTP 200, clasificado (lead 51), 6.1 s
+[11/60] caso L051 -> HTTP 200, clasificado (lead 52), 26.4 s
+[12/60] caso L052 -> HTTP 200, duplicado (lead 28), 0.2 s
+[13/60] caso L053 -> HTTP 200, clasificado (lead 53), 4.8 s
+[14/60] caso L054 -> HTTP 200, clasificado (lead 54), 5.9 s
+[15/60] caso L055 -> HTTP 200, clasificado (lead 55), 13.9 s
+[16/60] caso L056 -> HTTP 200, clasificado (lead 56), 7.1 s
+[17/60] caso L057 -> HTTP 200, clasificado (lead 57), 19.6 s
+[18/60] caso L058 -> HTTP 200, clasificado (lead 58), 8.2 s
+[19/60] caso L059 -> HTTP 200, clasificado (lead 59), 78.4 s
+[20/60] caso L060: Gemini no respondió (cuota agotada o saturación). Se borró el lead 60 y el caso queda pendiente.
+Fin de la tanda: 59 de 100 casos registrados. Repetí el mismo comando cuando se renueve la cuota.
+=== Tanda 2026-11-23T14:21:28Z
+59 casos ya registrados; esta tanda: 41 de 41 pendientes
+[1/41] caso L060 -> HTTP 200, clasificado (lead 61), 45.9 s
+[2/41] caso L061 -> HTTP 200, clasificado (lead 62), 67.2 s
+[3/41] caso L062 -> HTTP 200, clasificado (lead 63), 52.6 s
+[4/41] caso L063 -> HTTP 200, clasificado (lead 64), 49.8 s
+[5/41] caso L064 -> HTTP 200, clasificado (lead 65), 5.9 s
+[6/41] caso L065 -> HTTP 200, clasificado (lead 66), 17.1 s
+[7/41] caso L066 -> HTTP 200, clasificado (lead 67), 5.9 s
+[8/41] caso L067 -> HTTP 200, clasificado (lead 68), 14.9 s
+[9/41] caso L068 -> HTTP 200, clasificado (lead 69), 13.7 s
+[10/41] caso L069 -> HTTP 200, clasificado (lead 70), 31.7 s
+[11/41] caso L070 -> HTTP 200, clasificado (lead 71), 31.7 s
+[12/41] caso L071 -> HTTP 200, clasificado (lead 72), 7.0 s
+[13/41] caso L072 -> HTTP 200, clasificado (lead 73), 9.2 s
+[14/41] caso L073 -> HTTP 200, duplicado (lead 67), 0.2 s
+[15/41] caso L074 -> HTTP 200, clasificado (lead 74), 8.2 s
+[16/41] caso L075 -> HTTP 200, clasificado (lead 75), 5.8 s
+[17/41] caso L076 -> HTTP 200, clasificado (lead 76), 12.6 s
+[18/41] caso L077 -> HTTP 200, clasificado (lead 77), 34.2 s
+[19/41] caso L078 -> HTTP 200, clasificado (lead 78), 206.1 s
+[20/41] caso L079 -> HTTP 200, clasificado (lead 79), 22.0 s
+[21/41] caso L080 -> HTTP 200, clasificado (lead 80), 21.0 s
+[22/41] caso L081 -> HTTP 200, clasificado (lead 81), 22.1 s
+[23/41] caso L082 -> HTTP 200, clasificado (lead 82), 33.4 s
+[24/41] caso L083 -> HTTP 200, clasificado (lead 83), 35.1 s
+[25/41] caso L084 -> HTTP 200, clasificado (lead 84), 35.5 s
+[26/41] caso L085 -> HTTP 200, clasificado (lead 85), 82.6 s
+[27/41] caso L086 -> HTTP 200, clasificado (lead 86), 99.9 s
+[28/41] caso L087: Gemini no respondió (cuota agotada o saturación). Se borró el lead 87 y el caso queda pendiente.
+Fin de la tanda: 86 de 100 casos registrados. Repetí el mismo comando cuando se renueve la cuota.
