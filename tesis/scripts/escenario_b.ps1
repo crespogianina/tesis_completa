@@ -14,13 +14,16 @@
   se borra el lead, el caso queda pendiente y la tanda se corta. Repetir el mismo comando sigue desde ahí.
 
   Salida (UTF-8 sin BOM, mismas columnas que run_experiment.py y resultados_escenario_b.sql):
-    experimento/resultados_B_r<Corrida>.csv      un renglón por caso enviado
-    experimento/resultados_db_B_r<Corrida>.csv   lo que quedó en la base, al terminar los 100 casos
+    <Carpeta>/resultados_B_r<Corrida>.csv      un renglón por caso enviado
+    <Carpeta>/resultados_db_B_r<Corrida>.csv   lo que quedó en la base, al terminar los 100 casos
+.PARAMETER Carpeta
+  Carpeta de salida, relativa a tesis/ (escenario_b_completo.ps1 pasa una por modelo, p. ej. experimento/gemini).
 .PARAMETER Corrida
   Número de corrida (1, 2 o 3). Cada corrida empieza con la base vacía (ESCENARIO_B.cmd la vacía).
 #>
 param(
   [int]$Corrida = 1,
+  [string]$Carpeta = 'experimento',
   [int]$Timeout = 300,
   [double]$Pausa = 2
 )
@@ -102,8 +105,8 @@ if ($emailSim -ne 'true') {
   Write-Host 'Poné EMAIL_SIMULACION=true en .env y volvé a ejecutar ESCENARIO_B.cmd (levantar.ps1 recrea el contenedor con ese valor).' -ForegroundColor Red
   exit 1
 }
-New-Item -ItemType Directory -Force 'experimento' | Out-Null
-$salida = Join-Path $Root "experimento/resultados_B_r$Corrida.csv"
+New-Item -ItemType Directory -Force $Carpeta | Out-Null
+$salida = Join-Path $Root "$Carpeta/resultados_B_r$Corrida.csv"
 $campos = 'id', 'categoria', 'enviado_utc', 'http_status', 'latencia_ms', 'respuesta', 'lead_id', 'resultado', 'espera_seg', 'errores_workflow'
 $hechos = @{}
 if ((Test-Path $salida) -and (Get-Item $salida).Length -gt 0) {
@@ -183,7 +186,7 @@ if ($cortada -or $registrados -lt $casos.Count) {
 # Todos los casos registrados: esperar a que n8n termine lo que quedó en curso y exportar la base.
 $fin = (Get-Date).AddSeconds(120)
 while ((Get-Date) -lt $fin -and ((Sql "SELECT COUNT(*) FROM execution_entity WHERE status IN ('running','new')")[0] -ne '0')) { Start-Sleep -Seconds 3 }
-$db = Join-Path $Root "experimento/resultados_db_B_r$Corrida.csv"
+$db = Join-Path $Root "$Carpeta/resultados_db_B_r$Corrida.csv"
 & docker cp 'scripts/resultados_escenario_b.sql' 'tesis_postgres:/tmp/resultados_escenario_b.sql' | Out-Null
 $csv = & docker exec tesis_postgres psql -U $PgUser -d $PgDb -X -q --csv -f /tmp/resultados_escenario_b.sql 2>&1
 if ($LASTEXITCODE -ne 0) { Write-Host "No se pudo exportar la base: $csv" -ForegroundColor Red; exit 1 }
@@ -192,5 +195,5 @@ $cuenta = @{}
 foreach ($r in (Import-Csv $salida -Encoding UTF8)) { $cuenta[$r.resultado] = 1 + [int]$cuenta[$r.resultado] }
 Write-Host ''
 Write-Host "Corrida $Corrida completa: $(($cuenta.GetEnumerator() | Sort-Object Name | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ', ')" -ForegroundColor Green
-Write-Host "Archivos: experimento/resultados_B_r$Corrida.csv y experimento/resultados_db_B_r$Corrida.csv" -ForegroundColor Green
+Write-Host "Archivos: $Carpeta/resultados_B_r$Corrida.csv y $Carpeta/resultados_db_B_r$Corrida.csv" -ForegroundColor Green
 exit 0
