@@ -4,7 +4,7 @@ Este capítulo presenta los resultados del experimento descrito en el Capítulo 
 
 > PENDIENTE: los campos de texto libre (nombre, zona y presupuesto) se evaluaron con la regla automática de la sección 3.4. Falta aplicar la revisión ciega del equipo (sección 3.5; planilla experimento/revision_ciega.csv) y volver a correr el análisis. El cambio esperado en H2 es menor, pero los valores de esos tres campos deben confirmarse antes de la entrega.
 
-> PENDIENTE (23/11): todos los valores de este capítulo corresponden a las corridas del 11/11 con qwen2.5:7b, que pasan a ser corridas piloto. Después de las correcciones 1a y 1b (texto de abajo) se repiten las tres corridas con Gemini, como resultado principal, y con qwen2.5:7b, como comparación, y se reemplazan las tablas 12 a 18. Borrador del desvío a agregar en 5.1:
+> PENDIENTE (23/11): todos los valores de este capítulo corresponden a las corridas del 11/11 con qwen2.5:7b, que pasan a ser corridas piloto (incluidas la columna B de la Tabla 19 y las medidas corregidas por desbalance de 5.4; la columna del extractor por reglas de la Tabla 19 no depende de las corridas). Después de las correcciones 1a y 1b (texto de abajo) se repiten las tres corridas con Gemini, como resultado principal, y con qwen2.5:7b, como comparación, y se reemplazan las tablas 12 a 18. Borrador del desvío a agregar en 5.1:
 >
 > Correcciones después de las corridas piloto. Las corridas piloto —86 casos con `gemini-3.5-flash` en el nivel gratuito, entre el 22 de octubre y el 23 de noviembre, y tres corridas completas con qwen2.5:7b el 11 de noviembre— revelaron dos diferencias entre el sistema y la rúbrica del Anexo B, cerrada el 21 de octubre, antes del experimento. (a) Las instrucciones del modelo no reproducían la regla de intención de la Tabla B3: definían los niveles con descripciones que mezclaban la urgencia, sin el orden de aplicación de las condiciones, y en la urgencia omitían «para este mes» y la regla del nivel mayor. (b) WF-1 reconocía como duplicado solo un mensaje idéntico del mismo contacto, mientras que la rúbrica incluye las reformulaciones. Se corrigieron las instrucciones copiando las reglas de la rúbrica, sin ajustes caso por caso, y WF-1 pasó a reconocer como duplicada la consulta del mismo contacto dentro de 24 horas que no nombra otra operación, otro tipo de propiedad ni una zona de otro departamento (sección 4.6). Además, las corridas con qwen2.5:7b del 11 de noviembre se ejecutaron con envío real de emails (experimento/entorno.txt: «Emails: reales»), mientras que la sección 3.7 prevé la simulación; las corridas definitivas usan EMAIL_SIMULACION=true, verificado por el script antes de cada corrida. Las tres corridas de cada modelo se ejecutaron con la versión corregida; los resultados de las corridas piloto se conservan en experimento/ y no entran en el análisis.
 >
@@ -105,11 +105,11 @@ La precisión global de extracción del sistema fue del 79,4 %, por debajo de la
 
 El sistema asignó la prioridad correcta en el 62,2 % de los casos, por debajo de la meta del 80 % y del 82,2 % del evaluador manual; la diferencia de −20,0 puntos es significativa. Los dos escenarios tienden a subestimar la prioridad, pero con distinta magnitud: B clasificó como media 25 de los 57 casos de prioridad alta, y A, 8. Ambos clasificaron correctamente los 9 casos de prioridad baja.
 
-Como el ground truth está concentrado en la prioridad alta (57 de 90 casos), una regla que asignara «alta» a todos los casos acertaría el 63,3 %. El evaluador manual supera esa línea de base por 18,9 puntos, con una diferencia significativa; el sistema queda 1,1 puntos por debajo, sin diferencia significativa. Con la configuración evaluada, por lo tanto, la prioridad que asigna el sistema no aporta información más allá de la composición del corpus. La causa de ese resultado se analiza en la sección 5.8.
+Como el ground truth está concentrado en la prioridad alta (57 de 90 casos), una regla que asignara «alta» a todos los casos acertaría el 63,3 %. El evaluador manual supera esa línea de base por 18,9 puntos, con una diferencia significativa; el sistema queda 1,1 puntos por debajo, sin diferencia significativa. En precisión simple, por lo tanto, el sistema no supera a la regla trivial. Las medidas que no dependen de la proporción de cada clase matizan ese resultado: el kappa de Cohen frente al ground truth es de 0,68 para A y de 0,39 para B (0 para la línea de base), y la exactitud balanceada, de 84,2 % y 74,5 % (33,3 % para la línea de base). El sistema sí distingue entre prioridades —acierta los 9 casos de prioridad baja y 17 de los 24 de prioridad media—, pero lo hace a costa de errores en la prioridad alta, que es la más frecuente del corpus. La causa de esos errores se analiza en la sección 5.8.
 
 ## 5.5 Eficiencia operativa (H4)
 
-En el Escenario B, 97 de los 100 casos completaron el flujo sin intervención humana y sin errores registrados en la tabla workflow_errors, según la definición de la sección 3.4 (97,0 %; IC 95 % Wilson: 91,5 % – 99,0 %). Los 90 casos no duplicados fueron clasificados y tuvieron su seguimiento programado, sin derivaciones a revisión manual, sin errores de workflow y sin agotar el tiempo de espera, en las tres corridas. Los 3 casos restantes son los duplicados que el sistema no detectó (sección 5.6), que se registraron como leads nuevos en lugar de alcanzar el estado final esperado.
+En el Escenario B, 97 de los 100 casos completaron el flujo sin intervención humana y sin errores registrados en la tabla workflow_errors, según la definición de la sección 3.4 (97,0 %; IC 95 % Wilson: 91,5 % – 99,0 %). Los 90 casos no duplicados fueron clasificados y tuvieron su seguimiento programado, sin derivaciones a revisión manual, sin errores de workflow y sin agotar el tiempo de espera, en las tres corridas. Los 3 casos restantes son los duplicados que el sistema no detectó (sección 5.6), que se registraron como leads nuevos en lugar de alcanzar el estado final esperado. Sobre los 90 casos originales, sin los duplicados que ya se evalúan en H5, la proporción es de 90 de 90 (100 %; IC 95 % Wilson: 95,9 % – 100 %; análisis descriptivo, sección 3.9).
 
 ## 5.6 Detección de duplicados (H5)
 
@@ -152,3 +152,24 @@ Precisión de clasificación por categoría de caso. En los casos completos, A c
 Estabilidad del Escenario B entre corridas. 88 de los 90 casos (97,8 %; IC 95 % Wilson: 92,3 % – 99,4 %) recibieron la misma prioridad en las tres corridas; el kappa de Fleiss, tomando las corridas como evaluadores, fue de 0,98. El desvío estándar del score por caso tuvo una mediana de 0 y un máximo de 0,098. La detección de duplicados y la cantidad de casos completados fueron idénticas en las tres corridas. Con temperatura 0,1, el modelo local respondió de forma casi determinista.
 
 Origen de los errores de clasificación de B. De los 34 casos que B clasificó mal, 29 se corrigen al reemplazar la intención asignada por su valor de referencia, 6 al reemplazar la urgencia y 2 al reemplazar la completitud (un mismo caso puede corregirse por más de un componente). El error de clasificación del sistema proviene, por lo tanto, casi por completo de la estimación de la intención, y no del cálculo del score ni de los umbrales, que el sistema aplica sin error.
+
+Comparación con un extractor por reglas. La Tabla 19 compara los dos escenarios con un programa que aplica las tablas B1 a B3 del Anexo B mediante palabras clave y expresiones regulares, sin modelo de lenguaje (sección 3.9).
+
+**Tabla 19**
+
+*Precisión del extractor por reglas frente a los escenarios A y B*
+
+| Medida | Extractor por reglas | Escenario A | Escenario B |
+|---|---|---|---|
+| Nombre | 100,0 % | 98,9 % | 100,0 % |
+| Zona | 97,8 % | 98,9 % | 96,7 % |
+| Tipo de operación | 97,8 % | 94,4 % | 84,4 % |
+| Presupuesto | 98,9 % | 96,7 % | 98,9 % |
+| Urgencia | 91,1 % | 92,2 % | 65,6 % |
+| Intención | 97,8 % | 77,8 % | 31,1 % |
+| Precisión de extracción global | 97,2 % | 93,1 % | 79,4 % |
+| Precisión de clasificación | 95,6 % | 82,2 % | 62,2 % |
+
+*Nota.* n = 90 casos no duplicados; mismas reglas de corrección para las tres columnas. Análisis exploratorio, agregado después del registro previo. Por categoría, el extractor por reglas clasificó correctamente 30 de 30 casos completos, 38 de 40 parciales y 18 de 20 ambiguos. Elaboración propia con scripts/extractor_reglas.py.
+
+El extractor por reglas supera a los dos escenarios en casi todos los campos y en la clasificación. El resultado era esperable por la forma en que se construyó el ground truth: sus valores se derivan de una rúbrica de expresiones literales (sección 3.5), de modo que un programa que aplica esa misma rúbrica coincide con ellos casi por construcción. Sus errores se concentran en los casos ambiguos, que son los que más se apartan de las expresiones previstas.

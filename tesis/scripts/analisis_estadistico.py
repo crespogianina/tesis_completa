@@ -14,11 +14,18 @@ Columnas opcionales:
   prio_B_r2, prio_B_r3, score_B_r1, score_B_r2, score_B_r3   estabilidad (3 corridas)
   prio_ext                      prioridad asignada por un anotador externo (submuestra)
   int_gt, urg_gt, comp_gt, int_B, urg_B, comp_B               descomposición de errores de H3
+Corpus (opcional, --corpus; por defecto corpus/corpus.csv): la columna variacion_duplicado separa la
+detección de duplicados entre variaciones de formato y reformulaciones.
+
+Análisis agregados después del registro previo (descriptivos; no entran en la decisión ni en Holm):
+  - H3: línea de base de clase mayoritaria, kappa de Cohen contra el ground truth y exactitud balanceada.
+  - H4: proporción también sobre los casos originales (sin los duplicados, que ya cuentan en H5).
+  - H5: sensibilidad por tipo de duplicado (formato / reformulado).
 
 Uso:  python3 scripts/analisis_estadistico.py planilla.csv [--seed 20260927] [--boot 10000]
 Requiere numpy y scipy. No usa statsmodels.
 """
-import argparse, csv, math, sys
+import argparse, csv, math, pathlib, sys
 import numpy as np
 from scipy import stats
 
@@ -121,6 +128,12 @@ def cohen_kappa(a, b, cats=NIVELES):
     return float('nan') if pe == 1 else (po - pe) / (1 - pe)
 
 
+def exactitud_balanceada(gt, pred, cats=NIVELES):
+    """Promedio de la sensibilidad por clase del ground truth (las clases vacías no cuentan)."""
+    rec = [np.mean([p == c for g, p in zip(gt, pred) if g == c]) for c in cats if c in gt]
+    return float(np.mean(rec))
+
+
 def prioridad(score):
     return 'alta' if score >= 0.70 else ('media' if score >= 0.40 else 'baja')
 
@@ -186,6 +199,7 @@ def main():
     ap.add_argument('planilla')
     ap.add_argument('--seed', type=int, default=20260927)
     ap.add_argument('--boot', type=int, default=10000)
+    ap.add_argument('--corpus', default=str(pathlib.Path(__file__).resolve().parent.parent / 'corpus' / 'corpus.csv'))
     a = ap.parse_args()
     rng = np.random.default_rng(a.seed)
     F = cargar(a.planilla)
@@ -270,6 +284,16 @@ def main():
         dd, dlo_, dhi_ = newcombe_pareado(int((c & cM).sum()), b10, b01, int((~c & ~cM).sum()))
         print(f'    {nombre} − línea de base: {dd*100:+.1f} pp  IC95% Newcombe {ic(dlo_, dhi_)};'
               f'  McNemar mid-p p = {mcnemar_midp(b10, b01):.2g}')
+    # Medidas que no dependen de la proporción de cada clase (agregadas después del registro previo).
+    # Los casos de B sin prioridad (fallidos) cuentan como una categoría más, siempre en desacuerdo.
+    cats4 = NIVELES + ['sin prioridad']
+    print('  Medidas corregidas por el desbalance de clases (descriptivas):')
+    for nombre, pr in (('A', 'prio_A'), ('B', 'prio_B')):
+        pred = [f[pr] if f[pr] in NIVELES else 'sin prioridad' for f in orig]
+        print(f'    {nombre}: kappa de Cohen vs. ground truth = {cohen_kappa(gt, pred, cats4):.2f};'
+              f'  exactitud balanceada = {pct(exactitud_balanceada(gt, pred))}')
+    print(f'    Línea de base: kappa = 0.00; exactitud balanceada = '
+          f'{pct(exactitud_balanceada(gt, [mayoritaria] * n90))}')
     for nombre, pr in (('A', 'prio_A'), ('B', 'prio_B')):
         # Cuarta columna: casos sin prioridad (fallidos: revisión manual, error o sin terminar; Cap. 3, 3.7).
         m = np.zeros((3, 4), int)
@@ -301,7 +325,12 @@ def main():
     lo, hi = wilson(x4, len(F))
     resultados['H4'] = (x4 / len(F), lo, hi, True)
     print('H4 · Casos completados sin intervención humana (escenario B)')
-    print(f'  {x4}/{len(F)} = {pct(x4/len(F))}  IC95% Wilson {ic(lo, hi)}\n')
+    print(f'  {x4}/{len(F)} = {pct(x4/len(F))}  IC95% Wilson {ic(lo, hi)}')
+    # Un duplicado no detectado cuenta como no completado acá y como falla en H5: sobre los originales
+    # se ve la eficiencia sin ese doble conteo (descriptivo, agregado después del registro previo).
+    x4o = int(sum(int(f['flujo_completo_B']) for f in orig))
+    print(f'  Solo casos originales (descriptivo): {x4o}/{n90} = {pct(x4o/n90)}'
+          f'  IC95% Wilson {ic(*wilson(x4o, n90))}\n')
 
     # H5 — detección de duplicados (sensibilidad) y falsos positivos
     print('H5 · Detección de duplicados')
@@ -316,6 +345,23 @@ def main():
               f' falsos positivos {fp}/{n90} = {pct(fp/n90)} {ic(f_lo, f_hi)}')
         if esc == 'B':
             resultados['H5'] = (tp / len(dups), s_lo, s_hi, True)
+    # Por tipo de duplicado, según variacion_duplicado del corpus (descriptivo; n muy chico).
+    variacion = {}
+    try:
+        with open(a.corpus, newline='', encoding='utf-8') as fh:
+            variacion = {r['id']: r.get('variacion_duplicado', '') for r in csv.DictReader(fh)}
+    except OSError:
+        pass
+    if dups and all(variacion.get(f['id']) for f in dups):
+        tipo = lambda f: 'reformulados' if variacion[f['id']].startswith('reformulado') else 'de formato'
+        for t_ in ('de formato', 'reformulados'):
+            sub = [f for f in dups if tipo(f) == t_]
+            if sub:
+                det = '; '.join(f"{esc} {sum(int(f[f'dup_{esc}']) for f in sub)}/{len(sub)}" for esc in ('A', 'B'))
+                no_b = ', '.join(f['id'] for f in sub if not int(f['dup_B'])) or 'ninguno'
+                print(f'  Duplicados {t_} (n = {len(sub)}): {det}   no detectados por B: {no_b}')
+    elif dups:
+        print('  (Sin variacion_duplicado del corpus para todos los duplicados: no se separa por tipo.)')
     print()
 
     # Ajuste por comparaciones múltiples (contrastes comparativos H1–H3)

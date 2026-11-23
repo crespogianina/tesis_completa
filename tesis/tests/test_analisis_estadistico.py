@@ -53,6 +53,48 @@ class Analisis(unittest.TestCase):
         self.assertIn('HG → No evaluable', r.stdout)
 
 
+class MedidasAgregadas(unittest.TestCase):
+    """Medidas descriptivas agregadas después del registro previo."""
+    def setUp(self):
+        sys.path.insert(0, str(SCRIPT.parent))
+        import analisis_estadistico
+        self.m = analisis_estadistico
+
+    def test_exactitud_balanceada(self):
+        gt = ['baja'] * 2 + ['media'] * 4 + ['alta'] * 4
+        pred = ['baja', 'media'] + ['media'] * 2 + ['alta'] * 2 + ['alta'] * 4
+        self.assertAlmostEqual(self.m.exactitud_balanceada(gt, pred), (0.5 + 0.5 + 1.0) / 3)
+
+    def test_linea_de_base_balanceada_es_un_tercio(self):
+        gt = ['baja', 'media', 'alta', 'alta']
+        self.assertAlmostEqual(self.m.exactitud_balanceada(gt, ['alta'] * 4), 1 / 3)
+
+    def test_kappa_con_sin_prioridad(self):
+        cats = self.m.NIVELES + ['sin prioridad']
+        k = self.m.cohen_kappa(['alta', 'media', 'baja'], ['alta', 'sin prioridad', 'baja'], cats)
+        self.assertLess(k, 1.0)
+
+    def test_duplicados_por_tipo_y_h4_originales(self):
+        filas = [fila(i) for i in range(12)] + [fila(100 + i, dup=True) for i in range(2)]
+        filas[-1]['dup_B'] = '0'
+        with tempfile.TemporaryDirectory() as d:
+            corpus = pathlib.Path(d) / 'corpus.csv'
+            corpus.write_text('id,variacion_duplicado\nC100,sin_tildes\nC101,reformulado\n', encoding='utf-8')
+            cab = sorted({k for f in filas for k in f})
+            p = pathlib.Path(d) / 'planilla.csv'
+            with open(p, 'w', newline='', encoding='utf-8') as fh:
+                w = csv.DictWriter(fh, fieldnames=cab); w.writeheader()
+                w.writerows([{k: f.get(k, '') for k in cab} for f in filas])
+            r = subprocess.run([sys.executable, str(SCRIPT), str(p), '--boot', '200', '--corpus', str(corpus)],
+                               capture_output=True, text=True, encoding='utf-8',
+                               env={'PYTHONIOENCODING': 'utf-8', **__import__('os').environ})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('Duplicados de formato (n = 1): A 1/1; B 1/1', r.stdout)
+        self.assertIn('Duplicados reformulados (n = 1): A 1/1; B 0/1   no detectados por B: C101', r.stdout)
+        self.assertIn('Solo casos originales (descriptivo): 12/12', r.stdout)
+        self.assertIn('exactitud balanceada', r.stdout)
+
+
 class ReglaHG(unittest.TestCase):
     """Regla por dimensiones de la hipótesis general (Cap. 3, 3.2)."""
     def setUp(self):
