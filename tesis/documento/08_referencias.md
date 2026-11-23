@@ -2,6 +2,8 @@
 
 > Formato APA 7.ª edición. DOI verificados en Crossref el 22/10/2026. Orden alfabético por primer autor.
 
+Anthropic. (2026). *Claude* [Modelo de lenguaje grande]. https://claude.ai
+
 Brown, T. B., Mann, B., Ryder, N., Subbiah, M., Kaplan, J., Dhariwal, P., Neelakantan, A., Shyam, P., Sastry, G., Askell, A., Agarwal, S., Herbert-Voss, A., Krueger, G., Henighan, T., Child, R., Ramesh, A., Ziegler, D. M., Wu, J., Winter, C., … Amodei, D. (2020). Language models are few-shot learners. *Advances in Neural Information Processing Systems, 33*, 1877–1901.
 
 Campbell, D. T. y Stanley, J. C. (1963). *Experimental and quasi-experimental designs for research*. Houghton Mifflin.
@@ -68,6 +70,8 @@ Nygård, R. y Mezei, J. (2020). Automating lead scoring with machine learning: A
 
 Oldroyd, J. B., McElheran, K. y Elkington, D. (2011). The short life of online sales leads. *Harvard Business Review, 89*(3), 28.
 
+Ollama. (s.f.). *Ollama documentation*. Recuperado el 23 de noviembre de 2026, de https://docs.ollama.com/
+
 Ouyang, S., Zhang, J. M., Harman, M. y Wang, M. (2025). An empirical study of the non-determinism of ChatGPT in code generation. *ACM Transactions on Software Engineering and Methodology, 34*(2), 1–28. https://doi.org/10.1145/3697010
 
 Peltz, C. (2003). Web services orchestration and choreography. *Computer, 36*(10), 46–52. https://doi.org/10.1109/MC.2003.1236471
@@ -86,6 +90,8 @@ Sanchis, R., García-Perales, Ó., Fraile, F. y Poler, R. (2020). Low-code as en
 
 Shadish, W. R., Cook, T. D. y Campbell, D. T. (2002). *Experimental and quasi-experimental designs for generalized causal inference*. Houghton Mifflin.
 
+Twilio. (s.f.). *Overview of the WhatsApp Business Platform with Twilio*. Recuperado el 23 de noviembre de 2026, de https://www.twilio.com/docs/whatsapp/api
+
 Wang, R. Y. y Strong, D. M. (1996). Beyond accuracy: What data quality means to data consumers. *Journal of Management Information Systems, 12*(4), 5–33. https://doi.org/10.1080/07421222.1996.11518099
 
 We Are Social y Meltwater. (2024). *Digital 2024: Global overview report*. DataReportal. https://datareportal.com/reports/digital-2024-global-overview-report
@@ -99,5 +105,7 @@ Wilson, E. B. (1927). Probable inference, the law of succession, and statistical
 Wu, M., Andreev, P. y Benyoucef, M. (2024). The state of lead scoring models and their impact on sales performance. *Information Technology and Management, 25*(1), 69–98. https://doi.org/10.1007/s10799-023-00388-w
 
 Xu, D., Chen, W., Peng, W., Zhang, C., Xu, T., Zhao, X., Wu, X., Zheng, Y., Wang, Y. y Chen, E. (2024). Large language models for generative information extraction: A survey. *Frontiers of Computer Science, 18*(6), Artículo 186357. https://doi.org/10.1007/s11704-024-40555-y
+
+Yang, A., Yang, B., Zhang, B., Hui, B., Zheng, B., Yu, B., Li, C., Liu, D., Huang, F., Wei, H., Lin, H., Yang, J., Tu, J., Zhang, J., Yang, J., Yang, J., Zhou, J., Lin, J., Dang, K., … Qiu, Z. (2024). *Qwen2.5 technical report* [Prepublicación]. arXiv. https://doi.org/10.48550/arXiv.2412.15115
 
 Zapier. (s.f.). *Zapier AI*. Recuperado el 22 de octubre de 2026, de https://zapier.com/ai
