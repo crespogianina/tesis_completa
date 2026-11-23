@@ -62,6 +62,8 @@ Ley N.º 25.326. Protección de los Datos Personales. (2000). Boletín Oficial d
 
 Make. (s.f.). *AI automation*. Recuperado el 22 de octubre de 2026, de https://www.make.com/en/ai-automation
 
+Manning, C. D., Raghavan, P. y Schütze, H. (2008). *Introduction to information retrieval*. Cambridge University Press.
+
 Mayor-Rocher, M., Pozo, C., Melero, N., Martínez, G., Grandury, M. y Reviriego, P. (2025). *It's the same but not the same: Do LLMs distinguish Spanish varieties?* [Prepublicación]. arXiv. https://doi.org/10.48550/arXiv.2504.20049
 
 McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika, 12*(2), 153–157. https://doi.org/10.1007/BF02295996
