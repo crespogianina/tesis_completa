@@ -9,7 +9,8 @@ Gracias por colaborar. Vas a hacer a mano el trabajo que hace un asistente comer
 
 - Leé estas instrucciones completas (unos 10 minutos).
 - Hacé los **5 casos de práctica** (hoja «Práctica»). Cuando termines, avisale al equipo: te van a mostrar las respuestas correctas de esos 5 casos y aclarar dudas. Después de eso ya no hay devolución.
-- Usá una computadora (no el celular) y la planilla de Google Sheets que te compartieron.
+- Usá una computadora (no el celular) y la planilla de Google Sheets que te compartieron, **abierta con tu propia cuenta de Google**.
+- En total lleva entre 2 y 3 horas. Podés repartirlas en varios días, respetando las sesiones y pausas de abajo.
 
 # Cómo se usa la planilla
 
@@ -24,6 +25,7 @@ Para calcular completitud y score podés usar calculadora o una celda auxiliar: 
 
 - **Sesiones de hasta 25 casos**, con una pausa de al menos 15 minutos entre sesiones. No dejes un caso abierto a mitad de camino: cortá después de registrar una prioridad.
 - **No uses inteligencia artificial** (ChatGPT, Gemini, etc.) ni le preguntes a nadie cómo clasificar un caso. Sí podés releer estas instrucciones cuando quieras.
+- No abras otros archivos del proyecto (repositorio, panel, planillas anteriores, respuestas de referencia) ni hables de los casos con el equipo hasta terminar.
 - Para saber si un caso es **duplicado**, buscá en las filas que ya hiciste (Ctrl+F sirve).
 - Si un caso te parece raro o dudoso, decidí igual y anotá la duda en **observaciones**.
 - No cambies respuestas de casos ya terminados.
@@ -80,3 +82,26 @@ teléfono, agregue un email, use otro canal o reformule el texto.
 # Al terminar
 
 Avisale al equipo. Ellos descargan la hoja «Casos». Si alguna sesión se interrumpió (corte de luz, una llamada larga, etc.), contalo: queda registrado como desvío.
+
+Por último, completá y firmá la declaración de la página siguiente. El equipo la guarda y no se publica con tus datos personales.
+
+```{=openxml}
+<w:p><w:r><w:br w:type="page"/></w:r></w:p>
+```
+
+# Declaración del evaluador
+
+Declaro que:
+
+1. Participé de forma voluntaria en la evaluación del Escenario A del trabajo final «MarketFlow» y conozco su propósito.
+2. No formo parte del equipo que desarrolló el trabajo ni participé en la construcción de los casos ni de sus respuestas de referencia.
+3. Hasta terminar los 100 casos no tuve acceso a las respuestas de referencia, a los resultados del sistema automático ni a planillas de otros evaluadores.
+4. Completé la planilla personalmente, con mi cuenta de Google, siguiendo estas instrucciones, sin usar inteligencia artificial ni consultar a otras personas sobre cómo clasificar los casos.
+
+Perfil (sin datos personales; por ejemplo, «empleado administrativo de inmobiliaria, 3 años»): ______________________________
+
+Fechas en que realicé la evaluación: ______________________________
+
+Nombre y apellido: ______________________________
+
+Firma: ______________________________
