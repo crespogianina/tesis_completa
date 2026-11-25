@@ -18,3 +18,12 @@
   - el mismo orden de casos.
 - Su planilla se guarda como `escenario_A.csv`.
 - Registrar aquí: fecha, perfil (sin datos personales), horarios de cada sesión, pausas e incidencias.
+
+## Ejecución con la persona externa: 23/11/2026, de 17:22 a 19:50
+
+- Horarios tomados de las marcas de tiempo de la planilla. Planilla exportada sin editar: `escenario_A.csv`.
+- Perfil: persona ajena al equipo y a la construcción del corpus y del ground truth, familiar de un integrante, sin experiencia en el sector inmobiliario. Completó la planilla con su propia cuenta de Google.
+- Práctica: hizo los 5 casos de práctica. Las dudas de esa etapa (cálculo de completitud, score y prioridad, criterio de duplicado y un ejemplo resuelto con un caso inventado) se respondieron con un asistente de IA (Claude), a partir del contenido del instructivo.
+- Durante los 100 casos hizo dos consultas de procedimiento al mismo asistente: el redondeo del score a dos decimales (durante L030, 18:17) y una fórmula de celda auxiliar para calcular el score (durante L054, 19:04). No consultó la clasificación de ningún caso.
+- Pausas: una sola, de 16,1 min, antes de L054. Trabajó en dos sesiones, de 53 y 47 casos, en lugar de sesiones de hasta 25: se declara como desvío.
+- L027 registra 621 s, muy por encima del resto; probablemente hubo una interrupción dentro del caso. L054 registra 317 s e incluye la consulta de la fórmula.
