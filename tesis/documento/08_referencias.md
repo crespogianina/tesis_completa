@@ -16,6 +16,8 @@ Codd, E. F. (1970). A relational model of data for large shared data banks. *Com
 
 Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological Measurement, 20*(1), 37–46. https://doi.org/10.1177/001316446002000104
 
+Cohen, J. (1968). Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit. *Psychological Bulletin, 70*(4), 213–220. https://doi.org/10.1037/h0026256
+
 Comisión Económica para América Latina y el Caribe. (2022). *Un camino digital para el desarrollo sostenible de América Latina y el Caribe* (LC/CMSI.8/3). Naciones Unidas. https://www.cepal.org/es/publicaciones/48460-un-camino-digital-desarrollo-sostenible-america-latina-caribe
 
 Connor, R. J. (1987). Sample size for testing differences in proportions for the paired-sample design. *Biometrics, 43*(1), 207–211. https://doi.org/10.2307/2531961
@@ -61,6 +63,8 @@ Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y. J., Ma
 Kerby, D. S. (2014). The simple difference formula: An approach to teaching nonparametric correlation. *Comprehensive Psychology, 3*. https://doi.org/10.2466/11.IT.3.1
 
 Laudon, K. C. y Laudon, J. P. (2020). *Management information systems: Managing the digital firm* (16.ª ed.). Pearson.
+
+Landis, J. R., & Koch, G. G. (1977). The measurement of observer agreement for categorical data. *Biometrics, 33*(1), 159–174. https://doi.org/10.2307/2529310
 
 Ley N.º 25.326. Protección de los Datos Personales. (2000). Boletín Oficial de la República Argentina. https://www.argentina.gob.ar/normativa/nacional/ley-25326-2000-64790
 
