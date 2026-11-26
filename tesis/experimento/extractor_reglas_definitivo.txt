@@ -1,0 +1,20 @@
+Extractor por reglas (sin modelo de lenguaje) — 90 casos no duplicados
+
+Campo               Reglas         A         B
+nombre             100.0 %    97.8 %    96.7 %
+zona                97.8 %   100.0 %    91.1 %
+tipo_operacion      97.8 %    97.8 %    76.7 %
+presupuesto         98.9 %   100.0 %    95.6 %
+urgencia            91.1 %    95.6 %    67.8 %
+intencion           97.8 %    97.8 %    34.4 %
+Global              97.2 %    98.1 %    77.0 %
+
+Precisión de clasificación (reglas): 86/90 = 95.6 %
+Precisión de clasificación (A):      85/90 = 94.4 %
+Precisión de clasificación (B):      59/90 = 65.6 %
+Pares discordantes en la prioridad: solo reglas 28, solo B 1 (descriptivo)
+
+Por categoría (prioridad correcta, reglas):
+  completo  30/30 = 100.0 %
+  parcial   38/40 = 95.0 %
+  ambiguo   18/20 = 90.0 %

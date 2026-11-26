@@ -1,0 +1,15 @@
+id,categoria,enviado_utc,http_status,latencia_ms,respuesta,lead_id,resultado,espera_seg,errores_workflow
+L001,completo,2026-11-25T19:19:16Z,200,210,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",1,clasificado,27.9,0
+L002,completo,2026-11-25T19:19:46Z,200,155,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",2,clasificado,25.1,0
+L003,parcial,2026-11-25T19:20:14Z,200,151,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",3,clasificado,23.9,0
+L004,parcial,2026-11-25T19:20:40Z,200,121,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",4,clasificado,20,0
+L005,completo,2026-11-25T19:21:02Z,200,132,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",5,clasificado,25.2,0
+L006,parcial,2026-11-25T19:21:30Z,200,126,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",6,clasificado,21.2,0
+L007,parcial,2026-11-25T19:21:53Z,200,143,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",7,clasificado,9.6,0
+L008,parcial,2026-11-25T19:22:05Z,200,146,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",8,clasificado,3.2,0
+L009,ambiguo,2026-11-25T19:22:11Z,200,112,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",9,clasificado,3,0
+L010,parcial,2026-11-25T19:22:16Z,200,156,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",10,clasificado,4.5,0
+L011,parcial,2026-11-25T19:22:23Z,200,132,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",11,clasificado,4.5,0
+L012,completo,2026-11-25T19:22:30Z,200,157,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",12,revision_manual,38.5,0
+L013,completo,2026-11-25T19:23:10Z,200,138,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",13,clasificado,4.3,0
+L014,completo,2026-11-25T19:23:17Z,200,121,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",14,clasificado,4.3,0

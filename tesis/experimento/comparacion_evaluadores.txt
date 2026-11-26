@@ -1,0 +1,4 @@
+Comparación entre evaluadores manuales (casos no duplicados del ground truth)
+  prioridad  coincidencias 73/90 = 81.1 % [71.8 %; 87.9 %]  kappa = 0.655  kappa ponderado = 0.812  |  frente al ground truth: externo 85/90, equipo 74/90
+  urgencia   coincidencias 83/90 = 92.2 % [84.8 %; 96.2 %]  kappa = 0.895  kappa ponderado = 0.973  |  frente al ground truth: externo 86/90, equipo 83/90
+  intencion  coincidencias 68/90 = 75.6 % [65.8 %; 83.3 %]  kappa = 0.600  kappa ponderado = 0.776  |  frente al ground truth: externo 88/90, equipo 70/90

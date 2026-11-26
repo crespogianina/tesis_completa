@@ -1,0 +1,23 @@
+Fecha: 2026-11-25 19:16:04 -03:00
+n8n: 2.12.2 (imagen n8nio/n8n:2.12.2)
+PostgreSQL: 15.17 (Debian 15.17-1.pgdg13+1)
+Commit: 2e65e7e (con cambios sin commitear)
+Huella de la versión (workflows + db, SHA-256): 36c53a6a40315b794d173717344875885509091d73a6516b84df6dce9dfd5eeb
+WhatsApp: simulación
+Emails: simulados (EMAIL_SIMULACION=true)
+Modelos de Gemini (leídos de los workflows):
+  WF-2 · Google Gemini Chat Model: Ollama qwen2.5:7b (local, http://host.docker.internal:11434) | temperatura 0,1 | formato JSON | numCtx 8192 | numPredict 1024
+  WF-2 · Google Gemini Chat Model1: Ollama qwen2.5:7b (local, http://host.docker.internal:11434) | temperatura 0,1 | formato JSON | numCtx 8192 | numPredict 1024
+  WF-WA · WA · Gemini Model: Ollama qwen2.5:7b (local, http://host.docker.internal:11434) | temperatura 0,2 | formato JSON | numCtx 8192 | numPredict 1024
+  WF-WA · WA · Gemini Model (respaldo): Ollama qwen2.5:7b (local, http://host.docker.internal:11434) | temperatura 0,2 | formato JSON | numCtx 8192 | numPredict 1024
+SHA-256 de los workflows:
+  98E8493A55C8905C  6JcmAzCZTKcvA3TC.json
+  007759E90A9C465B  7yCD1Swxv9whQyAq.json
+  BA4619E9E6EFCAC1  7zbUYYpe0woZtTr4.json
+  20102DDE97A69BF3  J9Q7a8FzsKPi2Mj0.json
+  80D239F54B1D2F84  jjrgLXE39s6pNd4w.json
+  6327F71C0D3454C8  KJSZT9uJXsaMIXos.json
+  2F6701955CFA0C73  VmpfHSgmz4BU548S.json
+  592BA5A75D08BF59  Wf7PanelApiMktF1.json
+  42E3676E11D96AC8  Wf9PropiedadMktF.json
+  201808684499AE55  ZZsYDeCiTlO8I4Ut.json

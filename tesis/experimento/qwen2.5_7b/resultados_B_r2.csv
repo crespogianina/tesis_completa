@@ -1,0 +1,101 @@
+id,categoria,enviado_utc,http_status,latencia_ms,respuesta,lead_id,resultado,espera_seg,errores_workflow
+L001,completo,2026-11-25T22:16:05Z,200,203,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",1,clasificado,10.4,0
+L002,completo,2026-11-25T22:16:18Z,200,122,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",2,clasificado,4.1,0
+L003,parcial,2026-11-25T22:16:24Z,200,116,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",3,clasificado,4.1,0
+L004,parcial,2026-11-25T22:16:30Z,200,104,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",4,clasificado,4,0
+L005,completo,2026-11-25T22:16:37Z,200,102,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",5,clasificado,4.1,0
+L006,parcial,2026-11-25T22:16:43Z,200,107,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",6,clasificado,4,0
+L007,parcial,2026-11-25T22:16:49Z,200,100,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",7,clasificado,4.1,0
+L008,parcial,2026-11-25T22:16:55Z,200,100,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",8,clasificado,2.8,0
+L009,ambiguo,2026-11-25T22:17:01Z,200,104,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",9,clasificado,4.1,0
+L010,parcial,2026-11-25T22:17:07Z,200,114,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",10,clasificado,4.1,0
+L011,parcial,2026-11-25T22:17:13Z,200,114,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",11,clasificado,4.1,0
+L012,completo,2026-11-25T22:17:19Z,200,103,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",12,revision_manual,38.7,0
+L013,completo,2026-11-25T22:18:00Z,200,105,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",13,clasificado,4,0
+L014,completo,2026-11-25T22:18:07Z,200,91,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",14,clasificado,4,0
+L015,parcial,2026-11-25T22:18:13Z,200,92,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",15,clasificado,2.8,0
+L016,parcial,2026-11-25T22:18:18Z,200,84,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",16,clasificado,4,0
+L017,completo,2026-11-25T22:18:24Z,200,96,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",17,revision_manual,37.3,0
+L018,completo,2026-11-25T22:19:04Z,200,105,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",18,clasificado,4,0
+L019,completo,2026-11-25T22:19:10Z,200,105,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",19,clasificado,4,0
+L020,ambiguo,2026-11-25T22:19:16Z,200,84,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",20,clasificado,2.8,0
+L021,parcial,2026-11-25T22:19:21Z,200,109,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",21,clasificado,4,0
+L022,ambiguo,2026-11-25T22:19:27Z,200,102,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",22,clasificado,4,0
+L023,parcial,2026-11-25T22:19:34Z,200,107,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",23,clasificado,2.8,0
+L024,parcial,2026-11-25T22:19:39Z,200,82,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",24,clasificado,4,0
+L025,parcial,2026-11-25T22:19:45Z,200,115,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",25,clasificado,2.8,0
+L026,parcial,2026-11-25T22:19:50Z,200,110,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",26,clasificado,4,0
+L027,completo,2026-11-25T22:19:56Z,200,109,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",27,clasificado,4,0
+L028,ambiguo,2026-11-25T22:20:02Z,200,82,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",28,clasificado,4,0
+L029,parcial,2026-11-25T22:20:09Z,200,93,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",29,clasificado,2.8,0
+L030,completo,2026-11-25T22:20:14Z,200,83,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",30,clasificado,4,0
+L031,parcial,2026-11-25T22:20:20Z,200,126,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",31,clasificado,2.8,0
+L032,parcial,2026-11-25T22:20:25Z,200,116,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",32,clasificado,2.8,0
+L033,completo,2026-11-25T22:20:30Z,200,124,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",33,clasificado,4,0
+L034,parcial,2026-11-25T22:20:36Z,200,133,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",34,clasificado,2.8,0
+L035,completo,2026-11-25T22:20:41Z,200,76,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",35,clasificado,4,0
+L036,completo,2026-11-25T22:20:47Z,200,82,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",36,clasificado,4,0
+L037,completo,2026-11-25T22:20:53Z,200,157,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",37,clasificado,4.1,0
+L038,completo,2026-11-25T22:21:00Z,200,83,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",38,clasificado,4,0
+L039,parcial,2026-11-25T22:21:06Z,200,83,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",39,clasificado,2.8,0
+L040,duplicado,2026-11-25T22:21:11Z,200,144,"{""status"":""recibido"",""mensaje"":""Tu consulta fue recibida""}",38,duplicado,0.4,0
+L041,ambiguo,2026-11-25T22:21:14Z,200,145,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",40,clasificado,4,0
+L042,parcial,2026-11-25T22:21:20Z,200,82,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",41,clasificado,2.8,0
+L043,parcial,2026-11-25T22:21:25Z,200,143,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",42,clasificado,2.8,0
+L044,parcial,2026-11-25T22:21:30Z,200,170,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",43,clasificado,4.1,0
+L045,ambiguo,2026-11-25T22:21:36Z,200,150,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",44,clasificado,4.1,0
+L046,parcial,2026-11-25T22:21:43Z,200,161,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",45,clasificado,4.1,0
+L047,ambiguo,2026-11-25T22:21:49Z,200,103,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",46,clasificado,4.1,0
+L048,completo,2026-11-25T22:21:55Z,200,163,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",47,clasificado,4.1,0
+L049,ambiguo,2026-11-25T22:22:02Z,200,178,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",48,clasificado,4.2,0
+L050,completo,2026-11-25T22:22:08Z,200,173,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",49,clasificado,4.1,0
+L051,completo,2026-11-25T22:22:14Z,200,160,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",50,clasificado,4.3,0
+L052,duplicado,2026-11-25T22:22:21Z,200,167,"{""status"":""recibido"",""mensaje"":""Tu consulta fue recibida""}",27,duplicado,0.4,0
+L053,parcial,2026-11-25T22:22:24Z,200,88,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",51,clasificado,4.1,0
+L054,parcial,2026-11-25T22:22:30Z,200,171,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",52,clasificado,3,0
+L055,parcial,2026-11-25T22:22:37Z,200,162,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",53,clasificado,2.9,0
+L056,ambiguo,2026-11-25T22:22:42Z,200,182,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",54,clasificado,4.2,0
+L057,parcial,2026-11-25T22:22:49Z,200,163,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",55,clasificado,2.9,0
+L058,parcial,2026-11-25T22:22:54Z,200,87,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",56,clasificado,4.1,0
+L059,ambiguo,2026-11-25T22:23:00Z,200,86,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",57,clasificado,4,0
+L060,completo,2026-11-25T22:23:06Z,200,195,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",58,clasificado,4.1,0
+L061,parcial,2026-11-25T22:23:13Z,200,102,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",59,clasificado,2.8,0
+L062,ambiguo,2026-11-25T22:23:18Z,200,256,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",60,clasificado,4.2,0
+L063,ambiguo,2026-11-25T22:23:24Z,200,201,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",61,clasificado,4.2,0
+L064,parcial,2026-11-25T22:23:31Z,200,187,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",62,clasificado,2.9,0
+L065,parcial,2026-11-25T22:23:36Z,200,88,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",63,clasificado,2.8,0
+L066,completo,2026-11-25T22:23:41Z,200,198,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",64,clasificado,4.2,0
+L067,parcial,2026-11-25T22:23:47Z,200,85,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",65,clasificado,2.8,0
+L068,completo,2026-11-25T22:23:52Z,200,222,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",66,clasificado,4.2,0
+L069,parcial,2026-11-25T22:23:59Z,200,87,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",67,clasificado,2.8,0
+L070,ambiguo,2026-11-25T22:24:04Z,200,193,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",68,clasificado,2.9,0
+L071,ambiguo,2026-11-25T22:24:09Z,200,85,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",69,clasificado,4.1,0
+L072,completo,2026-11-25T22:24:15Z,200,100,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",70,clasificado,4.1,0
+L073,duplicado,2026-11-25T22:24:22Z,200,200,"{""status"":""recibido"",""mensaje"":""Tu consulta fue recibida""}",64,duplicado,0.4,0
+L074,ambiguo,2026-11-25T22:24:24Z,200,97,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",71,clasificado,4,0
+L075,completo,2026-11-25T22:24:30Z,200,244,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",72,clasificado,4.2,0
+L076,ambiguo,2026-11-25T22:24:37Z,200,260,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",73,clasificado,4.2,0
+L077,parcial,2026-11-25T22:24:43Z,200,205,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",74,clasificado,2.9,0
+L078,completo,2026-11-25T22:24:48Z,200,226,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",75,clasificado,4.2,0
+L079,parcial,2026-11-26T01:38:00Z,200,224,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",76,clasificado,2.9,0
+L080,ambiguo,2026-11-26T01:38:05Z,200,81,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",77,clasificado,4,0
+L081,completo,2026-11-26T01:38:11Z,200,227,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",78,clasificado,4.1,0
+L082,duplicado,2026-11-26T01:38:17Z,200,82,"{""status"":""recibido"",""mensaje"":""Tu consulta fue recibida""}",69,duplicado,0.3,0
+L083,ambiguo,2026-11-26T01:38:20Z,200,213,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",79,clasificado,4.1,0
+L084,completo,2026-11-26T01:38:26Z,200,213,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",80,clasificado,4.1,0
+L085,parcial,2026-11-26T01:38:32Z,200,108,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",81,clasificado,2.8,0
+L086,parcial,2026-11-26T01:38:37Z,200,221,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",82,clasificado,4.1,0
+L087,parcial,2026-11-26T01:38:44Z,200,77,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",83,clasificado,4,0
+L088,ambiguo,2026-11-26T01:38:50Z,200,77,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",84,revision_manual,37.2,0
+L089,completo,2026-11-26T01:39:37Z,200,247,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",85,clasificado,4.1,0
+L090,ambiguo,2026-11-26T01:39:44Z,200,81,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",86,clasificado,2.8,0
+L091,completo,2026-11-26T01:39:49Z,200,251,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",87,clasificado,4.2,0
+L092,completo,2026-11-26T01:39:55Z,200,269,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",88,clasificado,4.2,0
+L093,duplicado,2026-11-26T01:40:02Z,200,230,"{""status"":""recibido"",""mensaje"":""Tu consulta fue recibida""}",53,duplicado,0.5,0
+L094,parcial,2026-11-26T01:40:04Z,200,205,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",89,clasificado,2.9,0
+L095,parcial,2026-11-26T01:40:09Z,200,75,"{""status"":""recibido"",""mensaje"":""Hola! Tu consulta fue recibida y está siendo procesada""}",90,clasificado,4,0
+L096,duplicado,2026-11-26T01:40:16Z,200,236,"{""status"":""recibido"",""mensaje"":""Tu consulta fue recibida""}",90,duplicado,0.5,0
+L097,duplicado,2026-11-26T01:40:18Z,200,251,"{""status"":""recibido"",""mensaje"":""Tu consulta fue recibida""}",88,duplicado,0.5,0
+L098,duplicado,2026-11-26T01:40:21Z,200,224,"{""status"":""recibido"",""mensaje"":""Tu consulta fue recibida""}",73,duplicado,0.4,0
+L099,duplicado,2026-11-26T01:40:24Z,200,256,"{""status"":""recibido"",""mensaje"":""Tu consulta fue recibida""}",87,duplicado,0.5,0
+L100,duplicado,2026-11-26T01:40:26Z,200,75,"{""status"":""recibido"",""mensaje"":""Tu consulta fue recibida""}",70,duplicado,0.3,0

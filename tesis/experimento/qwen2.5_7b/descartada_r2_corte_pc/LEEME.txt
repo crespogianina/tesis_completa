@@ -1,0 +1,2 @@
+Corrida 2 interrumpida el 25/11/2026 a las 16:23 (UTC-3) por un cuelgue de la computadora, con 14 casos registrados (L001 a L014).
+Falla del entorno (Cap. 3, 3.7): la corrida 2 se repite completa desde la base vacía. La corrida 1 (terminada y exportada a las 16:17) no se vio afectada.
